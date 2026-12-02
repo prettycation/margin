@@ -3,7 +3,7 @@
   "manifests": [
     {
       "id": "astralparty-toys",
-      "version": "2.5.5",
+      "version": "2.6.1",
       "architectures": [
         "64bit"
       ],
@@ -28,7 +28,7 @@
     },
     {
       "id": "CLIProxyAPI",
-      "version": "8.1.11",
+      "version": "8.1.12",
       "architectures": [
         "64bit"
       ],
