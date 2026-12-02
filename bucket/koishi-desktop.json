@@ -23,16 +23,6 @@
         "data",
         "koi.yml"
     ],
-    "checkver": {
-        "github": "https://github.com/koishijs/koishi-desktop"
-    },
-    "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://github.com/koishijs/koishi-desktop/releases/download/v$version/koishi-desktop-win-x64-v$version.zip"
-            }
-        }
-    },
     "pre_install": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
@@ -52,5 +42,15 @@
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
         "A-Complete-Uninstall"
-    ]
+    ],
+    "checkver": {
+        "github": "https://github.com/koishijs/koishi-desktop"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/koishijs/koishi-desktop/releases/download/v$version/koishi-desktop-win-x64-v$version.zip"
+            }
+        }
+    }
 }

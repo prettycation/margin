@@ -28,16 +28,6 @@
         "data",
         "bin\\llbot\\data"
     ],
-    "checkver": {
-        "github": "https://github.com/LuckyLilliaDev/LuckyLilliaBot"
-    },
-    "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://github.com/LuckyLilliaDev/LuckyLilliaBot/releases/download/v$version/LuckyLillia-Desktop-win-x64.zip"
-            }
-        }
-    },
     "pre_install": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
@@ -57,5 +47,15 @@
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
         "A-Complete-Uninstall"
-    ]
+    ],
+    "checkver": {
+        "github": "https://github.com/LuckyLilliaDev/LuckyLilliaBot"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/LuckyLilliaDev/LuckyLilliaBot/releases/download/v$version/LuckyLillia-Desktop-win-x64.zip"
+            }
+        }
+    }
 }
