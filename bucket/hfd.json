@@ -8,6 +8,7 @@
             "url": "https://hf-mirror.com/hfd/hfd.sh"
         }
     },
+    "extract_to": "app",
     "env_set": {
         "HF_ENDPOINT": "https://hf-mirror.com"
     },
@@ -15,8 +16,30 @@
         [
             "sh",
             "hfd",
-            "$dir\\hfd.sh"
+            "$dir\\app\\hfd.sh"
         ]
+    ],
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Ensure-Directory \"$dir\\app\"",
+        "Move-Item -LiteralPath \"$dir\\hfd.sh\" -Destination \"$dir\\app\\hfd.sh\" -ErrorAction Stop",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
     ],
     "autoupdate": {
         "url": "https://hf-mirror.com/hfd/hfd.sh",

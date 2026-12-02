@@ -117,6 +117,41 @@ try {
     Invoke-ScoopFixture uninstall margin-fixture-b
     Assert-True (!(Test-Path -LiteralPath $profileData)) 'Last owner did not unlink'
     Assert-Content "$actualShared\sentinel.txt" 'external-user-dir'
+    # Exercise the native app/ layout on both an archive and a raw script.
+    $layoutLoad = @('if (!$bucket) { $bucket = ''margin'' }', '. $bucketsdir\$bucket\util\_.ps1')
+    $layoutHooks = @{
+        pre_install = $layoutLoad + @('A-Start-Install')
+        post_install = $layoutLoad + @('A-Complete-Install')
+        pre_uninstall = $layoutLoad + @('A-Start-Uninstall')
+        post_uninstall = $layoutLoad + @('A-Complete-Uninstall')
+    }
+    $layoutPayload = Join-Path $root 'layout-payload'
+    [void][IO.Directory]::CreateDirectory($layoutPayload)
+    [IO.File]::WriteAllText("$layoutPayload\fixture.txt", 'archive-layout')
+    $archive = "$serve\layout-fixture.zip"
+    Compress-Archive -Path "$layoutPayload\*" -DestinationPath $archive
+    $rawScript = "$serve\layout-fixture.ps1"
+    [IO.File]::WriteAllText($rawScript, 'Write-Output "raw-layout"')
+    foreach ($fixture in @(
+        @{ Name = 'margin-layout-zip'; File = $archive; Expected = 'fixture.txt'; Content = 'archive-layout' },
+        @{ Name = 'margin-layout-raw'; File = $rawScript; Expected = 'layout-fixture.ps1'; Content = 'Write-Output "raw-layout"' }
+    )) {
+        $fileName = Split-Path $fixture.File -Leaf
+        $m = [ordered]@{
+            version = '1.0'; description = 'Native layout fixture'; homepage = 'https://example.com'
+            license = 'MIT'; url = "http://127.0.0.1:$port/$fileName"
+            hash = (Get-FileHash -LiteralPath $fixture.File -Algorithm SHA256).Hash.ToLowerInvariant()
+            extract_to = 'app'
+        }
+        foreach ($key in $layoutHooks.Keys) { $m[$key] = $layoutHooks[$key] }
+        [IO.File]::WriteAllText("$bucketRoot\bucket\$($fixture.Name).json", ($m | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
+        Invoke-ScoopFixture install "margin/$($fixture.Name)"
+        $layoutCurrent = "$scoopRoot\apps\$($fixture.Name)\current"
+        Assert-Content "$layoutCurrent\app\$($fixture.Expected)" $fixture.Content
+        Assert-True (!(Test-Path -LiteralPath "$layoutCurrent\$($fixture.Expected)")) 'Payload was left outside app/'
+        Invoke-ScoopFixture uninstall $fixture.Name
+    }
+    Write-Host 'Native archive and raw-script app layout passed.'
     Write-Host 'Real Scoop legacy upgrade, shared links, repair and uninstall passed.'
 } finally {
     if ($server -and !$server.HasExited) { Stop-Process -Id $server.Id -Force }
