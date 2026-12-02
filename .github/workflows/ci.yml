@@ -2,17 +2,20 @@ name: CI
 
 on:
   push:
-    branches:
-      - 'main'
-      - 'master'
+    branches: [master, main, refactor/abyss-native]
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
-    name: Test
+    name: Test (${{ matrix.shell }})
     runs-on: windows-latest
+    timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
         shell: [powershell, pwsh]
     defaults:
@@ -20,22 +23,18 @@ jobs:
         shell: ${{ matrix.shell }}
     steps:
       - name: Checkout Bucket
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          # Need at least 2 commits to properly gather changed files for linting
-          fetch-depth: 2
-          path: 'my_bucket'
+          path: my_bucket
+          persist-credentials: false
       - name: Checkout Scoop
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           repository: ScoopInstaller/Scoop
-          path: 'scoop_core'
-      - name: Install and cache test dependencies
-        uses: potatoqualitee/psmodulecache@ee5e9494714abf56f6efbfa51527b2aec5c761b8 # v6.2.1
-        with:
-          modules-to-cache: BuildHelpers, Pester
-          shell: ${{ matrix.shell }}
-      - name: Run tests
-        run: |
-          $env:SCOOP_HOME="$(Convert-Path '.\scoop_core')"
-          .\my_bucket\bin\test.ps1
+          ref: e6aa3b366bdee8ed138c1e0f7b85192ebdd35d0f
+          path: scoop_core
+          persist-credentials: false
+      - name: Test native utilities
+        run: .\my_bucket\script\test-util.ps1
+      - name: Real Scoop install, update and uninstall
+        run: .\my_bucket\script\test-upgrade.ps1 -ScoopSource (Convert-Path '.\scoop_core')
