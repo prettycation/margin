@@ -46,6 +46,9 @@ function Write-Package([string]$Name, [string]$Version, [bool]$Native) {
         persist = @('data', 'config.ini')
     }
     if ($Native) {
+        # Native app/ source paths must still target the original private data.
+        $m.extract_to = 'app'
+        $m.persist = @(@('app\data', 'data'), @('app\config.ini', 'config.ini'))
         $m.link = @('$env:AppData\MarginFixture', '$env:AppData\MarginFixtureFile.ini')
         $load = @('if (!$bucket) { $bucket = ''margin'' }', '. $bucketsdir\$bucket\util\_.ps1')
         $m.pre_install = $load + @('A-Start-Install')
@@ -92,7 +95,8 @@ try {
     [IO.File]::WriteAllText("$legacy\legacy-only.txt", 'private-persist-data')
     Write-Package 'margin-fixture-a' '2.0' $true
     Invoke-ScoopFixture update margin-fixture-a
-    Assert-Content "$current\data\sentinel.txt" 'old-user-dir'
+    Assert-Content "$current\app\data\sentinel.txt" 'old-user-dir'
+    Assert-Content "$current\app\config.ini" 'old-user-file'
     Assert-Content "$private\config.ini" 'old-user-file'
     Assert-Content "$profileData\sentinel.txt" 'external-user-dir'
     Assert-Content "$env:APPDATA\MarginFixtureFile.ini" 'external-user-file'
