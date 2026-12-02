@@ -64,45 +64,93 @@ def scan_day(source, date):
             report["archives"].append({k:v for k,v in result.items() if k != "events"})
             report["events"].extend(result["events"])
             save()
-def scan_indexed_events():
-    # Query public GH Archive indexes to narrow the original hourly downloads.
-    # Do not assume that their transformed head_sha columns preserve PushEvent SHA.
-    hours = set()
-    report["indexes"] = []
-    for table in ("github.events", "github_events"):
-        query = ("SELECT toUnixTimestamp(file_time) AS file_ts, "
-                 "toUnixTimestamp(created_at) AS event_ts, ref, head_sha "
-                 f"FROM {table} WHERE event_type = 'PushEvent' "
-                 f"AND repo_name = '{original}' ORDER BY created_at DESC "
-                 "LIMIT 100 FORMAT JSONEachRow")
-        url = "https://play.clickhouse.com/?" + urllib.parse.urlencode(
-            {"user":"play", "query":query, "max_execution_time":30})
-        result = {"table":table}
+def scan_software_heritage():
+    # A snapshot records the original branch tip independently of GH Archive.
+    origin = "https://github.com/" + original
+    base = "https://archive.softwareheritage.org/api/1/"
+    report["software_heritage"] = []
+    for suffix in ("", ".git"):
+        url = base + "origin/" + origin + suffix + "/visits/?per_page=30"
         try:
-            with get(url,45) as response:
+            with get(url, 30) as response:
+                visits = json.load(response)
+            for visit in visits:
+                snapshot = visit.get("snapshot")
+                if not snapshot:
+                    continue
+                snap_url = base + "snapshot/" + snapshot + "/"
+                with get(snap_url, 30) as response:
+                    snap = json.load(response)
+                branch = (snap.get("branches") or {}).get("refs/heads/abyss")
+                record = {"source": snap_url, "date": visit.get("date"), "branch": branch}
+                report["software_heritage"].append(record)
+                print("SWH_SNAPSHOT " + json.dumps(record), flush=True)
+                if branch and branch.get("target_type") == "revision":
+                    report["events"].append({"type": "SoftwareHeritageSnapshot",
+                        "ref": "refs/heads/abyss", "head": branch.get("target"),
+                        "created_at": visit.get("date"), "source": snap_url})
+        except Exception as exc:
+            report["software_heritage"].append({"url": url, "error": str(exc)})
+            print("SWH_ERROR " + url + " " + str(exc), flush=True)
+        save()
+        if candidates():
+            break
+
+def scan_indexed_events():
+    # Use both the current public demo and the older playground.
+    # Only raw PushEvents or independently archived branch pointers establish a SHA.
+    report["indexes"] = []
+    hours = set()
+    endpoints = [
+        ("https://sql-clickhouse.clickhouse.com/", "demo", "github.github_events"),
+        ("https://sql-clickhouse.clickhouse.com/", "demo", "github.events"),
+        ("https://play.clickhouse.com/", "explorer", "github_events"),
+        ("https://play.clickhouse.com/", "play", "github.events"),
+    ]
+    for endpoint, user, table in endpoints:
+        query = ("SELECT toUnixTimestamp(created_at) AS event_ts, toString(event_type) AS event, ref "
+                 f"FROM {table} WHERE repo_name = '{original}' "
+                 "AND event_type IN ('PushEvent', 'CreateEvent', 'DeleteEvent') "
+                 "ORDER BY created_at DESC LIMIT 500 FORMAT JSONEachRow")
+        url = endpoint + "?" + urllib.parse.urlencode(
+            {"user":user, "query":query, "max_execution_time":45})
+        result = {"endpoint":endpoint, "table":table}
+        try:
+            with get(url,60) as response:
                 rows = [json.loads(line) for line in response.read().decode().splitlines() if line.strip()]
             result.update(status="ok", rows=rows)
-            for row in rows:
-                for key in ("file_ts","event_ts"):
-                    ts = row.get(key)
-                    if not ts: continue
-                    dt = datetime.fromtimestamp(int(ts), timezone.utc)
-                    for delta in (0,1):
-                        stamp = dt+timedelta(hours=delta)
-                        hours.add((stamp.date().isoformat(),stamp.hour))
+            # Prefer indexed branch events; if refs are unavailable, sample recent pushes.
+            matching = [row for row in rows if row.get("ref") in ("abyss", "refs/heads/abyss")]
+            chosen = matching if matching else [row for row in rows if row.get("event") == "PushEvent" and not row.get("ref")][:30]
+            for row in chosen:
+                ts = row.get("event_ts")
+                if not ts:
+                    continue
+                dt = datetime.fromtimestamp(int(ts), timezone.utc)
+                for delta in (0,1):
+                    stamp = dt+timedelta(hours=delta)
+                    hours.add((stamp.date().isoformat(),stamp.hour))
+        except urllib.error.HTTPError as exc:
+            result.update(status="error",error=str(exc),detail=exc.read(2500).decode(errors="replace"))
         except Exception as exc:
             result.update(status="error",error=str(exc))
         report["indexes"].append(result)
         print("INDEX_RESULT "+json.dumps(result),flush=True)
         save()
+        if hours:
+            break
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        futures = [pool.submit(scan_hour,"data.gharchive.org",date,hour)
-                   for date,hour in sorted(hours,reverse=True)]
-        for future in concurrent.futures.as_completed(futures):
-            result=future.result()
-            report["archives"].append({k:v for k,v in result.items() if k!="events"})
-            report["events"].extend(result["events"])
-            save()
+        # Search newer observations first; mirror is available since 2026-09-06.
+        for date,hour in sorted(hours,reverse=True):
+            sources = ["data.gharchive.org"]
+            if date >= "2026-09-06":
+                sources.append("gharchive.open-digger.net")
+            futures = [pool.submit(scan_hour,source,date,hour) for source in sources]
+            for future in concurrent.futures.as_completed(futures):
+                result=future.result()
+                report["archives"].append({k:v for k,v in result.items() if k!="events"})
+                report["events"].extend(result["events"])
+                save()
 
 def candidates():
     seen = set()
@@ -177,6 +225,7 @@ try:
     save()
     if target == "core":
         scan_indexed_events()
+        scan_software_heritage()
         if not candidates():
             # The preserved abyss history first references this fork on 2026-04-06
             # at 02:44 UTC (commit 67c65a8). Search creation/use dates first.
