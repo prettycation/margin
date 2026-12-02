@@ -14,10 +14,31 @@
             "hash": "6c9b544171c09f50ddb4909dd0a138a84dc2d01fec0c103ad14aaf7853e16f23"
         }
     },
+    "extract_to": "app",
     "env_set": {
         "CUA_DRIVER_RS_UPDATE_CHECK": "false"
     },
-    "bin": "cua-driver.exe",
+    "bin": "app\\cua-driver.exe",
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
     "checkver": {
         "url": "https://api.github.com/repos/trycua/cua/releases?per_page=100",
         "regex": "\"tag_name\"\\s*:\\s*\"cua-driver-rs-v([\\d.]+)\""

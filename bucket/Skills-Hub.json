@@ -13,19 +13,41 @@
             "hash": "4e1ba6f51c536855511f17570df635fed9d293b86bd2e5ee26e0b2621545317a"
         }
     },
+    "extract_to": "app",
     "bin": [
         [
-            "app.exe",
+            "app\\app.exe",
             "skillshub"
         ]
     ],
     "shortcuts": [
         [
-            "app.exe",
+            "app\\app.exe",
             "Skills Hub"
         ]
     ],
-    "post_install": "Remove-Item \"$dir\\`$PLUGINSDIR\"  -Force -Recurse",
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "$pluginDir = Join-Path $dir 'app\\$PLUGINSDIR'",
+        "if (Test-Path -LiteralPath $pluginDir) { Remove-Item -LiteralPath $pluginDir -Force -Recurse }",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
     "checkver": "github",
     "autoupdate": {
         "architecture": {

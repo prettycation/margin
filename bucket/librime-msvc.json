@@ -14,17 +14,38 @@
         }
     },
     "extract_dir": "dist",
+    "extract_to": "app",
     "env_set": {
-        "LIBRIME_INCLUDE_DIR": "$dir\\include",
-        "LIBRIME_LIB_DIR": "$dir\\lib",
-        "RIME_INCLUDE_DIR": "$dir\\include",
-        "RIME_LIB_DIR": "$dir\\lib"
+        "LIBRIME_INCLUDE_DIR": "$dir\\app\\include",
+        "LIBRIME_LIB_DIR": "$dir\\app\\lib",
+        "RIME_INCLUDE_DIR": "$dir\\app\\include",
+        "RIME_LIB_DIR": "$dir\\app\\lib"
     },
-    "env_add_path": "lib",
+    "env_add_path": "app\\lib",
     "bin": [
-        "bin\\rime_deployer.exe",
-        "bin\\rime_dict_manager.exe",
-        "bin\\rime_patch.exe"
+        "app\\bin\\rime_deployer.exe",
+        "app\\bin\\rime_dict_manager.exe",
+        "app\\bin\\rime_patch.exe"
+    ],
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
     ],
     "checkver": {
         "url": "https://api.github.com/repositories/3776878/releases/latest",
