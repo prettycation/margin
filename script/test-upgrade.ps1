@@ -181,6 +181,16 @@ try {
             if ($name -eq 'native-checkver') { Assert-True ($updated.checkver.max -eq '2.0') 'Native checkver metadata lost' }
         }
         Write-Host 'Native and legacy checkver autoupdate passed.'
+        $indexDir = Join-Path $root 'index'
+        [void][IO.Directory]::CreateDirectory($indexDir)
+        & "$PSScriptRoot\update-content.ps1" -IndexDir $indexDir
+        $index = Get-Content -LiteralPath "$indexDir\manifests.json" -Raw | ConvertFrom-Json
+        $actualCount = @(Get-ChildItem "$PSScriptRoot\..\bucket" -Recurse -File -Filter '*.json').Count
+        Assert-True ($index.count -eq $actualCount) 'Wrong Abyss index count'
+        $uu = $index.manifests | Where-Object id -eq 'uuyc'
+        Assert-True (($uu.tags -contains 'Admin') -and ($uu.tags -contains 'Link')) 'Abyss index tags missing'
+        Write-Host 'Native Abyss index generation passed.'
+
     }
     Write-Host 'Native archive and raw-script app layout passed.'
     Write-Host 'Real Scoop legacy upgrade, shared links, repair and uninstall passed.'

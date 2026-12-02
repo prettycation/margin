@@ -10,7 +10,7 @@ param(
 
 
 $bucketDir = "$PSScriptRoot\..\bucket"
-$manifests = Get-ChildItem $bucketDir -Recurse -Filter *.json | Sort-Object { $_.BaseName }
+$manifests = @(Get-ChildItem $bucketDir -Recurse -File -Filter *.json | Sort-Object { $_.BaseName })
 
 function Test-ScriptPattern {
     param(
@@ -100,17 +100,23 @@ foreach ($mp in $manifests) {
         }
         else {
             foreach ($l in $json.link) {
+                # Index the declared path without evaluating embedded PowerShell.
                 if ($l -like '$dir\*') {
-                    $p = $l.Replace('$dir\app\', '').Replace('$dir\', '')
+                    $p = $l -replace '^\$dir\\(?:app\\)?', ''
                 }
-                else {
-                    try {
-                        $p = $ExecutionContext.InvokeCommand.ExpandString($l).Replace("$home\", '')
-                    }
-                    catch {
-                        continue
-                    }
+                elseif ($l -like '$home\*') {
+                    $p = $l -replace '^\$home\\', ''
                 }
+                elseif ($l -match '^\$env:(AppData|LocalAppData|ProgramData)\\(.+)$') {
+                    $prefix = switch ($Matches[1]) {
+                        'AppData' { 'AppData\Roaming' }
+                        'LocalAppData' { 'AppData\Local' }
+                        'ProgramData' { 'ProgramData' }
+                    }
+                    $p = Join-Path $prefix $Matches[2]
+                }
+                else { continue }
+                if ($p -match '(^|[\\/])\.\.([\\/]|$)') { continue }
                 if (Test-Path "$PSScriptRoot\..\extra\$app\$p" -PathType Leaf) {
                     $tags += 'AdminOrDevMode'
                     break
