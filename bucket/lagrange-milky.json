@@ -23,6 +23,21 @@
         ". $bucketsdir\\$bucket\\util\\_.ps1",
         "A-Start-Install"
     ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
     "checkver": {
         "script": [
             "$runs = Invoke-RestMethod 'https://api.github.com/repos/LagrangeDev/Lagrange.Core/actions/workflows/milky-build.yaml/runs?branch=master&event=push&status=success&per_page=1'",
@@ -40,20 +55,5 @@
                 }
             }
         }
-    },
-    "post_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Install"
-    ],
-    "pre_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Uninstall"
-    ],
-    "post_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Uninstall"
-    ]
+    }
 }
