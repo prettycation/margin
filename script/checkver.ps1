@@ -601,7 +601,7 @@ function A-Get-InstallerInfoFromWinGet {
     }
     if (!$latestVersion) {
         foreach ($v in $versions) {
-            if ([Scoop.VersionComparer]::Compare($latestVersion, $v) -gt 0) {
+            if (!$latestVersion -or (Compare-Version -ReferenceVersion $latestVersion -DifferenceVersion $v) -gt 0) {
                 $latestVersion = $v
             }
         }
