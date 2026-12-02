@@ -42,8 +42,9 @@ jobs:
             git commit -m 'chore: sort manifests'
             git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
           fi
-      - name: Generate index
-        run: python3 script/manifest.py index --output "$RUNNER_TEMP/manifests.json"
+      - name: Generate Abyss index
+        shell: pwsh
+        run: ./script/update-content.ps1 -IndexDir $env:RUNNER_TEMP
       - name: Publish index branch
         shell: bash
         run: |

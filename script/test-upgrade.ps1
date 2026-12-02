@@ -155,6 +155,43 @@ try {
         Assert-True (!(Test-Path -LiteralPath "$layoutCurrent\$($fixture.Expected)")) 'Payload was left outside app/'
         Invoke-ScoopFixture uninstall $fixture.Name
     }
+    if ($PSVersionTable.PSEdition -eq 'Core') {
+        # Exercise the original extended checkver engine and the legacy dispatch
+        # without relying on upstream release availability.
+        $env:SCOOP_HOME = $ScoopSource
+        $fixtureDir = Join-Path $root 'checkver'
+        [void][IO.Directory]::CreateDirectory($fixtureDir)
+        foreach ($name in @('legacy-checkver', 'native-checkver')) {
+            $m = [ordered]@{
+                version = '1.0'; description = 'Checkver fixture'
+                homepage = 'https://example.com'; license = 'MIT'
+                url = "http://127.0.0.1:$port/layout-fixture.zip"
+                hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+                checkver = @{ script = @('Write-Output "version=2.0"'); regex = 'version=([\d.]+)' }
+                autoupdate = @{ url = "http://127.0.0.1:$port/layout-fixture.zip" }
+            }
+            if ($name -eq 'native-checkver') { $m.checkver.max = '2.0' }
+            $path = Join-Path $fixtureDir "$name.json"
+            [IO.File]::WriteAllText($path, ($m | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
+            & $exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\..\bin\checkver.ps1" -App $name -Dir $fixtureDir -Update -ThrowError
+            Assert-True ($LASTEXITCODE -eq 0) "Version check failed: $name"
+            $updated = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+            Assert-True ($updated.version -eq '2.0') "Version not updated: $name"
+            Assert-True ($updated.hash -eq $m.hash) "Hash changed incorrectly: $name"
+            if ($name -eq 'native-checkver') { Assert-True ($updated.checkver.max -eq '2.0') 'Native checkver metadata lost' }
+        }
+        Write-Host 'Native and legacy checkver autoupdate passed.'
+        $indexDir = Join-Path $root 'index'
+        [void][IO.Directory]::CreateDirectory($indexDir)
+        & "$PSScriptRoot\update-content.ps1" -IndexDir $indexDir
+        $index = Get-Content -LiteralPath "$indexDir\manifests.json" -Raw | ConvertFrom-Json
+        $actualCount = @(Get-ChildItem "$PSScriptRoot\..\bucket" -Recurse -File -Filter '*.json').Count
+        Assert-True ($index.count -eq $actualCount) 'Wrong Abyss index count'
+        $uu = $index.manifests | Where-Object id -eq 'uuyc'
+        Assert-True (($uu.tags -contains 'Admin') -and ($uu.tags -contains 'Link')) 'Abyss index tags missing'
+        Write-Host 'Native Abyss index generation passed.'
+
+    }
     Write-Host 'Native archive and raw-script app layout passed.'
     Write-Host 'Real Scoop legacy upgrade, shared links, repair and uninstall passed.'
 } finally {
