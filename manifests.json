@@ -148,7 +148,7 @@
         },
         {
             "id": "llbot",
-            "version": "9.0.10",
+            "version": "9.0.11",
             "homepage": "https://luckylillia.com/",
             "description": "QQ bot framework supporting OneBot 11, Milky and Satori protocols (Desktop edition)",
             "status": "active",
@@ -260,7 +260,7 @@
             "description": "An extremely fast Python package installer and resolver, written in Rust.",
             "status": "active",
             "tags": [
-                "Persist"
+                "Link"
             ],
             "architectures": [
                 "64bit",
