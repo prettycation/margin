@@ -1,0 +1,1996 @@
+{
+    "$id": "https://raw.githubusercontent.com/prettycation/margin/refactor/abyss-native/schema/scoop-manifest.en-US.json",
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+        "hashPattern": {
+            "pattern": "^([a-fA-F0-9]{64}|(sha1|sha256|sha512|md5):([a-fA-F0-9]{32}|[a-fA-F0-9]{40}|[a-fA-F0-9]{64}|[a-fA-F0-9]{128}))$",
+            "type": "string"
+        },
+        "jsonPathPattern": {
+            "pattern": "^\\$[.\\[].*$",
+            "type": "string"
+        },
+        "hash": {
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/hashPattern"
+                },
+                {
+                    "items": {
+                        "$ref": "#/definitions/hashPattern"
+                    },
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                }
+            ]
+        },
+        "hashExtraction": {
+            "additionalProperties": false,
+            "properties": {
+                "find": {
+                    "format": "regex",
+                    "type": "string",
+                    "description": "Same as 'regex'"
+                },
+                "regex": {
+                    "format": "regex",
+                    "type": "string"
+                },
+                "jp": {
+                    "$ref": "#/definitions/jsonPathPattern",
+                    "description": "Same as 'jsonpath'"
+                },
+                "jsonpath": {
+                    "$ref": "#/definitions/jsonPathPattern"
+                },
+                "xpath": {
+                    "type": "string"
+                },
+                "mode": {
+                    "enum": [
+                        "github",
+                        "download",
+                        "extract",
+                        "json",
+                        "xpath",
+                        "rdf",
+                        "metalink",
+                        "fosshub",
+                        "sourceforge"
+                    ]
+                },
+                "type": {
+                    "enum": [
+                        "md5",
+                        "sha1",
+                        "sha256",
+                        "sha512"
+                    ],
+                    "description": "Deprecated, hash type is determined automatically"
+                },
+                "url": {
+                    "anyOf": [
+                        {
+                            "format": "uri",
+                            "type": "string"
+                        },
+                        {
+                            "pattern": "^(\\$url|\\$baseurl).[\\w\\d]+$",
+                            "type": "string"
+                        },
+                        {
+                            "pattern": "^.*(\\$url|\\$baseurl).*$",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "type": "object"
+        },
+        "hashExtractionOrArrayOfHashExtractions": {
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/hashExtraction"
+                },
+                {
+                    "items": {
+                        "$ref": "#/definitions/hashExtraction"
+                    },
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": false
+                }
+            ]
+        },
+        "architecture": {
+            "additionalProperties": false,
+            "properties": {
+                "bin": {
+                    "$ref": "#/definitions/stringOrArrayOfStringsOrAnArrayOfArrayOfStrings"
+                },
+                "checkver": {
+                    "$ref": "#/definitions/checkver"
+                },
+                "env_add_path": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "env_set": {
+                    "type": "object"
+                },
+                "extract_dir": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "hash": {
+                    "$ref": "#/definitions/hash"
+                },
+                "installer": {
+                    "$ref": "#/definitions/installer"
+                },
+                "post_install": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "post_uninstall": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "pre_install": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "pre_uninstall": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "shortcuts": {
+                    "$ref": "#/definitions/shortcutsArray"
+                },
+                "uninstaller": {
+                    "$ref": "#/definitions/uninstaller"
+                },
+                "url": {
+                    "$ref": "#/definitions/uriOrArrayOfUris"
+                }
+            },
+            "type": "object"
+        },
+        "arrayOfArrayOfStrings": {
+            "items": {
+                "items": {
+                    "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+            },
+            "minItems": 1,
+            "type": "array"
+        },
+        "shortcutsArray": {
+            "items": {
+                "items": {
+                    "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 4,
+                "type": "array"
+            },
+            "minItems": 1,
+            "type": "array"
+        },
+        "autoupdateArch": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "bin": {
+                    "$ref": "#/definitions/stringOrArrayOfStringsOrAnArrayOfArrayOfStrings"
+                },
+                "env_add_path": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "env_set": {
+                    "type": "object"
+                },
+                "extract_dir": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "hash": {
+                    "$ref": "#/definitions/hashExtractionOrArrayOfHashExtractions"
+                },
+                "installer": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "file": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "shortcuts": {
+                    "$ref": "#/definitions/shortcutsArray"
+                },
+                "url": {
+                    "$ref": "#/definitions/autoupdateUriOrArrayOfAutoupdateUris"
+                }
+            }
+        },
+        "autoupdate": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "architecture": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "32bit": {
+                            "$ref": "#/definitions/autoupdateArch"
+                        },
+                        "64bit": {
+                            "$ref": "#/definitions/autoupdateArch"
+                        },
+                        "arm64": {
+                            "$ref": "#/definitions/autoupdateArch"
+                        }
+                    }
+                },
+                "bin": {
+                    "$ref": "#/definitions/stringOrArrayOfStringsOrAnArrayOfArrayOfStrings"
+                },
+                "env_add_path": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "env_set": {
+                    "type": "object"
+                },
+                "extract_dir": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "hash": {
+                    "$ref": "#/definitions/hashExtractionOrArrayOfHashExtractions"
+                },
+                "installer": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "file": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "license": {
+                    "$ref": "#/definitions/license"
+                },
+                "notes": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "persist": {
+                    "$ref": "#/definitions/stringOrArrayOfStringsOrAnArrayOfArrayOfStrings"
+                },
+                "psmodule": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "name": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "shortcuts": {
+                    "$ref": "#/definitions/shortcutsArray"
+                },
+                "url": {
+                    "$ref": "#/definitions/autoupdateUriOrArrayOfAutoupdateUris"
+                }
+            }
+        },
+        "checkver": {
+            "anyOf": [
+                {
+                    "format": "regex",
+                    "type": "string"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "github": {
+                            "format": "uri",
+                            "type": "string"
+                        },
+                        "re": {
+                            "format": "regex",
+                            "type": "string",
+                            "description": "Same as 'regex'"
+                        },
+                        "regex": {
+                            "format": "regex",
+                            "type": "string"
+                        },
+                        "url": {
+                            "format": "uri",
+                            "type": "string"
+                        },
+                        "jp": {
+                            "$ref": "#/definitions/jsonPathPattern",
+                            "description": "Same as 'jsonpath'"
+                        },
+                        "jsonpath": {
+                            "$ref": "#/definitions/jsonPathPattern"
+                        },
+                        "xpath": {
+                            "type": "string"
+                        },
+                        "reverse": {
+                            "description": "Reverse the order of regex matches",
+                            "type": "boolean"
+                        },
+                        "replace": {
+                            "description": "Allows rearrange the regexp matches",
+                            "type": "string"
+                        },
+                        "useragent": {
+                            "type": "string"
+                        },
+                        "script": {
+                            "$ref": "#/definitions/stringOrArrayOfStrings",
+                            "description": "Custom PowerShell script to retrieve application version using more complex approach."
+                        },
+                        "sourceforge": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "project": {
+                                            "type": "string"
+                                        },
+                                        "path": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        }
+                    },
+                    "type": "object"
+                }
+            ]
+        },
+        "installer": {
+            "additionalProperties": false,
+            "properties": {
+                "_comment": {
+                    "description": "Undocumented: only used in scoop-extras/oraclejdk* and scoop-extras/appengine-go",
+                    "type": "string"
+                },
+                "args": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "file": {
+                    "type": "string"
+                },
+                "script": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "keep": {
+                    "type": "boolean"
+                }
+            },
+            "type": "object"
+        },
+        "stringOrArrayOfStrings": {
+            "anyOf": [
+                {
+                    "type": "string"
+                },
+                {
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                }
+            ]
+        },
+        "stringOrArrayOfStringsOrAnArrayOfArrayOfStrings": {
+            "anyOf": [
+                {
+                    "type": "string"
+                },
+                {
+                    "items": {
+                        "$ref": "#/definitions/stringOrArrayOfStrings"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                }
+            ]
+        },
+        "uninstaller": {
+            "properties": {
+                "args": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                },
+                "file": {
+                    "type": "string"
+                },
+                "script": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                }
+            },
+            "oneOf": [
+                {
+                    "required": [
+                        "file"
+                    ]
+                },
+                {
+                    "required": [
+                        "script"
+                    ]
+                }
+            ],
+            "type": "object"
+        },
+        "uriOrArrayOfUris": {
+            "anyOf": [
+                {
+                    "format": "uri",
+                    "not": {
+                        "pattern": "(\\$)"
+                    },
+                    "type": "string"
+                },
+                {
+                    "items": {
+                        "format": "uri",
+                        "not": {
+                            "pattern": "(\\$)"
+                        },
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                }
+            ]
+        },
+        "autoupdateUriOrArrayOfAutoupdateUris": {
+            "anyOf": [
+                {
+                    "format": "uri",
+                    "type": "string"
+                },
+                {
+                    "items": {
+                        "format": "uri",
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                }
+            ]
+        },
+        "licenseIdentifiers": {
+            "type": "string",
+            "description": "License identifier based on SPDX License List https://spdx.org/licenses/",
+            "examples": [
+                "Apache-2.0",
+                "BSD-3-Clause",
+                "Freeware",
+                "GPL-2.0-only",
+                "GPL-2.0-or-later",
+                "GPL-3.0-only",
+                "GPL-3.0-or-later",
+                "ISC",
+                "LGPL-2.0-only",
+                "LGPL-2.0-or-later",
+                "LGPL-2.1-only",
+                "LGPL-2.1-or-later",
+                "LGPL-3.0-only",
+                "LGPL-3.0-or-later",
+                "MIT",
+                "MS-PL",
+                "Proprietary",
+                "Public Domain",
+                "Shareware",
+                "Unlicense"
+            ]
+        },
+        "license": {
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/licenseIdentifiers"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "url": {
+                            "format": "uri",
+                            "type": "string"
+                        },
+                        "identifier": {
+                            "$ref": "#/definitions/licenseIdentifiers"
+                        }
+                    },
+                    "required": [
+                        "identifier"
+                    ],
+                    "type": "object"
+                }
+            ]
+        },
+        "abyss_notes_cn": {
+            "title": "Notes (Chinese)",
+            "markdownDescription": "- Specifies the **Chinese** notes/messages to display after installation\n- It will be displayed every time the software is successfully installed\n\n### [abyss](https://abyss.abgox.com)\n\n- When `version` is set to the following special values defined by [abyss](https://abyss.abgox.com), it will also serve as a relevant descriptive note:\n  - `pending`\n  - `renamed`\n  - `deprecated`\n\n- Variables can be used, which will be automatically replaced when displayed:\n\n    |Available Variables|Description|\n    |:-:|-|\n    |`$app`|Application name (manifest name)|\n    |`$architecture`|CPU architecture, e.g., `64bit`, `32bit`, `arm64`|\n    |`$cmd`|Currently running subcommand, e.g., `uninstall`, `update`, `install`|\n    |`$fname`|Downloaded filename (could be multiple files, needs to be handled as an array unless you are sure the URL is not an array)|\n    |`$scoopConfig`|Scoop configuration (PowerShell object), e.g., {SCOOP_BRANCH, SCOOP_REPO}|\n    |`$global`|`$true` if installed with `-g` or `--global`|\n    |`$manifest`|Deserialized manifest (PowerShell object), e.g., @{version=1.2.3; description=xxx;...}|\n    |`$version`|The version being installed, e.g., 1.2.3|\n    |`$dir`|Application installation directory (`current` directory)|\n    |`$persist_dir`|Data persistence directory|\n    |`$bucketsdir`|Scoop buckets directory, e.g., D:\\scoop\\buckets|\n    |`$bucket`|The name of the bucket the currently installed application belongs to|\n    |`$cachedir`|Scoop cache directory|\n    |`$configFile`|Path to the Scoop configuration file|\n    |`$globaldir`|Global installation directory|\n    |`$original_dir`|Application installation directory (actual version-numbered directory)|\n    |`$scoopdir`|The directory where Scoop is located|",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/abyss_str_or_arr"
+                }
+            ]
+        },
+        "abyss_str_or_arr": {
+            "type": [
+                "string",
+                "array"
+            ],
+            "minLength": 1,
+            "minItems": 1,
+            "examples": [
+                "",
+                []
+            ],
+            "items": {
+                "type": "string",
+                "allOf": [
+                    {
+                        "not": {
+                            "maxLength": 0
+                        },
+                        "errorMessage": "String is shorter than minimum length of 1\nIf you just want to avoid warnings, you can add a space"
+                    }
+                ]
+            },
+            "allOf": [
+                {
+                    "$ref": "#/definitions/abyss_use_string_if_single"
+                }
+            ]
+        },
+        "abyss_use_string_if_single": {
+            "if": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "then": {
+                "not": {
+                    "minItems": 1,
+                    "maxItems": 1
+                },
+                "errorMessage": "The array contains only one item, please use string instead"
+            }
+        },
+        "abyss_str_no_all_space": {
+            "if": {
+                "type": "string"
+            },
+            "then": {
+                "allOf": [
+                    {
+                        "$ref": "#/definitions/abyss_str"
+                    },
+                    {
+                        "pattern": "[^\\s]",
+                        "errorMessage": "It must contain non-whitespace characters"
+                    }
+                ]
+            }
+        },
+        "abyss_str": {
+            "type": "string",
+            "minLength": 1,
+            "examples": [
+                ""
+            ],
+            "allOf": [
+                {
+                    "not": {
+                        "pattern": "^\\s[^\\s]"
+                    },
+                    "errorMessage": "Please remove leading whitespace"
+                },
+                {
+                    "not": {
+                        "pattern": "[^\\s]\\s$"
+                    },
+                    "errorMessage": "Please remove trailing whitespace"
+                }
+            ]
+        },
+        "abyss_str_or_arr_no_all_space": {
+            "type": [
+                "string",
+                "array"
+            ],
+            "minLength": 1,
+            "minItems": 1,
+            "uniqueItems": true,
+            "examples": [
+                "",
+                []
+            ],
+            "items": {
+                "allOf": [
+                    {
+                        "type": "string"
+                    },
+                    {
+                        "$ref": "#/definitions/abyss_str_no_all_space"
+                    }
+                ]
+            },
+            "allOf": [
+                {
+                    "$ref": "#/definitions/abyss_str_no_all_space"
+                },
+                {
+                    "$ref": "#/definitions/abyss_use_string_if_single"
+                }
+            ]
+        },
+        "abyss_env_set_shared": {
+            "title": "Set Environment Variables (Shared)",
+            "markdownDescription": "- It is a special property of [abyss](https://abyss.abgox.com)\n- Sets one or more **User-level** environment variables\n- If the `--global`/`-g` parameter is used during installation, they will be set as **System-level** environment variables\n### Difference from env_set\n- It requires specifying the owners of these environment variables\n- When the app is uninstalled, the environment variable will not be removed if owners still exist",
+            "examples": [
+                {}
+            ],
+            "allOf": [
+                {
+                    "type": "object",
+                    "minProperties": 1
+                },
+                {
+                    "additionalProperties": false,
+                    "errorMessage": "Empty string is not allowed for property names",
+                    "patternProperties": {
+                        "^.+$": {
+                            "type": "object",
+                            "title": "Environment Variable Key",
+                            "required": [
+                                "value",
+                                "owner"
+                            ],
+                            "examples": [
+                                {
+                                    "value": "",
+                                    "owner": [
+                                        "",
+                                        ""
+                                    ]
+                                }
+                            ],
+                            "properties": {
+                                "value": {
+                                    "title": "Environment Variable Value",
+                                    "markdownDescription": "- Equivalent to the value set by `env_set`\n- Some available variables:\n  - `$app`: Manifest name\n  - `$dir`: Software installation directory\n  - `$persist_dir`: Data persistence directory\n  - `$home`: User home directory\n  - `$env:AppData`: Windows environment variable\n  - ...",
+                                    "examples": [
+                                        "$dir\\xxx",
+                                        "$persist_dir\\xxx",
+                                        "$scoopdir\\persist\\@abgox.abyss\\xxx"
+                                    ],
+                                    "allOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "$ref": "#/definitions/abyss_str_no_all_space"
+                                        }
+                                    ]
+                                },
+                                "owner": {
+                                    "title": "Environment Variable Owner",
+                                    "markdownDescription": "- It is the major difference from `env_set`; it requires specifying the owners of these environment variables\n- When the app is uninstalled, the environment variable will not be removed if owners still exist",
+                                    "type": "array",
+                                    "minItems": 2,
+                                    "uniqueItems": true,
+                                    "items": {
+                                        "title": "Manifest Name",
+                                        "allOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "$ref": "#/definitions/abyss_str_no_all_space"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "abyss_env_add_path_expand": {
+            "title": "Environment Variable PATH (With Variables)",
+            "markdownDescription": "- It is a special property of [abyss](https://abyss.abgox.com)\n- Specifies paths to be added to the [PATH environment variable](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/path)\n- Added to **User-level** by default; if the `--global`/`-g` parameter is used during installation, it will be added to **System-level**\n\n### Difference from env_add_path\n\n- It can use variables, including environment variables defined by `env_set`\n  - `$app`: Manifest name\n  - `$dir`: Software installation directory\n  - `$persist_dir`: Data persistence directory\n  - `$home`: User home directory\n  - `$env:AppData`: Windows environment variable\n  - ...\n- It follows an ownership mechanism: added variables will only be deleted by the adder",
+            "examples": [
+                "$env:AppData\\xxx",
+                "$env:LocalAppData\\xxx",
+                "$env:ProgramData\\xxx",
+                "$dir\\xxx",
+                "$home\\.local\\bin",
+                "$env:AppData\\local\\bin",
+                "$env:LocalAppData\\bin",
+                "$env:LocalAppData\\Microsoft\\WindowsApps"
+            ],
+            "items": {
+                "examples": [
+                    "$env:AppData\\xxx",
+                    "$env:LocalAppData\\xxx",
+                    "$env:ProgramData\\xxx",
+                    "$dir\\xxx",
+                    "$home\\.local\\bin",
+                    "$env:AppData\\local\\bin",
+                    "$env:LocalAppData\\bin",
+                    "$env:LocalAppData\\Microsoft\\WindowsApps"
+                ]
+            },
+            "allOf": [
+                {
+                    "$ref": "#/definitions/abyss_str_or_arr_no_all_space"
+                },
+                {
+                    "pattern": "\\$.+",
+                    "errorMessage": "Please use env_add_path to add paths without variables",
+                    "items": {
+                        "pattern": "\\$.+",
+                        "errorMessage": "Please use env_add_path to add paths without variables"
+                    }
+                }
+            ]
+        },
+        "abyss_font": {
+            "title": "Font",
+            "markdownDescription": "- It is a special property of [abyss](https://abyss.abgox.com)\n- It will be installed as a font manifest\n- Typically set to `true` unless there is an explicit need to specify the font type\n  - `true`: Extract appropriate font files from the font package\n  - `ttf`: Extract `ttf` font files from the font package\n  - `otf`: Extract `otf` font files from the font package\n  - `ttc`: Extract `ttc` font files from the font package",
+            "examples": [
+                true
+            ],
+            "allOf": [
+                {
+                    "enum": [
+                        true,
+                        "ttf",
+                        "otf",
+                        "ttc"
+                    ]
+                }
+            ]
+        },
+        "abyss_msix": {
+            "title": "appx/msix/msixbundle",
+            "markdownDescription": "- It is a special property of [abyss](https://abyss.abgox.com)\n- It is used to install the following types of packages:\n  - `msixbundle`\n  - `msix`\n  - `appx`\n- It requires `PackageFamilyName` as its value\n\n### Execution\n\n- Executes installation logic via `A-Start-Install` in `pre_install`\n- Executes uninstallation logic via `A-Start-Uninstall` in `pre_uninstall`\n- You can also manually invoke `A-Install-MsixPackage` and `A-Uninstall-MsixPackage`\n\n### Example\n\n- Install PowerShell\n\n  ```json\n  \"msix\": \"Microsoft.PowerShell_8wekyb3d8bbwe\"\n  ```",
+            "allOf": [
+                {
+                    "type": "string"
+                },
+                {
+                    "$ref": "#/definitions/abyss_str_no_all_space"
+                }
+            ]
+        },
+        "abyss_commands": {
+            "title": "Commands",
+            "markdownDescription": "- It is a special property of [abyss](https://abyss.abgox.com)\n- It should be used when the `bin` property cannot be accurately defined\n- Displays all defined commands after the software installation completes",
+            "allOf": [
+                {
+                    "$ref": "#/definitions/abyss_str_or_arr_no_all_space"
+                }
+            ]
+        },
+        "abyss_link": {
+            "markdownDescription": "Data Persistence [link](https://abyss.abgox.com/docs/features/data-persistence/link)\n\n- It is a special property of [abyss](https://abyss.abgox.com)\n- Used to persist data stored in standard data directories (such as `$env:AppData`, `$home`, etc.)\n- It maps paths to the corresponding directory structure in `$scoopdir\\persist\\@abgox.abyss` according to [Link Rules](https://abyss.abgox.com/docs/features/data-persistence/link-rule)\n- Executed automatically in `A-Start-Install`, can also be manually invoked using `A-New-Link`\n- Since Scoop defaults to creating empty directories only, to persist files you need to prepare default data in the `extra` directory in advance\n\n### Example\n\n- Taking [VSCode](https://code.visualstudio.com) as an example, its manifest is `Microsoft.VisualStudioCode`\n\n  ```json\n    \"link\": [\n        \"$env:AppData\\\\Code\",\n        \"$home\\\\.vscode\"\n    ]\n  ```\n\n- Link Targets:\n  - `$env:AppData\\Code` => `$scoopdir\\persist\\@abgox.abyss\\AppData\\Roaming\\Code`\n  - `$home\\.vscode` => `$scoopdir\\persist\\@abgox.abyss\\.vscode`\n\n- Before linking, [abyss](https://abyss.abgox.com) prepares data in `$scoopdir\\persist\\@abgox.abyss` in the following order:\n  1. If data exists in the original path, migrate it directly to `$scoopdir\\persist\\@abgox.abyss`\n  2. If default data exists in the `extra\\Microsoft.VisualStudioCode` directory, copy it to `$scoopdir\\persist\\@abgox.abyss`\n     - `$bucketsdir\\$bucket\\extra\\Microsoft.VisualStudioCode\\AppData\\Roaming\\Code` => `$scoopdir\\persist\\@abgox.abyss\\AppData\\Roaming\\Code`\n     - `$bucketsdir\\$bucket\\extra\\Microsoft.VisualStudioCode\\.vscode` => `$scoopdir\\persist\\@abgox.abyss\\.vscode`\n  3. If no data is found, an empty directory is created directly (default Scoop behavior)",
+            "type": [
+                "string",
+                "array"
+            ],
+            "minItems": 1,
+            "uniqueItems": true,
+            "examples": [
+                "$env:AppData\\xxx"
+            ],
+            "oneOf": [
+                {
+                    "examples": [
+                        "$home\\xxx",
+                        "$home\\.config\\xxx",
+                        "$home\\.cache\\xxx",
+                        "$env:AppData\\xxx",
+                        "$env:LocalAppData\\xxx",
+                        "$env:ProgramData\\xxx"
+                    ],
+                    "allOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/definitions/abyss_str_no_all_space"
+                        },
+                        {
+                            "pattern": "^\\$",
+                            "errorMessage": "It only allows paths starting with variables; please use persist to add normal paths"
+                        },
+                        {
+                            "pattern": "^\\$(dir|home|env:AppData|env:LocalAppData|env:ProgramData)\\\\.+",
+                            "errorMessage": "It should use standard data directories: $home, $env:AppData, $env:LocalAppData, $env:ProgramData\nReference: $env:AppData\\\\Code"
+                        }
+                    ]
+                },
+                {
+                    "type": "array",
+                    "items": {
+                        "examples": [
+                            "$home\\xxx",
+                            "$home\\.config\\xxx",
+                            "$home\\.cache\\xxx",
+                            "$env:AppData\\xxx",
+                            "$env:LocalAppData\\xxx",
+                            "$env:ProgramData\\xxx"
+                        ],
+                        "allOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "$ref": "#/definitions/abyss_str_no_all_space"
+                            },
+                            {
+                                "pattern": "^\\$",
+                                "errorMessage": "It only allows paths starting with variables; please use persist to add normal paths"
+                            },
+                            {
+                                "pattern": "^\\$(dir|home|env:AppData|env:LocalAppData|env:ProgramData)\\\\.+",
+                                "errorMessage": "It should use standard data directories: $home, $env:AppData, $env:LocalAppData, $env:ProgramData\nReference: $env:AppData\\\\Code"
+                            }
+                        ]
+                    },
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/abyss_use_string_if_single"
+                        }
+                    ]
+                }
+            ]
+        },
+        "abyss_cleanup": {
+            "title": "Clean Up Temporary Data",
+            "markdownDescription": "- It is a special property of [abyss](https://abyss.abgox.com)\n- Specifies temporary data that needs to be cleaned up\n- If there are multiple items, use an array\n- Only cleaned up when uninstalling the app; ignored during updates\n  - `abgox-abyss-app-uninstall-action` config: runs when the level contains `3`\n  - Uninstall app with `--purge`\n\n### Example\n\n- [Tauri](https://tauri.app) typically uses `$env:LocalAppData\\com.xxx.app` to store `EBWebView` and `logs`\n\n  ```json\n  \"cleanup\": \"$env:LocalAppData\\\\com.xxx.app\"\n  ```\n\n- [Electron](https://electronjs.org) typically uses `$env:LocalAppData\\xxx-updater` to store the updater\n\n  ```json\n  \"cleanup\": \"$env:LocalAppData\\\\xxx-updater\"\n  ```",
+            "type": [
+                "string",
+                "array"
+            ],
+            "minItems": 1,
+            "uniqueItems": true,
+            "examples": [
+                "$env:LocalAppData\\xxx"
+            ],
+            "oneOf": [
+                {
+                    "examples": [
+                        "$home\\xxx",
+                        "$home\\.config\\xxx",
+                        "$home\\.cache\\xxx",
+                        "$env:AppData\\xxx",
+                        "$env:LocalAppData\\xxx",
+                        "$env:ProgramData\\xxx"
+                    ],
+                    "allOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/definitions/abyss_str_no_all_space"
+                        },
+                        {
+                            "pattern": "^\\$",
+                            "errorMessage": "It only allows paths starting with variables"
+                        },
+                        {
+                            "pattern": "^\\$(home|env:AppData|env:LocalAppData|env:ProgramData)\\\\.+",
+                            "errorMessage": "It should use standard data directories: $home, $env:AppData, $env:LocalAppData, $env:ProgramData"
+                        }
+                    ]
+                },
+                {
+                    "type": "array",
+                    "items": {
+                        "examples": [
+                            "$home\\xxx",
+                            "$home\\.config\\xxx",
+                            "$home\\.cache\\xxx",
+                            "$env:AppData\\xxx",
+                            "$env:LocalAppData\\xxx",
+                            "$env:ProgramData\\xxx"
+                        ],
+                        "allOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "$ref": "#/definitions/abyss_str_no_all_space"
+                            },
+                            {
+                                "pattern": "^\\$",
+                                "errorMessage": "It only allows paths starting with variables"
+                            },
+                            {
+                                "pattern": "^\\$(home|env:AppData|env:LocalAppData|env:ProgramData)\\\\.+",
+                                "errorMessage": "It should use standard data directories: $home, $env:AppData, $env:LocalAppData, $env:ProgramData"
+                            }
+                        ]
+                    },
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/abyss_use_string_if_single"
+                        }
+                    ]
+                }
+            ]
+        },
+        "abyss_admin": {
+            "title": "Requires Administrator Privileges",
+            "markdownDescription": "- It is a special property of [abyss](https://abyss.abgox.com)\n- When set to `true`, terminates the current operation if the user does not have administrator privileges\n- Reference: https://abyss.abgox.com/docs/require-admin",
+            "type": "boolean",
+            "enum": [
+                true
+            ]
+        },
+        "abyss_checkver": {
+            "title": "Version Check Configuration",
+            "markdownDescription": "- App maintainers and developers can use the bin/checkver tool to check for updated versions of the app\n- Source fields specify how the version is fetched, modifier fields control version extraction and formatting\n- Source fields (choose one):\n  - Preset fields: `github` / `commit` / `winget` / `psgallery` / `from_installer` / `url`\n  - Free source: `script`\n- Modifier fields (combinable): `regex` / `jsonpath` / `xpath` / `replace` / `reverse` / `max` / `dynamic` / `redirect`",
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "examples": [
+                {
+                    "github": {
+                        "channel": "latest"
+                    }
+                }
+            ],
+            "properties": {
+                "github": {
+                    "type": "object",
+                    "markdownDescription": "Get the version from GitHub Releases\n\n- By default, returns version candidates extracted from `tag_name`\n- With `raw: true`, returns the raw API response text for extraction via `jsonpath`/`regex`",
+                    "additionalProperties": false,
+                    "examples": [
+                        {
+                            "channel": "latest"
+                        }
+                    ],
+                    "properties": {
+                        "channel": {
+                            "type": "string",
+                            "markdownDescription": "Specify the strategy for getting the version from GitHub",
+                            "enum": [
+                                "latest",
+                                "stable",
+                                "preview",
+                                "newest"
+                            ],
+                            "markdownEnumDescriptions": [
+                                "**Latest release** (Calls the `/releases/latest` endpoint directly)",
+                                "**Latest stable** (Excludes `prerelease: true`, gets the first Release matching `regex` in descending version order)",
+                                "**Latest preview** (Only `prerelease: true`, gets the first Release matching `regex` in descending version order)",
+                                "**Newest** (Includes `prerelease: true`, gets the first Release matching `regex` in descending version order)"
+                            ]
+                        },
+                        "tag": {
+                            "markdownDescription": "Specify a fixed release tag to fetch (endpoint `/releases/tags/{tag}`)\n\n- Requires `raw: true`\n- Used to extract asset metadata of a pinned release via `jsonpath`/`regex`",
+                            "allOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "$ref": "#/definitions/abyss_str_no_all_space"
+                                }
+                            ]
+                        },
+                        "raw": {
+                            "type": "boolean",
+                            "markdownDescription": "Return the raw GitHub API response text instead of version candidates\n\n- The raw text is passed as the page to the shared `jsonpath`/`regex` extraction pipeline\n- Regexes are matched against GitHub's original response format (no re-serialization)",
+                            "enum": [
+                                true
+                            ]
+                        },
+                        "repo": {
+                            "markdownDescription": "Specify the GitHub repository\n\n- Format: `owner/repo`\n- If omitted, it is automatically extracted from `autoupdate` and `homepage`",
+                            "allOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "$ref": "#/definitions/abyss_str_no_all_space"
+                                },
+                                {
+                                    "pattern": "^[^/]+/[^/]+$"
+                                }
+                            ]
+                        }
+                    },
+                    "dependencies": {
+                        "tag": [
+                            "raw"
+                        ]
+                    },
+                    "if": {
+                        "anyOf": [
+                            {
+                                "required": [
+                                    "channel"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "tag"
+                                ]
+                            }
+                        ]
+                    },
+                    "then": {
+                        "not": {
+                            "required": [
+                                "channel",
+                                "tag"
+                            ]
+                        },
+                        "errorMessage": "Only one of 'channel' or 'tag' is allowed"
+                    },
+                    "else": {
+                        "not": true,
+                        "errorMessage": "Missing 'channel' or 'tag' property"
+                    }
+                },
+                "commit": {
+                    "type": "object",
+                    "markdownDescription": "Check the version based on the latest commit (date/sha) of the GitHub repository\n\n- Use the format specified by `format` as `$version`\n- Use sha to generate a capturing group `$matchSha`",
+                    "additionalProperties": false,
+                    "required": [
+                        "format"
+                    ],
+                    "examples": [
+                        {
+                            "format": "date"
+                        }
+                    ],
+                    "properties": {
+                        "format": {
+                            "type": "string",
+                            "markdownDescription": "Version number format\n\n- `date`: commit time, e.g. `2026.08.24.063012`\n- `date-sha`: commit time with short sha, e.g. `2026.08.24.063012-abc1234`; also generates the capture group `$matchSha`",
+                            "enum": [
+                                "date",
+                                "date-sha"
+                            ],
+                            "markdownEnumDescriptions": [
+                                "`YYYY.MM.DD.HHMMSS`",
+                                "`YYYY.MM.DD.HHMMSS-sha`"
+                            ]
+                        },
+                        "path": {
+                            "markdownDescription": "Track commits of the specified file or directory\n\n- **Omit**: tracks all commits of the repository\n- **String**: tracks commits of that single path\n- **Array**: tracks multiple paths; a version update is triggered when **any** path gets a new commit",
+                            "examples": [
+                                "src/main.ps1",
+                                [
+                                    "src/main.ps1",
+                                    "src/lib.ps1"
+                                ]
+                            ],
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/abyss_str_or_arr_no_all_space"
+                                }
+                            ]
+                        },
+                        "branch": {
+                            "markdownDescription": "Git branch name to track\n\n- If omitted, uses the repository default branch",
+                            "examples": [
+                                "main",
+                                "develop"
+                            ],
+                            "allOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "$ref": "#/definitions/abyss_str_no_all_space"
+                                }
+                            ]
+                        },
+                        "repo": {
+                            "markdownDescription": "Specify the Git repository\n\n- Format: `owner/repo`\n- If omitted, it is automatically extracted from `autoupdate` and `homepage`",
+                            "allOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "$ref": "#/definitions/abyss_str_no_all_space"
+                                },
+                                {
+                                    "pattern": "^[^/]+/[^/]+$"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "winget": {
+                    "type": "object",
+                    "markdownDescription": "Get the version and metadata from [WinGet](https://github.com/microsoft/winget-pkgs) (Windows Package Manager)\n\nWhen using this field, in `autoupdate`:\n- `url` uses the `$matchX64` / `$matchX86` / `$matchArm64` variables\n- `hash` is extracted from `_.json`, e.g. `{ \"url\": \"_.json\", \"jsonpath\": \"$.x64_user.InstallerSha256\" }`",
+                    "additionalProperties": false,
+                    "required": [
+                        "id"
+                    ],
+                    "examples": [
+                        {
+                            "id": "",
+                            "ext": "exe"
+                        }
+                    ],
+                    "properties": {
+                        "id": {
+                            "markdownDescription": "WinGet package identifier `PackageIdentifier`, e.g. `Microsoft.PowerShell`",
+                            "allOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "$ref": "#/definitions/abyss_str_no_all_space"
+                                },
+                                {
+                                    "pattern": "^[^.]+(\\.[^.]+)+$",
+                                    "errorMessage": "Format must be a dot-separated identifier, e.g. `Microsoft.PowerShell`"
+                                }
+                            ]
+                        },
+                        "ext": {
+                            "type": "string",
+                            "markdownDescription": "Specify the file extension to filter installers\n\n- Used to match a specific suffix among multiple installers in the WinGet manifest\n- If omitted, matches all types",
+                            "enum": [
+                                "exe",
+                                "msi",
+                                "msix",
+                                "msixbundle",
+                                "appx",
+                                "zip",
+                                "7z"
+                            ]
+                        }
+                    }
+                },
+                "psgallery": {
+                    "type": "object",
+                    "markdownDescription": "Get the version from [PowerShell Gallery](https://www.powershellgallery.com)",
+                    "additionalProperties": false,
+                    "required": [
+                        "channel"
+                    ],
+                    "examples": [
+                        {
+                            "channel": "stable"
+                        }
+                    ],
+                    "properties": {
+                        "channel": {
+                            "type": "string",
+                            "markdownDescription": "Specify the strategy for getting the version from PowerShell Gallery",
+                            "enum": [
+                                "stable",
+                                "preview",
+                                "newest"
+                            ],
+                            "markdownEnumDescriptions": [
+                                "**Latest stable** (Ignore prerelease versions with `-preview`/`-beta` suffixes, get the latest stable version only)",
+                                "**Latest preview** (Get only prerelease versions with `-preview`/`-beta`/`-rc` suffixes)",
+                                "**Newest** (Ignore version types, get the latest published version directly, including previews)"
+                            ]
+                        }
+                    }
+                },
+                "from_installer": {
+                    "type": "boolean",
+                    "markdownDescription": "Extract the version from the installer\n\n- Automatically downloads installer fragments in tiers and reads `FileVersion` > `ProductVersion`\n- The installer comes from the url in `autoupdate` and must be a fixed URL (without placeholders like `$version`)\n- Use it only when there is no more reliable version source (such as GitHub Releases, WinGet, etc.)",
+                    "enum": [
+                        true
+                    ]
+                },
+                "url": {
+                    "markdownDescription": "The page where the version is located\n\n- After fetching the page content, match the version with `regex`\n- If `regex` is omitted, it defaults to: `(?:[vV]\\.?)?([\\w.+\\-]+\\d[\\w.+\\-]*)`\n- It captures common formats like `1.2.3`, `1.2.3-beta.1`, `2026-01-01`, `2026-01-01-abc123`",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/abyss_str_url_validation"
+                        },
+                        {
+                            "not": {
+                                "pattern": "https?://api.github.com"
+                            },
+                            "errorMessage": "Please use github instead"
+                        }
+                    ]
+                },
+                "dynamic": {
+                    "type": "boolean",
+                    "markdownDescription": "The page requires dynamic rendering\n\n- Used with `url`: executes JavaScript before matching the version\n- `url` must be defined when using this field",
+                    "enum": [
+                        true
+                    ]
+                },
+                "redirect": {
+                    "type": "boolean",
+                    "markdownDescription": "The URL redirects\n\n- Used with `url`: resolves the redirect first to get the final URL, then matches the version\n- `url` must be defined when using this field",
+                    "enum": [
+                        true
+                    ]
+                },
+                "max": {
+                    "markdownDescription": "Limit the maximum version allowed to be extracted\n\n- **Behavior**: It fetches a **candidate version list** and matches the **first version `<=` max** in reverse chronological/semantic order.\n- **Segment precision**: The number of segments in `max` determines the comparison granularity.\n  - `max: \"25\"` allows any `25.x.x` version\n  - `max: \"25.6\"` allows `25.6.x`\n  - `max: \"25.6.8\"` compares exactly\n- **Fallback**: For example, if the `latest` release on GitHub exceeds `max`, it will automatically search downwards and fall back to an eligible `stable` version.\n- **Tip**: When used with custom `url` endpoints, you may need to adjust your expression to retrieve a **list of versions**:\n  - `jsonpath`: Use `$..version` instead of `$[0].version`",
+                    "allOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/definitions/abyss_str_no_all_space"
+                        },
+                        {
+                            "pattern": "\\d",
+                            "errorMessage": "Require at least one digit"
+                        }
+                    ]
+                },
+                "script": {
+                    "markdownDescription": "Execute PowerShell commands to get version information\n\n- The final output is used as matching content, and the version is captured by `regex`\n- If `regex` is omitted, it defaults to: `(?:[vV]\\.?)?([\\w.+\\-]+\\d[\\w.+\\-]*)`\n- It captures common formats like `1.2.3`, `1.2.3-beta.1`, `2026-01-01`, `2026-01-01-abc123`",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/abyss_str_or_arr"
+                        },
+                        {
+                            "items": {
+                                "type": "string",
+                                "allOf": [
+                                    {
+                                        "not": {
+                                            "pattern": "(?<!#.*)[（）‘’“”，：？！—]+"
+                                        },
+                                        "errorMessage": "Contains disallowed Chinese characters\n（）‘’“”，：？！—\nThey are only allowed in comments"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                "regex": {
+                    "markdownDescription": "RegEx (regular expression) to find the version\n\n- If omitted, it defaults to: `(?:[vV]\\.?)?([\\w.+\\-]+\\d[\\w.+\\-]*)`\n- It captures common formats like `1.2.3`, `1.2.3-beta.1`, `2026-01-01`, `2026-01-01-abc123`\n- Define an explicit `regex` when the version appears in a specific context (URL, HTML, structured response) or multiple values need to be captured\n\n### Example\n\n- By default, the content of the first capture group is stored in `$version`\n\n  ```json\n  \"regex\": \"(.+)\"\n  ```\n\n- Extract the version from a URL with a prefix context\n\n  ```json\n  \"regex\": \"app-(.+)\"\n  ```\n\n- Use named capture groups: `$version` is the main version, other groups (e.g. `$url`) are available in `autoupdate` via `$matchUrl`\n\n  ```json\n  \"regex\": \"(?<url>.*?-(?<version>[\\\\d.]+)-.*\\\\.*)\"\n  ```\n\n- Capture multiple values from a structured response: `$version`, `$matchX64`, `$matchArm64`\n\n  ```json\n  \"regex\": \"(?:.*ver:(?<version>[^;]+))(?:.*x64:(?<x64>[^;]+))(?:.*arm64:(?<arm64>[^;]+))\"\n  ```",
+                    "examples": [
+                        "app-(.+)",
+                        "([\\d.]{5,})",
+                        "^([\\d.]+)$",
+                        "v(\\d+\\.[^\\s]+)",
+                        "Version:</b>\\s?([\\d.]+)",
+                        "(?<url>.*?-(?<version>[\\d.]+)-.*\\.*)",
+                        "(?:.*ver:(?<version>[^;]+))(?:.*x64:(?<x64>[^;]+))(?:.*arm64:(?<arm64>[^;]+))",
+                        "(?=.*?\"productVersion\":\"(?<version>[^;]+)-insider)(?=.*?\"version\":\"(?<hash>[0-9a-f]{6})[0-9a-f]+).*"
+                    ],
+                    "allOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/definitions/abyss_str_no_all_space"
+                        },
+                        {
+                            "pattern": "(?<!\\\\)\\(",
+                            "errorMessage": "Must contain at least one capture group"
+                        }
+                    ]
+                },
+                "jsonpath": {
+                    "markdownDescription": "Extract version using a JSONPath expression from JSON data\n\n- **Data sources**: with `url`, extracts JSON data from the page; with `github` (`raw: true`), extracts from the API response text\n- **Refinement with regex**: When paired with `regex`, values/lists will be extracted via `jsonpath` first, then matched by `regex`\n\n### Example\n\n- **Root property**: Extract the `version` property from the root object\n  ```json\n  \"jsonpath\": \"$.version\"\n  ```\n- **First array element**: Extract the `version` property from the first element of the root array\n  ```json\n  \"jsonpath\": \"$[0].version\"\n  ```\n- **Recursive scan**: Recursively search for all `version` properties across all levels (returns a list)\n  ```json\n  \"jsonpath\": \"$..version\"\n  ```\n- **Conditional filter (LTS)**: Extract `version` from objects where `lts` is not `false`\n  ```json\n  \"jsonpath\": \"$..[?(@.lts != false)].version\"\n  ```\n- **Multi-property lookup**: Extract values of `productVersion` or `version` properties at any depth\n  ```json\n  \"jsonpath\": \"$..['productVersion','version']\"\n  ```\n- **Array element filter**: Match objects in the `assets` array where `name` is `xxx`, and extract their `updated_at` property\n  ```json\n  \"jsonpath\": \"$.assets[?(@.name == 'xxx')].updated_at\"\n  ```",
+                    "allOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/definitions/abyss_str_no_all_space"
+                        }
+                    ],
+                    "examples": [
+                        "$.version",
+                        "$[0].version",
+                        "$..version",
+                        "$..[?(@.lts != false)].version",
+                        "$..['productVersion','version']",
+                        "$.assets[?(@.name == 'xxx')].updated_at"
+                    ]
+                },
+                "xpath": {
+                    "markdownDescription": "Retrieve the version from an XML page using an XPath expression\n\n- `url` must be defined when using this field\n- Can be combined with `regex`: extract with `xpath` first, then refine with `regex`\n- Extracts the text content of the element; attribute values are not supported",
+                    "allOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/definitions/abyss_str_no_all_space"
+                        }
+                    ]
+                },
+                "reverse": {
+                    "markdownDescription": "If set to true, matches the last occurrence (defaults to matching the first occurrence)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/abyss_bool"
+                        }
+                    ]
+                },
+                "replace": {
+                    "markdownDescription": "Replace the matched value with a computed value to assemble the version number\n\n- `${1}`、`${2}`: numeric capture groups\n- `${name}`: named capture group",
+                    "allOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/definitions/abyss_str_no_all_space"
+                        }
+                    ]
+                }
+            },
+            "allOf": [
+                {
+                    "dependencies": {
+                        "dynamic": [
+                            "url"
+                        ],
+                        "redirect": [
+                            "url"
+                        ],
+                        "xpath": [
+                            "url"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "anyOf": [
+                            {
+                                "required": [
+                                    "github"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "commit"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "winget"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "psgallery"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "from_installer"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "url"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "script"
+                                ]
+                            }
+                        ]
+                    },
+                    "else": {
+                        "not": true,
+                        "errorMessage": "Please add a version source: github/commit/winget/psgallery/from_installer/url/script"
+                    }
+                },
+                {
+                    "dependencies": {
+                        "jsonpath": {
+                            "not": {
+                                "required": [
+                                    "xpath"
+                                ]
+                            },
+                            "errorMessage": "Conflict properties: jsonpath/xpath"
+                        }
+                    }
+                },
+                {
+                    "not": {
+                        "anyOf": [
+                            {
+                                "required": [
+                                    "github",
+                                    "commit"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "github",
+                                    "winget"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "github",
+                                    "psgallery"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "github",
+                                    "from_installer"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "github",
+                                    "url"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "commit",
+                                    "winget"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "commit",
+                                    "psgallery"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "commit",
+                                    "from_installer"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "commit",
+                                    "url"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "winget",
+                                    "psgallery"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "winget",
+                                    "from_installer"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "winget",
+                                    "url"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "psgallery",
+                                    "from_installer"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "psgallery",
+                                    "url"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "from_installer",
+                                    "url"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "github",
+                                    "script"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "commit",
+                                    "script"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "winget",
+                                    "script"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "psgallery",
+                                    "script"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "from_installer",
+                                    "script"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "url",
+                                    "script"
+                                ]
+                            }
+                        ]
+                    },
+                    "errorMessage": "Only one of github/commit/winget/psgallery/from_installer/url/script can be used"
+                }
+            ]
+        },
+        "abyss_str_url_validation": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/abyss_str"
+                },
+                {
+                    "$ref": "#/definitions/abyss_url_validation"
+                }
+            ]
+        },
+        "abyss_url_validation": {
+            "pattern": "^https?://",
+            "errorMessage": "Invalid value"
+        },
+        "abyss_bool": {
+            "type": "boolean",
+            "examples": [
+                true
+            ]
+        }
+    },
+    "properties": {
+        "$schema": {
+            "type": "string",
+            "format": "uri"
+        },
+        "_comment": {
+            "description": "Deprecated. Use ## instead.",
+            "$ref": "#/definitions/stringOrArrayOfStrings"
+        },
+        "##": {
+            "description": "A comment.",
+            "$ref": "#/definitions/stringOrArrayOfStrings"
+        },
+        "architecture": {
+            "additionalProperties": false,
+            "properties": {
+                "32bit": {
+                    "$ref": "#/definitions/architecture"
+                },
+                "64bit": {
+                    "$ref": "#/definitions/architecture"
+                },
+                "arm64": {
+                    "$ref": "#/definitions/architecture"
+                }
+            },
+            "type": "object"
+        },
+        "autoupdate": {
+            "$ref": "#/definitions/autoupdate"
+        },
+        "bin": {
+            "$ref": "#/definitions/stringOrArrayOfStringsOrAnArrayOfArrayOfStrings"
+        },
+        "persist": {
+            "$ref": "#/definitions/stringOrArrayOfStringsOrAnArrayOfArrayOfStrings"
+        },
+        "checkver": {
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/checkver"
+                },
+                {
+                    "$ref": "#/definitions/abyss_checkver"
+                }
+            ]
+        },
+        "cookie": {
+            "description": "Undocumented: Found at https://github.com/se35710/scoop-java/search?l=JSON&q=cookie",
+            "type": "object"
+        },
+        "depends": {
+            "$ref": "#/definitions/stringOrArrayOfStrings"
+        },
+        "description": {
+            "type": "string"
+        },
+        "env_add_path": {
+            "$ref": "#/definitions/stringOrArrayOfStrings"
+        },
+        "env_set": {
+            "type": "object"
+        },
+        "extract_dir": {
+            "$ref": "#/definitions/stringOrArrayOfStrings"
+        },
+        "extract_to": {
+            "$ref": "#/definitions/stringOrArrayOfStrings"
+        },
+        "hash": {
+            "$ref": "#/definitions/hash"
+        },
+        "homepage": {
+            "format": "uri",
+            "type": "string"
+        },
+        "innosetup": {
+            "description": "True if the installer InnoSetup based. Found in https://github.com/ScoopInstaller/Main/search?l=JSON&q=innosetup",
+            "type": "boolean"
+        },
+        "installer": {
+            "$ref": "#/definitions/installer"
+        },
+        "license": {
+            "$ref": "#/definitions/license"
+        },
+        "notes": {
+            "$ref": "#/definitions/stringOrArrayOfStrings"
+        },
+        "post_install": {
+            "$ref": "#/definitions/stringOrArrayOfStrings"
+        },
+        "post_uninstall": {
+            "$ref": "#/definitions/stringOrArrayOfStrings"
+        },
+        "pre_install": {
+            "$ref": "#/definitions/stringOrArrayOfStrings"
+        },
+        "pre_uninstall": {
+            "$ref": "#/definitions/stringOrArrayOfStrings"
+        },
+        "psmodule": {
+            "additionalProperties": false,
+            "properties": {
+                "name": {
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "shortcuts": {
+            "$ref": "#/definitions/shortcutsArray"
+        },
+        "suggest": {
+            "additionalProperties": false,
+            "patternProperties": {
+                "^(.*)$": {
+                    "$ref": "#/definitions/stringOrArrayOfStrings"
+                }
+            },
+            "type": "object"
+        },
+        "uninstaller": {
+            "$ref": "#/definitions/uninstaller"
+        },
+        "url": {
+            "$ref": "#/definitions/uriOrArrayOfUris"
+        },
+        "version": {
+            "pattern": "^[\\w\\.\\-+_]+$",
+            "type": "string"
+        },
+        "notes_cn": {
+            "$ref": "#/definitions/abyss_notes_cn"
+        },
+        "renamed": {
+            "title": "Renamed Manifest",
+            "markdownDescription": "- It is a special property of [abyss](https://abyss.abgox.com)\n- It defines the old and new names of a renamed manifest\n- If there is [link](https://abyss.abgox.com/docs/features/data-persistence/link) or [persist](https://abyss.abgox.com/docs/features/data-persistence/persist) data that needs to be migrated, it must be defined in both the old and new manifests simultaneously\n\n### Example\n\n- Single old manifest name:\n\n  ```json\n  \"renamed\": {\n      \"new\": \"nerd-fonts.Hack\",\n      \"old\": \"nerd-fonts.Hack.NF\"\n  }\n  ```",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "new",
+                "old"
+            ],
+            "examples": [
+                {
+                    "new": "",
+                    "old": ""
+                }
+            ],
+            "properties": {
+                "new": {
+                    "markdownDescription": "New manifest name",
+                    "allOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/definitions/abyss_str_no_all_space"
+                        }
+                    ]
+                },
+                "old": {
+                    "markdownDescription": "Old manifest name",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/abyss_str_or_arr_no_all_space"
+                        }
+                    ]
+                }
+            }
+        },
+        "conflicts": {
+            "title": "Conflicting Manifests",
+            "markdownDescription": "- It is a special property of [abyss](https://abyss.abgox.com)\n- It requires an array containing the names of manifests that are mutually exclusive\n- Refuses installation if manifests conflict\n- Reference: https://abyss.abgox.com/docs/deny-if-app-conflict\n\n### Example\n\n```json\n\"conflicts\": [\n    \"Microsoft.PowerShell\",\n    \"Microsoft.PowerShell-LTS\"\n]\n```",
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "examples": [
+                [
+                    "",
+                    ""
+                ]
+            ],
+            "items": {
+                "allOf": [
+                    {
+                        "type": "string"
+                    },
+                    {
+                        "$ref": "#/definitions/abyss_str_no_all_space"
+                    }
+                ]
+            }
+        },
+        "location": {
+            "title": "External Installation Location",
+            "markdownDescription": "- It is a special property of [abyss](https://abyss.abgox.com)\n- Used to specify the target location if the app installer deploys to standard software directories instead of the scoop directory\n  - `$env:ProgramFiles\\xxx`\n  - `${env:ProgramFiles(x86)}\\xxx`\n  - `$env:ProgramData\\xxx`\n  - `$env:AppData\\xxx`\n  - `$env:LocalAppData\\xxx`\n- If the version number is `virtual`, it represents the assumed installation location of the app\n- Reference: https://abyss.abgox.com/docs/external-installation-directory",
+            "examples": [
+                "$env:ProgramFiles\\xxx",
+                "${env:ProgramFiles(x86)}\\xxx",
+                "$env:ProgramData\\xxx",
+                "$env:AppData\\xxx",
+                "$env:LocalAppData\\xxx"
+            ],
+            "allOf": [
+                {
+                    "type": "string"
+                },
+                {
+                    "$ref": "#/definitions/abyss_str_no_all_space"
+                },
+                {
+                    "pattern": "\\$env:.+|\\${env:.+",
+                    "errorMessage": "Please use a standard app installation directory, e.g., $env:ProgramFiles\\xxx"
+                }
+            ]
+        },
+        "env_set_shared": {
+            "$ref": "#/definitions/abyss_env_set_shared"
+        },
+        "env_add_path_expand": {
+            "$ref": "#/definitions/abyss_env_add_path_expand"
+        },
+        "font": {
+            "$ref": "#/definitions/abyss_font"
+        },
+        "msix": {
+            "$ref": "#/definitions/abyss_msix"
+        },
+        "commands": {
+            "$ref": "#/definitions/abyss_commands"
+        },
+        "link": {
+            "$ref": "#/definitions/abyss_link"
+        },
+        "cleanup": {
+            "$ref": "#/definitions/abyss_cleanup"
+        },
+        "admin": {
+            "$ref": "#/definitions/abyss_admin"
+        }
+    },
+    "if": {
+        "properties": {
+            "architecture": {
+                "properties": {
+                    "64bit": {
+                        "properties": {
+                            "url": false
+                        }
+                    },
+                    "32bit": {
+                        "properties": {
+                            "url": false
+                        }
+                    },
+                    "arm64": {
+                        "properties": {
+                            "url": false
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "then": {
+        "required": [
+            "url"
+        ]
+    },
+    "required": [
+        "version",
+        "homepage",
+        "license"
+    ],
+    "title": "Margin / Abyss compatible manifest",
+    "type": "object",
+    "allOf": [
+        {
+            "if": {
+                "anyOf": [
+                    {
+                        "required": [
+                            "renamed"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "conflicts"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "location"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "env_set_shared"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "env_add_path_expand"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "font"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "msix"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "commands"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "link"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "cleanup"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "admin"
+                        ]
+                    }
+                ]
+            },
+            "then": {
+                "required": [
+                    "pre_install",
+                    "post_install",
+                    "pre_uninstall",
+                    "post_uninstall"
+                ],
+                "properties": {
+                    "pre_install": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "allOf": [
+                            {
+                                "contains": {
+                                    "const": ". $bucketsdir\\$bucket\\util\\_.ps1"
+                                }
+                            },
+                            {
+                                "contains": {
+                                    "const": "A-Start-Install"
+                                }
+                            }
+                        ]
+                    },
+                    "post_install": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "allOf": [
+                            {
+                                "contains": {
+                                    "const": ". $bucketsdir\\$bucket\\util\\_.ps1"
+                                }
+                            },
+                            {
+                                "contains": {
+                                    "const": "A-Complete-Install"
+                                }
+                            }
+                        ]
+                    },
+                    "pre_uninstall": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "allOf": [
+                            {
+                                "contains": {
+                                    "const": ". $bucketsdir\\$bucket\\util\\_.ps1"
+                                }
+                            },
+                            {
+                                "contains": {
+                                    "const": "A-Start-Uninstall"
+                                }
+                            }
+                        ]
+                    },
+                    "post_uninstall": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "allOf": [
+                            {
+                                "contains": {
+                                    "const": ". $bucketsdir\\$bucket\\util\\_.ps1"
+                                }
+                            },
+                            {
+                                "contains": {
+                                    "const": "A-Complete-Uninstall"
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}
