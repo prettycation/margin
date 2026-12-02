@@ -467,7 +467,7 @@ function Invoke-ManifestResult($state, $result, $err, $cancelled) {
 
     Write-Host $ver -ForegroundColor DarkRed -NoNewline
     Write-Host " (scoop version is $expected_ver)" -NoNewline
-    $update_available = ([Scoop.VersionComparer]::Compare($ver, $expected_ver, (Get-UpdateNightlySetting))) -ne 0
+    $update_available = (Compare-Version -ReferenceVersion $ver -DifferenceVersion $expected_ver) -ne 0
 
     if ($json.autoupdate -and $update_available) {
         Write-Host ' autoupdate available' -ForegroundColor Cyan
@@ -478,7 +478,7 @@ function Invoke-ManifestResult($state, $result, $err, $cancelled) {
 
     $commitMsg = $null
     if ($script:App -ne '*') {
-        $commitMsg = if ($expected_ver -eq '0.0.0' -or (git status --short -- $file) -match '^\s*(A|\?\?)') {
+        $commitMsg = if ($expected_ver -eq '0.0.0' -or ($script:Commit -and (git status --short -- $file) -match '^\s*(A|\?\?)')) {
             "${app}: add version $ver"
         }
         else {

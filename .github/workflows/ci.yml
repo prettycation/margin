@@ -11,21 +11,13 @@ permissions:
 
 jobs:
   test:
-    name: Test (${{ matrix.shell }}, ${{ matrix.core }})
+    name: Test (${{ matrix.shell }})
     runs-on: windows-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         shell: [powershell, pwsh]
-        core: [abyss, official]
-        include:
-          - core: abyss
-            repository: prettycation/ScoopInstaller-Scoop
-            revision: dc51516e134c4308b8e6d9b26f787e3f3b19dc6c
-          - core: official
-            repository: ScoopInstaller/Scoop
-            revision: e6aa3b366bdee8ed138c1e0f7b85192ebdd35d0f
     defaults:
       run:
         shell: ${{ matrix.shell }}
@@ -38,11 +30,17 @@ jobs:
       - name: Checkout Scoop
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          repository: ${{ matrix.repository }}
-          ref: ${{ matrix.revision }}
+          repository: ScoopInstaller/Scoop
+          ref: e6aa3b366bdee8ed138c1e0f7b85192ebdd35d0f
           path: scoop_core
           persist-credentials: false
       - name: Test native utilities
         run: .\my_bucket\script\test-util.ps1
       - name: Real Scoop install, update and uninstall
         run: .\my_bucket\script\test-upgrade.ps1 -ScoopSource (Convert-Path '.\scoop_core')
+      - name: Real GitHub release checks and isolated Excavator push
+        if: matrix.shell == 'pwsh'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SCOOP_GH_TOKEN: ${{ github.token }}
+        run: .\my_bucket\script\test-excavator.ps1 -ScoopSource (Convert-Path '.\scoop_core')
