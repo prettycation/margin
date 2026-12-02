@@ -33,6 +33,7 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
       - name: PullRequestHandler
         if: steps.guard.outputs.allowed == 'true'
-        uses: ScoopInstaller/GithubActions@main
+        shell: pwsh
+        run: ./script/invoke-pr-check.ps1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

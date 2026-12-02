@@ -12,6 +12,19 @@ try {
         $null = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$parseErrors)
         if ($parseErrors) { throw ($parseErrors | Out-String) }
     }
+    # Parse every manifest lifecycle script without executing third-party installers.
+    Get-ChildItem "$PSScriptRoot\..\bucket" -Recurse -Filter '*.json' | ForEach-Object {
+        $manifestPath = $_.FullName
+        $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        foreach ($hook in @('pre_install', 'post_install', 'pre_uninstall', 'post_uninstall')) {
+            if ($manifest.$hook) {
+                $tokens = $null
+                $parseErrors = $null
+                $null = [System.Management.Automation.Language.Parser]::ParseInput(($manifest.$hook -join "`n"), [ref]$tokens, [ref]$parseErrors)
+                if ($parseErrors) { throw "${manifestPath} ${hook}: $($parseErrors | Out-String)" }
+            }
+        }
+    }
     . "$PSScriptRoot\..\util\lib\file.ps1"
     . "$PSScriptRoot\..\util\lib\core.ps1"
     if (!(A-Test-PathPrefix "$root\data\x" $root)) { throw 'Path prefix failed' }
