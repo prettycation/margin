@@ -14,18 +14,18 @@
         }
     },
     "extract_dir": "dist",
-    "bin": [
-        "bin\\rime_deployer.exe",
-        "bin\\rime_dict_manager.exe",
-        "bin\\rime_patch.exe"
-    ],
-    "env_add_path": "lib",
     "env_set": {
         "LIBRIME_INCLUDE_DIR": "$dir\\include",
         "LIBRIME_LIB_DIR": "$dir\\lib",
         "RIME_INCLUDE_DIR": "$dir\\include",
         "RIME_LIB_DIR": "$dir\\lib"
     },
+    "env_add_path": "lib",
+    "bin": [
+        "bin\\rime_deployer.exe",
+        "bin\\rime_dict_manager.exe",
+        "bin\\rime_patch.exe"
+    ],
     "checkver": {
         "url": "https://api.github.com/repositories/3776878/releases/latest",
         "jsonpath": "$..browser_download_url",

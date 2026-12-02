@@ -5,6 +5,16 @@
     "license": "MIT",
     "url": "https://github.com/empty-233/tencent-sandbox/releases/download/v1.2.2/package.tar.gz#/package.tar",
     "hash": "21c4ee732b6ad2bdd40cac97976ce1735d59393b58daf230f16057eff1892ba4",
+    "shortcuts": [
+        [
+            "Tencent.wsb",
+            "Tencent Sandbox"
+        ]
+    ],
+    "persist": [
+        "App",
+        "Data"
+    ],
     "post_install": [
         "if (!(Test-Path \"$dir\\App\")) { New-Item -ItemType Directory -Path \"$dir\\App\" -Force | Out-Null }",
         "if (!(Test-Path \"$dir\\Data\")) { New-Item -ItemType Directory -Path \"$dir\\Data\" -Force | Out-Null }",
@@ -26,16 +36,6 @@
         "Write-Host 'Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All' -ForegroundColor White",
         "Write-Host ''",
         "Write-Host 'All Tencent application data will persist after closing the sandbox (stored in App and Data folders)' -ForegroundColor Green"
-    ],
-    "shortcuts": [
-        [
-            "Tencent.wsb",
-            "Tencent Sandbox"
-        ]
-    ],
-    "persist": [
-        "App",
-        "Data"
     ],
     "checkver": "github",
     "autoupdate": {

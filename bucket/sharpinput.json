@@ -5,15 +5,6 @@
     "license": "Unknown",
     "url": "http://srbbj.cn/public/files/soft.7z",
     "hash": "cb58486de18849fde0bdb19d128bf3d9fcc73475c1157ffaf207a869109243ab",
-    "pre_install": [
-        "$entries = @(Get-ChildItem -LiteralPath $dir -Force)",
-        "if ($entries.Count -eq 1 -and $entries[0].PSIsContainer) {",
-        "    $nested = $entries[0].FullName",
-        "    Get-ChildItem -LiteralPath $nested -Force | Move-Item -Destination $dir -Force",
-        "    Remove-Item -LiteralPath $nested -Force",
-        "}",
-        "if (!(Test-Path -LiteralPath (Join-Path $dir \"速录宝.exe\"))) { throw \"Main executable not found: 速录宝.exe\" }"
-    ],
     "bin": [
         [
             "速录宝.exe",
@@ -33,6 +24,15 @@
         "skin",
         "testdata.txt",
         "testini.txt"
+    ],
+    "pre_install": [
+        "$entries = @(Get-ChildItem -LiteralPath $dir -Force)",
+        "if ($entries.Count -eq 1 -and $entries[0].PSIsContainer) {",
+        "    $nested = $entries[0].FullName",
+        "    Get-ChildItem -LiteralPath $nested -Force | Move-Item -Destination $dir -Force",
+        "    Remove-Item -LiteralPath $nested -Force",
+        "}",
+        "if (!(Test-Path -LiteralPath (Join-Path $dir \"速录宝.exe\"))) { throw \"Main executable not found: 速录宝.exe\" }"
     ],
     "post_install": [
         "$appRoot = Split-Path -Path $dir -Parent",

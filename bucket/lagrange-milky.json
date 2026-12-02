@@ -9,13 +9,6 @@
             "hash": "4bacb22908b358c76593dacf52a687c78896b16b8f8f9d632328a014fc35cca3"
         }
     },
-    "pre_install": [
-        "New-Item -ItemType Directory -Force -Path \"$dir\\data\" | Out-Null",
-        "@('@echo off', 'pushd \"%~dp0data\"', '\"%~dp0Lagrange.Milky.exe\" %*', 'set \"exitcode=%errorlevel%\"', 'popd', 'exit /b %exitcode%') | Set-Content -Path \"$dir\\lagrange-milky.cmd\" -Encoding Ascii",
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Install"
-    ],
     "bin": [
         [
             "lagrange-milky.cmd",
@@ -23,6 +16,13 @@
         ]
     ],
     "persist": "data",
+    "pre_install": [
+        "New-Item -ItemType Directory -Force -Path \"$dir\\data\" | Out-Null",
+        "@('@echo off', 'pushd \"%~dp0data\"', '\"%~dp0Lagrange.Milky.exe\" %*', 'set \"exitcode=%errorlevel%\"', 'popd', 'exit /b %exitcode%') | Set-Content -Path \"$dir\\lagrange-milky.cmd\" -Encoding Ascii",
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
     "checkver": {
         "script": [
             "$runs = Invoke-RestMethod 'https://api.github.com/repos/LagrangeDev/Lagrange.Core/actions/workflows/milky-build.yaml/runs?branch=master&event=push&status=success&per_page=1'",
