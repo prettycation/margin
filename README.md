@@ -23,13 +23,14 @@ Package identifiers and existing installation paths are unchanged.
 | `deprecated/` | Retired manifests |
 | `bin/` | Official Scoop maintenance command wrappers |
 | `script/` | Manifest formatting, validation reports, and index generation |
+| `util/` | Optional versioned PowerShell installation helpers |
 | `schema/` | Local snapshot of the official Scoop manifest schema |
 | `.github/workflows/` | CI, automatic updates, and maintenance |
 | [`index` branch](https://github.com/prettycation/margin/tree/index) | Generated `manifests.json` (created by the first maintenance run) |
 
 ## Maintenance
 
-Inspired by [prettycation/abyss](https://github.com/prettycation/abyss) (original project: abgox/abyss), while retaining stock Scoop manifests. No custom Scoop fork, token pool, mirror credentials, or custom installation runtime is required.
+Inspired by [prettycation/abyss](https://github.com/prettycation/abyss) (original project: abgox/abyss), while retaining stock Scoop manifests. No custom Scoop fork, token pool, mirror credentials, or mandatory custom installation runtime is required. Optional [installation helpers](util/README.md) are available for future manifests.
 
 - **CI:** official Scoop tests with Windows PowerShell and PowerShell 7.
 - **Check Manifest:** schema validation, formatting feedback, and a GitHub Actions summary; does not execute manifest scripts.

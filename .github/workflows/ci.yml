@@ -44,3 +44,6 @@ jobs:
         run: |
           $env:SCOOP_HOME="$(Convert-Path '.\scoop_core')"
           .\my_bucket\bin\test.ps1
+
+      - name: Test installation helpers
+        run: .\my_bucket\script\test-util.ps1
