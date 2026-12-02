@@ -8,6 +8,13 @@
     },
     "url": "https://api.nrd.nie.163.com/api/v1/release/dl/1?channel=gwqd#/uuyc.exe",
     "hash": "6466c6b00a7bff54bed8ff25486e5e120f80f741c9f8070d566a14c713325d3f",
+    "bin": "GameViewer\\GameViewer.exe",
+    "shortcuts": [
+        [
+            "GameViewer\\GameViewer.exe",
+            "UU远程"
+        ]
+    ],
     "installer": {
         "script": [
             "$src = \"$env:LOCALAPPDATA\\GameViewer\"",
@@ -78,13 +85,6 @@
         "Remove-Item \"$env:WINDIR\\system32\\config\\systemprofile\\AppData\\Local\\GameViewer\" -Force -Recurse -ErrorAction SilentlyContinue | Out-Null",
         "Remove-Item \"$env:LOCALAPPDATA\\GameViewer\" -Force -Recurse -ErrorAction SilentlyContinue | Out-Null",
         "Remove-Item \"$env:PROGRAMDATA\\Netease\\GameViewer\" -Force -Recurse -ErrorAction SilentlyContinue | Out-Null"
-    ],
-    "bin": "GameViewer\\GameViewer.exe",
-    "shortcuts": [
-        [
-            "GameViewer\\GameViewer.exe",
-            "UU远程"
-        ]
     ],
     "checkver": {
         "script": [
