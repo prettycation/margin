@@ -1,0 +1,108 @@
+#Requires -Version 7.0
+param([Parameter(Mandatory)][string]$ScoopSource)
+$ErrorActionPreference = 'Stop'
+$bucketRoot = (Resolve-Path "$PSScriptRoot\..").Path
+$root = Join-Path $env:RUNNER_TEMP ('margin-excavator-' + [guid]::NewGuid().ToString('N'))
+$env:SCOOP_HOME = (Resolve-Path $ScoopSource).Path
+$env:SCOOP = Join-Path $root 'scoop'
+$env:SCOOP_GLOBAL = Join-Path $root 'global'
+$env:SCOOP_CACHE = Join-Path $root 'cache'
+$env:XDG_CONFIG_HOME = Join-Path $root 'config'
+foreach ($dir in @($env:SCOOP, $env:SCOOP_GLOBAL, $env:SCOOP_CACHE, "$env:XDG_CONFIG_HOME\scoop")) {
+    [void][IO.Directory]::CreateDirectory($dir)
+}
+@{ root_path = $env:SCOOP; global_path = $env:SCOOP_GLOBAL; aria2_enabled = $false } |
+    ConvertTo-Json | Set-Content "$env:XDG_CONFIG_HOME\scoop\config.json" -Encoding utf8
+function Invoke-GitChecked {
+    & git @args
+    if ($LASTEXITCODE -ne 0) { throw "git failed: $args ($LASTEXITCODE)" }
+}
+$headers = @{ Accept = 'application/vnd.github+json' }
+if ($env:GITHUB_TOKEN) { $headers.Authorization = "Bearer $env:GITHUB_TOKEN" }
+$release = Invoke-RestMethod 'https://api.github.com/repos/vi/websocat/releases/latest' -Headers $headers -TimeoutSec 30
+$expectedVersion = $release.tag_name -replace '^v', ''
+if ($expectedVersion -notmatch '^\d+(\.\d+)+$') { throw "Unexpected websocat tag: $($release.tag_name)" }
+
+# First exercise every existing traditional GitHub selector without updating the real bucket.
+$liveDir = Join-Path $root 'live-checks'
+[void][IO.Directory]::CreateDirectory($liveDir)
+$legacyCount = 0
+foreach ($file in Get-ChildItem "$bucketRoot\bucket" -Recurse -Filter '*.json') {
+    $manifest = Get-Content $file.FullName -Raw | ConvertFrom-Json
+    if (($manifest.checkver -is [string] -and $manifest.checkver -eq 'github') -or $manifest.checkver.github -is [string]) {
+        Copy-Item -LiteralPath $file.FullName -Destination $liveDir
+        $legacyCount++
+    }
+}
+if ($legacyCount) {
+    & "$bucketRoot\bin\checkver.ps1" -Dir $liveDir -ThrowError
+    Write-Host "Live GitHub checks passed: $legacyCount manifest(s)."
+}
+
+# Then use the actual recovered auto-pr pipeline with real GitHub releases, but
+# a local bare origin. No remote GitHub branch or manifest may be written.
+$origin = Join-Path $root 'origin.git'
+$work = Join-Path $root 'work'
+Invoke-GitChecked init --bare --initial-branch=master $origin
+Invoke-GitChecked clone $origin $work
+foreach ($dir in @('bucket','bin','script')) {
+    [void][IO.Directory]::CreateDirectory((Join-Path $work $dir))
+}
+Copy-Item "$bucketRoot\bin\checkver.ps1" "$work\bin\checkver.ps1"
+Copy-Item "$bucketRoot\script\checkver.ps1" "$work\script\checkver.ps1"
+$selectors = [ordered]@{
+    'github-short' = 'github'
+    'github-url' = @{ github = 'https://github.com/vi/websocat' }
+    'github-native' = @{ github = @{ repo = 'vi/websocat'; channel = 'latest' } }
+}
+$template = Get-Content "$bucketRoot\bucket\websocat.json" -Raw
+foreach ($name in $selectors.Keys) {
+    $m = $template | ConvertFrom-Json
+    $m.version = '0.0.0'
+    $m.checkver = $selectors[$name]
+    foreach ($arch in $m.architecture.PSObject.Properties) {
+        $arch.Value.url = $arch.Value.url -replace '/download/[^/]+/', '/download/v0.0.0/'
+        $arch.Value.hash = '0' * 64
+    }
+    $m | ConvertTo-Json -Depth 30 | Set-Content "$work\bucket\$name.json" -Encoding utf8
+}
+Push-Location $work
+try {
+    Invoke-GitChecked config user.name 'Excavator fixture'
+    Invoke-GitChecked config user.email 'fixture@example.invalid'
+    Invoke-GitChecked add .
+    Invoke-GitChecked commit -m 'test: seed old fixture manifests'
+    Invoke-GitChecked push origin master
+    $before = (Invoke-GitChecked rev-parse HEAD).Trim()
+    $pushUrl = (Invoke-GitChecked remote get-url --push origin).Trim()
+    if ($pushUrl -match '^(https?|ssh|git)://' -or $pushUrl -match '^git@') {
+        throw "Refusing nonlocal fixture origin: $pushUrl"
+    }
+    $env:GITHUB_WORKSPACE = $work
+    & "$bucketRoot\script\use-bucket-checkver.ps1" -ScoopHome $env:SCOOP_HOME
+    & "$env:SCOOP_HOME\bin\auto-pr.ps1" -Dir "$work\bucket" -Upstream 'fixture/local:master' -OriginBranch master -Push -SkipUpdated -ThrowError
+    if ($LASTEXITCODE -ne 0) { throw "Recovered auto-pr failed: $LASTEXITCODE" }
+    $after = (Invoke-GitChecked -C $origin rev-parse refs/heads/master).Trim()
+    if ($before -eq $after) { throw 'Excavator did not push any updates to the fixture origin' }
+    foreach ($name in $selectors.Keys) {
+        $updated = (Invoke-GitChecked -C $origin show "master:bucket/$name.json" | Out-String) | ConvertFrom-Json
+        if ($updated.version -ne $expectedVersion) { throw "$name version was not updated to $expectedVersion" }
+        $expectedCheckver = $selectors[$name] | ConvertTo-Json -Depth 10 -Compress
+        $actualCheckver = $updated.checkver | ConvertTo-Json -Depth 10 -Compress
+        if ($expectedCheckver -cne $actualCheckver) { throw "$name checkver declaration was unexpectedly changed" }
+        foreach ($arch in $updated.architecture.PSObject.Properties) {
+            $assetUrl = ($arch.Value.url -split '#',2)[0]
+            $asset = $release.assets | Where-Object browser_download_url -eq $assetUrl | Select-Object -First 1
+            if (!$asset) { throw "$name has unexpected release URL: $assetUrl" }
+            $digest = $asset.digest -replace '^sha256:', ''
+            if (!$digest -or $arch.Value.hash -ne $digest) { throw "$name has incorrect $($arch.Name) SHA256" }
+        }
+        Write-Host "Verified committed update: $name -> $expectedVersion (URLs, SHA256, checkver preserved)."
+    }
+    $commits = [int](Invoke-GitChecked -C $origin rev-list --count "$before..$after")
+    if ($commits -ne $selectors.Count) { throw "Expected $($selectors.Count) update commits, got $commits" }
+    Write-Host "Recovered Excavator pushed $commits real release update commits to the isolated local origin."
+}
+finally {
+    Pop-Location
+}

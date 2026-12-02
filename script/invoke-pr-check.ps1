@@ -59,14 +59,7 @@ if ($LASTEXITCODE -ne 0 -or "$actualCore".Trim() -ne '__CORE_REVISION__') {
 $hook = $hook.Replace('__CORE_REVISION__', $coreRevision)
 if ($env:GITHUB_EVENT_NAME -in @('schedule', 'workflow_dispatch', 'repository_dispatch')) {
     $hook += [Environment]::NewLine + @'
-$autoPrPath = Join-Path $env:SCOOP_HOME 'bin\auto-pr.ps1'
-$autoPr = Get-Content -LiteralPath $autoPrPath -Raw
-$from = '. "$PSScriptRoot\checkver.ps1"'
-$to = '& "$env:GITHUB_WORKSPACE\bin\checkver.ps1"'
-if ([regex]::Matches($autoPr, [regex]::Escape($from)).Count -ne 2) {
-    throw 'Recovered auto-pr checkver invocation changed; review the adapter'
-}
-[IO.File]::WriteAllText($autoPrPath, $autoPr.Replace($from, $to), [Text.UTF8Encoding]::new($false))
+& "$env:GITHUB_WORKSPACE\script\use-bucket-checkver.ps1" -ScoopHome $env:SCOOP_HOME
 '@
 }
 $installMatch = [regex]::Matches($entrySource, '(?m)^Install-Scoop\r?$')

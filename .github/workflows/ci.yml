@@ -46,3 +46,9 @@ jobs:
         run: .\my_bucket\script\test-util.ps1
       - name: Real Scoop install, update and uninstall
         run: .\my_bucket\script\test-upgrade.ps1 -ScoopSource (Convert-Path '.\scoop_core')
+      - name: Real GitHub release checks and isolated Excavator push
+        if: matrix.core == 'abyss' && matrix.shell == 'pwsh'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SCOOP_GH_TOKEN: ${{ github.token }}
+        run: .\my_bucket\script\test-excavator.ps1 -ScoopSource (Convert-Path '.\scoop_core')
