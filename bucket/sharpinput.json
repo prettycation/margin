@@ -32,9 +32,14 @@
         "    Get-ChildItem -LiteralPath $nested -Force | Move-Item -Destination $dir -Force",
         "    Remove-Item -LiteralPath $nested -Force",
         "}",
-        "if (!(Test-Path -LiteralPath (Join-Path $dir \"速录宝.exe\"))) { throw \"Main executable not found: 速录宝.exe\" }"
+        "if (!(Test-Path -LiteralPath (Join-Path $dir \"速录宝.exe\"))) { throw \"Main executable not found: 速录宝.exe\" }",
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
     ],
     "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
         "$appRoot = Split-Path -Path $dir -Parent",
         "$currentDir = Join-Path $appRoot \"current\"",
         "$target = Join-Path $currentDir \"速录宝.exe\"",
@@ -44,9 +49,13 @@
         "$shortcut.TargetPath = $target",
         "$shortcut.WorkingDirectory = $currentDir",
         "$shortcut.Description = \"速录宝 (Scoop)\"",
-        "$shortcut.Save()"
+        "$shortcut.Save()",
+        "A-Complete-Install"
     ],
     "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall",
         "$linkPath = Join-Path ([Environment]::GetFolderPath(\"Startup\")) \"SharpInput (Scoop).lnk\"",
         "if (Test-Path -LiteralPath $linkPath) {",
         "    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($linkPath)",
@@ -54,5 +63,10 @@
         "        Remove-Item -LiteralPath $linkPath -Force",
         "    }",
         "}"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
     ]
 }
