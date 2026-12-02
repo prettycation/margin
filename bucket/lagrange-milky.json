@@ -18,7 +18,10 @@
     "persist": "data",
     "pre_install": [
         "New-Item -ItemType Directory -Force -Path \"$dir\\data\" | Out-Null",
-        "@('@echo off', 'pushd \"%~dp0data\"', '\"%~dp0Lagrange.Milky.exe\" %*', 'set \"exitcode=%errorlevel%\"', 'popd', 'exit /b %exitcode%') | Set-Content -Path \"$dir\\lagrange-milky.cmd\" -Encoding Ascii"
+        "@('@echo off', 'pushd \"%~dp0data\"', '\"%~dp0Lagrange.Milky.exe\" %*', 'set \"exitcode=%errorlevel%\"', 'popd', 'exit /b %exitcode%') | Set-Content -Path \"$dir\\lagrange-milky.cmd\" -Encoding Ascii",
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
     ],
     "checkver": {
         "script": [
@@ -37,5 +40,20 @@
                 }
             }
         }
-    }
+    },
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ]
 }
