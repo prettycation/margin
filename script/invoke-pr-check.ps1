@@ -1,0 +1,30 @@
+#Requires -Version 7.0
+# Use the original upstream PR handler with the bucket's active Abyss schema.
+# This adapter runs only on the disposable CI runner, not on user installations.
+$ErrorActionPreference = 'Stop'
+$revision = '5bceeda181721d9d10a18fdcc3ddca6f33467ae6'
+$actionRoot = Join-Path $env:RUNNER_TEMP ('margin-githubactions-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $actionRoot | Out-Null
+git -C $actionRoot init --quiet
+if ($LASTEXITCODE -ne 0) { throw 'Could not initialize upstream action repository' }
+git -C $actionRoot fetch --quiet --depth=1 https://github.com/ScoopInstaller/GithubActions.git $revision
+if ($LASTEXITCODE -ne 0) { throw 'Could not fetch pinned upstream action' }
+git -C $actionRoot checkout --quiet --detach FETCH_HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Could not check out pinned upstream action' }
+$actual = (git -C $actionRoot rev-parse HEAD).Trim()
+if ($actual -ne $revision) { throw "Unexpected upstream action revision: $actual" }
+$variables = Join-Path $actionRoot 'src\Variables.psm1'
+$source = Get-Content -LiteralPath $variables -Raw
+$old = '$MANIFESTS_SCHEMA = Join-Path $env:SCOOP_HOME ''schema.json'''
+$new = '$MANIFESTS_SCHEMA = Join-Path $BUCKET_ROOT ''schema\scoop-manifest.en-US.json'''
+if ([regex]::Matches($source, [regex]::Escape($old)).Count -ne 1) {
+    throw 'Upstream action schema assignment changed; review the adapter'
+}
+# Keep all upstream lint, hash, version and autoupdate checks enabled.
+[IO.File]::WriteAllText($variables, $source.Replace($old, $new), [Text.UTF8Encoding]::new($false))
+$schema = Join-Path $env:GITHUB_WORKSPACE 'schema\scoop-manifest.en-US.json'
+if (!(Test-Path -LiteralPath $schema -PathType Leaf)) { throw "Missing Abyss schema: $schema" }
+Write-Host "Using Abyss-compatible manifest schema: $schema"
+$env:GITHUB_ACTION_PATH = $actionRoot
+& (Join-Path $actionRoot 'action.ps1')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

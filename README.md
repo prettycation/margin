@@ -13,7 +13,7 @@ scoop bucket add margin https://github.com/prettycation/margin
 scoop install margin/<manifest>
 ```
 
-Package identifiers and existing installation paths are unchanged.
+Package identifiers are retained. Portable application payloads use the Abyss `app/` layout.
 
 ## Repository layout
 
@@ -21,18 +21,18 @@ Package identifiers and existing installation paths are unchanged.
 | --- | --- |
 | `bucket/` | Application manifests |
 | `deprecated/` | Retired manifests |
-| `bin/` | Official Scoop maintenance command wrappers |
+| `bin/` | Version checking and maintenance command entrypoints |
 | `script/` | Manifest formatting, validation reports, and index generation |
-| `util/` | Optional versioned PowerShell installation helpers |
-| `schema/` | Local snapshot of the official Scoop manifest schema |
+| `util/` | Original versioned Abyss A-* runtime |
+| `schema/` | Bilingual Abyss-compatible schemas and upstream snapshots |
 | `.github/workflows/` | CI, automatic updates, and maintenance |
 | [`index` branch](https://github.com/prettycation/margin/tree/index) | Generated `manifests.json` (created by the first maintenance run) |
 
 ## Maintenance
 
-Inspired by [prettycation/abyss](https://github.com/prettycation/abyss) (original project: abgox/abyss), while retaining stock Scoop manifests. No custom Scoop fork, token pool, mirror credentials, or mandatory custom installation runtime is required. Optional [installation helpers](util/README.md) are available for future manifests.
+Restores the original [Abyss runtime](util/README.md) from [prettycation/abyss](https://github.com/prettycation/abyss) (original project: abgox/abyss), with compatibility adaptations for official Scoop. Packages use the four-stage A-* lifecycle, native `persist` for private data, and `link` for shared data under `persist/@abgox.abyss`. The unavailable original Scoop and GithubActions forks are not included; the repository uses the official Scoop update infrastructure.
 
-- **CI:** official Scoop tests with Windows PowerShell and PowerShell 7.
+- **CI:** real Scoop lifecycle fixtures and runtime checks with Windows PowerShell and PowerShell 7.
 - **Check Manifest:** schema validation, formatting feedback, and a GitHub Actions summary; does not execute manifest scripts.
 - **Pull Requests:** official Scoop version, hash, and autoupdate checks for trusted same-repository PRs; runs on new commits and supports `/verify` for trusted collaborators.
 - **Excavator:** official Scoop automatic version updates every four hours.
