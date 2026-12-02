@@ -1,5 +1,7 @@
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [cron-trigger]
   schedule:
     # run every 4 hours
     - cron: '20 */4 * * *'
@@ -20,7 +22,9 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
       - name: Excavate
-        uses: ScoopInstaller/GithubActions@main
+        shell: pwsh
+        run: ./script/invoke-pr-check.ps1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SKIP_UPDATED: 1
+          TOKEN_POOL: ${{ secrets.TOKEN_POOL }}
