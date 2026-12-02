@@ -10,8 +10,14 @@
         }
     },
     "extract_dir": "Faster-Whisper-XXL",
-    "bin": "faster-whisper-xxl.exe",
-    "persist": "_models",
+    "extract_to": "app",
+    "bin": "app\\faster-whisper-xxl.exe",
+    "persist": [
+        [
+            "app\\_models",
+            "_models"
+        ]
+    ],
     "pre_install": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",

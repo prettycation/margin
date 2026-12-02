@@ -3,6 +3,10 @@
     "description": "An extremely fast Python package installer and resolver, written in Rust.",
     "homepage": "https://docs.astral.sh/uv/",
     "license": "Apache-2.0|MIT",
+    "notes": [
+        "Python installations and tools use the Abyss shared AppData/Roaming/uv tree; cache uses AppData/Local/uv.",
+        "Back up legacy persist/uv-portable-cn/data before uninstalling with -p. See docs/abyss-migration.md for restoration instructions."
+    ],
     "architecture": {
         "64bit": {
             "url": "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-x86_64-pc-windows-msvc.zip",
@@ -17,20 +21,24 @@
             "hash": "7c824762c7e6b38f30b3284876b58aa891373e67b759f9b70e0dfc2b4d2e2765"
         }
     },
+    "extract_to": "app",
     "env_set": {
         "UV_DEFAULT_INDEX": "https://mirrors.cernet.edu.cn/pypi/web/simple",
-        "UV_CACHE_DIR": "$dir\\data\\cache",
-        "UV_PYTHON_INSTALL_DIR": "$dir\\data\\python",
-        "UV_PYTHON_BIN_DIR": "$dir\\data\\bin",
-        "UV_TOOL_DIR": "$dir\\data\\tool",
-        "UV_TOOL_BIN_DIR": "$dir\\data\\bin"
+        "UV_PYTHON_INSTALL_DIR": "$env:APPDATA\\uv\\python",
+        "UV_TOOL_DIR": "$env:APPDATA\\uv\\tools",
+        "UV_CACHE_DIR": "$env:LOCALAPPDATA\\uv\\cache",
+        "UV_PYTHON_BIN_DIR": "$home\\.local\\bin",
+        "UV_TOOL_BIN_DIR": "$home\\.local\\bin"
     },
-    "env_add_path": "data\\bin",
+    "env_add_path_expand": "$home\\.local\\bin",
     "bin": [
-        "uv.exe",
-        "uvx.exe"
+        "app\\uv.exe",
+        "app\\uvx.exe"
     ],
-    "persist": "data",
+    "link": [
+        "$env:AppData\\uv",
+        "$env:LocalAppData\\uv"
+    ],
     "pre_install": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
@@ -44,7 +52,9 @@
     "pre_uninstall": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Uninstall"
+        "A-Start-Uninstall",
+        "A-Remove-Link",
+        "A-Stop-Process"
     ],
     "post_uninstall": [
         "if (!$bucket) { $bucket = 'margin' }",

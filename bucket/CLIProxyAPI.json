@@ -9,16 +9,18 @@
             "hash": "2b6d3d4e1cd219911cb55710a89d51c9b217e695e31726e9b224403640af1e7d"
         }
     },
-    "bin": "cli-proxy-api.exe",
+    "extract_to": "app",
+    "bin": "app\\cli-proxy-api.exe",
     "persist": [
         [
-            "config.example.yaml",
+            "app\\config.yaml",
             "config.yaml"
         ]
     ],
     "pre_install": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "if (!(Test-Path -LiteralPath \"$dir\\app\\config.yaml\")) { Copy-Item -LiteralPath \"$dir\\app\\config.example.yaml\" -Destination \"$dir\\app\\config.yaml\" -ErrorAction Stop }",
         "A-Start-Install"
     ],
     "post_install": [

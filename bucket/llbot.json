@@ -12,25 +12,33 @@
             "hash": "1cfb4d39e560a6bf2282f3f1f54d3776d351f7b512f48921158b1e2e865f5847"
         }
     },
+    "extract_to": "app",
     "bin": [
         [
-            "LuckyLillia.exe",
+            "app\\LuckyLillia.exe",
             "llbot"
         ]
     ],
     "shortcuts": [
         [
-            "LuckyLillia.exe",
+            "app\\LuckyLillia.exe",
             "LLBot"
         ]
     ],
     "persist": [
-        "data",
-        "bin\\llbot\\data"
+        [
+            "app\\data",
+            "data"
+        ],
+        [
+            "app\\bin\\llbot\\data",
+            "bin\\llbot\\data"
+        ]
     ],
     "pre_install": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "New-Item -ItemType Directory -Force -Path \"$dir\\app\\bin\\llbot\" | Out-Null",
         "A-Start-Install"
     ],
     "post_install": [
