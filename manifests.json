@@ -250,7 +250,9 @@
             "homepage": "https://uuyc.163.com/",
             "description": "网易UU远程，提供低延迟远程连接与云游戏体验。",
             "status": "active",
-            "tags": [],
+            "tags": [
+                "Link"
+            ],
             "architectures": []
         },
         {
