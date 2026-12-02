@@ -21,6 +21,11 @@ TARGETS = {
 }
 target = sys.argv[1]
 original, upstream, day = TARGETS[target]
+# Stable repository identity survives a rename. The historical abyss workflow
+# referenced abgox/Scoop before it referenced abgox/ScoopInstaller-Scoop.
+repo_id = {"core": 995143923, "actions": 1086533236}[target]
+repo_aliases = (original, "abgox/Scoop") if target == "core" else (original,)
+repo_aliases_lower = {name.lower() for name in repo_aliases}
 output = Path("recovery-output").resolve()
 output.mkdir(exist_ok=True)
 sha_pattern = re.compile(r"[0-9a-f]{40}")
@@ -35,17 +40,19 @@ def get(url, timeout=60):
 def scan_hour(source, date, hour):
     url = f"https://{source}/{date}-{hour}.json.gz"
     outcome = {"url": url, "events": []}
-    needle = original.lower().encode()
+    needles = [name.encode() for name in repo_aliases_lower] + [str(repo_id).encode()]
     try:
         with get(url, 90) as response, gzip.GzipFile(fileobj=response) as archive:
             for line in archive:
-                if needle not in line.lower():
+                raw = line.lower()
+                if not any(needle in raw for needle in needles):
                     continue
                 event = json.loads(line)
-                if event.get("type") != "PushEvent" or event.get("repo", {}).get("name", "").lower() != original.lower():
+                event_repo = event.get("repo") or {}
+                if event.get("type") != "PushEvent" or str(event_repo.get("id")) != str(repo_id):
                     continue
                 payload = event.get("payload") or {}
-                record = {"id": event.get("id"), "repo_id": event["repo"].get("id"),
+                record = {"id": event.get("id"), "repo_id": event["repo"].get("id"), "repo_name": event["repo"].get("name"),
                           "created_at": event.get("created_at"), "actor": event.get("actor", {}).get("login"),
                           "ref": payload.get("ref"), "head": payload.get("head"),
                           "before": payload.get("before"), "source": url}
@@ -66,11 +73,10 @@ def scan_day(source, date):
             save()
 def scan_software_heritage():
     # A snapshot records the original branch tip independently of GH Archive.
-    origin = "https://github.com/" + original
     base = "https://archive.softwareheritage.org/api/1/"
     report["software_heritage"] = []
-    for suffix in ("", ".git"):
-        url = base + "origin/" + origin + suffix + "/visits/?per_page=30"
+    for origin in ("https://github.com/" + name + suffix for name in repo_aliases for suffix in ("", ".git")):
+        url = base + "origin/" + origin + "/visits/?per_page=30"
         try:
             with get(url, 30) as response:
                 visits = json.load(response)
@@ -107,9 +113,10 @@ def scan_indexed_events():
         ("https://play.clickhouse.com/", "explorer", "github_events"),
         ("https://play.clickhouse.com/", "play", "github.events"),
     ]
+    names_sql = ", ".join("'" + name + "'" for name in repo_aliases)
     for endpoint, user, table in endpoints:
         query = ("SELECT toUnixTimestamp(created_at) AS event_ts, toString(event_type) AS event, ref "
-                 f"FROM {table} WHERE repo_name = '{original}' "
+                 f"FROM {table} WHERE repo_name IN ({names_sql}) "
                  "AND event_type IN ('PushEvent', 'CreateEvent', 'DeleteEvent') "
                  "ORDER BY created_at DESC LIMIT 500 FORMAT JSONEachRow")
         url = endpoint + "?" + urllib.parse.urlencode(
@@ -227,9 +234,10 @@ try:
         scan_indexed_events()
         scan_software_heritage()
         if not candidates():
-            # The preserved abyss history first references this fork on 2026-04-06
-            # at 02:44 UTC (commit 67c65a8). Search creation/use dates first.
-            for date in ("2026-04-06", "2026-04-05", "2026-05-19", "2026-09-30"):
+            # 854619ce (2026-03-31 14:22 UTC) first configures abgox/Scoop@abyss;
+            # 54e7da12 (2026-04-06 02:35 UTC) references its renamed repository.
+            # Search the original name and stable repository ID across that period.
+            for date in ("2026-03-31", "2026-03-30", "2026-03-29", "2026-04-06", "2026-04-05", "2026-04-04", "2026-04-03", "2026-04-02", "2026-04-01", "2026-05-19", "2026-09-30"):
                 scan_day("data.gharchive.org", date)
                 if candidates():
                     break
@@ -246,7 +254,7 @@ try:
         # A prior successful commit is explicitly labelled older; it is not
         # represented as the latest version.
         for sha, field, timestamp in shas:
-            for repo in (upstream, original):
+            for repo in (upstream, *repo_aliases):
                 attempt = recover_git(sha, repo)
                 report["attempts"].append(attempt)
                 print("RECOVERY_ATTEMPT " + json.dumps(attempt),flush=True)
