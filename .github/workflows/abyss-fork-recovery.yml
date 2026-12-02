@@ -1,0 +1,41 @@
+name: Recover original Abyss forks
+on:
+  push:
+    branches: [research/abyss-fork-recovery]
+    paths:
+      - '.github/workflows/abyss-fork-recovery.yml'
+      - 'script/recover-abyss-forks.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: abyss-fork-recovery
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    name: Recover ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        target: [core, actions]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Search GH Archive and recover original Git objects
+        run: python3 -u script/recover-abyss-forks.py ${{ matrix.target }}
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+      - name: Preserve recovery evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: abyss-original-${{ matrix.target }}
+          path: recovery-output/
+          if-no-files-found: error
+          retention-days: 14
