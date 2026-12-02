@@ -1,16 +1,16 @@
 {
-    "version": "0.71.0",
+    "version": "0.71.1",
     "description": "Cross-platform desktop automation driver for Cua.",
     "homepage": "https://github.com/trycua/cua",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.71.0/cua-driver-rs-0.71.0-windows-x86_64-binary.zip",
-            "hash": "5fc15b9843a05cad3e2261dae50989eadee5ec71981c79f0900020fb3196c173"
+            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.71.1/cua-driver-rs-0.71.1-windows-x86_64-binary.zip",
+            "hash": "e588382f657eb35c76fa036ef13f6d24e47d254772a31b3b7e78c36e9fb6fe26"
         },
         "arm64": {
-            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.71.0/cua-driver-rs-0.71.0-windows-arm64-binary.zip",
-            "hash": "318d310d9dee19482fa4604c8f0091bdbfb8f158fe1687e2e1b5145898dc05ea"
+            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.71.1/cua-driver-rs-0.71.1-windows-arm64-binary.zip",
+            "hash": "6c9b544171c09f50ddb4909dd0a138a84dc2d01fec0c103ad14aaf7853e16f23"
         }
     },
     "bin": "cua-driver.exe",
