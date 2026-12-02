@@ -13,6 +13,14 @@ foreach ($dir in @($env:SCOOP, $env:SCOOP_GLOBAL, $env:SCOOP_CACHE, "$env:XDG_CO
 }
 @{ root_path = $env:SCOOP; global_path = $env:SCOOP_GLOBAL; aria2_enabled = $false; last_update = (Get-Date).ToString('o') } |
     ConvertTo-Json | Set-Content "$env:XDG_CONFIG_HOME\scoop\config.json" -Encoding utf8
+# Reproduce the installed Scoop layout: get_shim_path resolves binaries
+# through apps\scoop\current, independently of SCOOP_HOME.
+$current = Join-Path $env:SCOOP 'apps\scoop\current'
+[void][IO.Directory]::CreateDirectory((Split-Path -Parent $current))
+New-Item -ItemType Junction -Path $current -Target $env:SCOOP_HOME | Out-Null
+if (!(Test-Path -LiteralPath "$current\supporting\shims\kiennq\shim.exe" -PathType Leaf)) {
+    throw 'The isolated official Scoop installation is missing its shim executable'
+}
 # Use the checked-out official Scoop command for the isolated test.
 Set-Alias -Name scoop -Value (Join-Path $env:SCOOP_HOME 'bin\scoop.ps1')
 $env:Path = "$(Join-Path $env:SCOOP 'shims');$env:Path"
