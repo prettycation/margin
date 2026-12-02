@@ -27,8 +27,8 @@
     "pre_install": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Install",
         "if (Get-Service -Name 'GameViewerService' -ErrorAction SilentlyContinue) { throw 'Uninstall the existing UU Remote installation first.' }",
+        "A-Start-Install",
         "A-Install-App",
         "if (!(A-Test-File \"$dir\\app\\GameViewer\\GameViewer.exe\")) { throw 'GameViewer.exe was not installed' }",
         "Remove-Item -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\GameViewer' -Force -Recurse -ErrorAction SilentlyContinue",
