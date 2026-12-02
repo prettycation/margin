@@ -17,12 +17,12 @@ jobs:
   recover:
     name: Recover ${{ matrix.target }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       max-parallel: 2
       matrix:
-        target: [core, actions]
+        target: [core]
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -35,7 +35,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: abyss-original-${{ matrix.target }}
+          name: abyss-original-${{ matrix.target }}-historical
           path: recovery-output/
           if-no-files-found: error
           retention-days: 14

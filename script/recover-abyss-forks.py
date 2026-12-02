@@ -2,6 +2,7 @@
 """Read-only recovery from public event archives. Never run recovered code."""
 import concurrent.futures
 import gzip
+from datetime import datetime, timezone, timedelta
 import hashlib
 import json
 import os
@@ -12,6 +13,7 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
+import urllib.parse
 
 TARGETS = {
     "core": ("abgox/ScoopInstaller-Scoop", "ScoopInstaller/Scoop", "2026-10-06"),
@@ -62,6 +64,46 @@ def scan_day(source, date):
             report["archives"].append({k:v for k,v in result.items() if k != "events"})
             report["events"].extend(result["events"])
             save()
+def scan_indexed_events():
+    # Query public GH Archive indexes to narrow the original hourly downloads.
+    # Do not assume that their transformed head_sha columns preserve PushEvent SHA.
+    hours = set()
+    report["indexes"] = []
+    for table in ("github.events", "github_events"):
+        query = ("SELECT toUnixTimestamp(file_time) AS file_ts, "
+                 "toUnixTimestamp(created_at) AS event_ts, ref, head_sha "
+                 f"FROM {table} WHERE event_type = 'PushEvent' "
+                 f"AND repo_name = '{original}' ORDER BY created_at DESC "
+                 "LIMIT 100 FORMAT JSONEachRow")
+        url = "https://play.clickhouse.com/?" + urllib.parse.urlencode(
+            {"user":"play", "query":query, "max_execution_time":30})
+        result = {"table":table}
+        try:
+            with get(url,45) as response:
+                rows = [json.loads(line) for line in response.read().decode().splitlines() if line.strip()]
+            result.update(status="ok", rows=rows)
+            for row in rows:
+                for key in ("file_ts","event_ts"):
+                    ts = row.get(key)
+                    if not ts: continue
+                    dt = datetime.fromtimestamp(int(ts), timezone.utc)
+                    for delta in (0,1):
+                        stamp = dt+timedelta(hours=delta)
+                        hours.add((stamp.date().isoformat(),stamp.hour))
+        except Exception as exc:
+            result.update(status="error",error=str(exc))
+        report["indexes"].append(result)
+        print("INDEX_RESULT "+json.dumps(result),flush=True)
+        save()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        futures = [pool.submit(scan_hour,"data.gharchive.org",date,hour)
+                   for date,hour in sorted(hours,reverse=True)]
+        for future in concurrent.futures.as_completed(futures):
+            result=future.result()
+            report["archives"].append({k:v for k,v in result.items() if k!="events"})
+            report["events"].extend(result["events"])
+            save()
+
 def candidates():
     seen = set()
     result = []
@@ -133,9 +175,19 @@ def recover_snapshot(sha, repo):
     return attempt
 try:
     save()
-    scan_day("data.gharchive.org", day)
-    if not candidates() and day >= "2026-09-06":
-        scan_day("gharchive.open-digger.net", day)
+    if target == "core":
+        scan_indexed_events()
+        if not candidates():
+            # The preserved abyss history first references this fork on 2026-04-06
+            # at 02:44 UTC (commit 67c65a8). Search creation/use dates first.
+            for date in ("2026-04-06", "2026-04-05", "2026-05-19", "2026-09-30"):
+                scan_day("data.gharchive.org", date)
+                if candidates():
+                    break
+    else:
+        scan_day("data.gharchive.org", day)
+        if not candidates() and day >= "2026-09-06":
+            scan_day("gharchive.open-digger.net", day)
     shas = candidates()
     print("ABYSS_CANDIDATES " + json.dumps(shas),flush=True)
     if not shas:
