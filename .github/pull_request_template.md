@@ -1,15 +1,9 @@
-<!-- Provide a general summary of your changes in the title above -->
+## Changes
 
-<!--
-  By opening this PR you confirm that you have searched for similar issues/PRs here already.
-  Failing to do so will most likely result in closing of this PR without any explanation.
-  It is also mandatory to open a relevant issue (either Package Request or Bug Report) for
-  discussion with the maintainers, before creating any new PR.
-  Read the contributing guide first to save both your and our time.
--->
+<!-- Describe the change and link the upstream release or issue, if applicable. -->
 
-Closes #XXXX
-<!-- or -->
-Relates to #XXXX
+## Checks
 
-- [ ] I have read the [Contributing Guide](https://github.com/ScoopInstaller/.github/blob/main/.github/CONTRIBUTING.md).
+- [ ] Download URL and hashes verified
+- [ ] Version detection and autoupdate checked, if applicable
+- [ ] Install / uninstall tested, or testing limitations noted

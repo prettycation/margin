@@ -1,41 +1,60 @@
-# Scoop Bucket Template
+# margin
 
-[![Tests](https://github.com/prettycation/margin/actions/workflows/ci.yml/badge.svg)](https://github.com/prettycation/margin/actions/workflows/ci.yml) [![Excavator](https://github.com/prettycation/margin/actions/workflows/excavator.yml/badge.svg)](https://github.com/prettycation/margin/actions/workflows/excavator.yml)
+[![CI](https://github.com/prettycation/margin/actions/workflows/ci.yml/badge.svg)](https://github.com/prettycation/margin/actions/workflows/ci.yml)
+[![Check Manifest](https://github.com/prettycation/margin/actions/workflows/check-manifest.yml/badge.svg)](https://github.com/prettycation/margin/actions/workflows/check-manifest.yml)
+[![Excavator](https://github.com/prettycation/margin/actions/workflows/excavator.yml/badge.svg)](https://github.com/prettycation/margin/actions/workflows/excavator.yml)
 
-Template bucket for [Scoop](https://scoop.sh), the Windows command-line installer.
+A personal bucket for [Scoop](https://scoop.sh), compatible with the official Scoop installer.
 
-## How do I use this template?
+## Installation
 
-1. Generate your own copy of this repository with the "Use this template"
-   button.
-2. Allow all GitHub Actions:
-    - Navigate to `Settings` - `Actions` - `General` - `Actions permissions`.
-    - Select `Allow all actions and reusable workflows`.
-    - Then `Save`.
-3. Allow writing to the repository from within GitHub Actions:
-    - Navigate to `Settings` - `Actions` - `General` - `Workflow permissions`.
-    - Select `Read and write permissions`.
-    - Then `Save`.
-4. Document the bucket in `README.md`.
-5. Replace the placeholder repository string in `bin/auto-pr.ps1`.
-6. Create new manifests by copying `bucket/app-name.json.template` to
-   `bucket/<app-name>.json`.
-7. Commit and push changes.
-8. If you'd like your bucket to be indexed on `https://scoop.sh`, add the
-   topic `scoop-bucket` to your repository.
-
-## How do I install these manifests?
-
-After manifests have been committed and pushed, run the following:
-
-```pwsh
+```powershell
 scoop bucket add margin https://github.com/prettycation/margin
-scoop install margin/<manifestname>
+scoop install margin/<manifest>
 ```
 
-## How do I contribute new manifests?
+Package identifiers and existing installation paths are unchanged.
 
-To make a new manifest contribution, please read the [Contributing
-Guide](https://github.com/ScoopInstaller/.github/blob/main/.github/CONTRIBUTING.md)
-and [App Manifests](https://github.com/ScoopInstaller/Scoop/wiki/App-Manifests)
-wiki page.
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `bucket/` | Application manifests |
+| `deprecated/` | Retired manifests |
+| `bin/` | Official Scoop maintenance command wrappers |
+| `script/` | Manifest formatting, validation reports, and index generation |
+| `schema/` | Local snapshot of the official Scoop manifest schema |
+| `.github/workflows/` | CI, automatic updates, and maintenance |
+| [`index` branch](https://github.com/prettycation/margin/tree/index) | Generated `manifests.json` (created by the first maintenance run) |
+
+## Maintenance
+
+Inspired by [prettycation/abyss](https://github.com/prettycation/abyss) (original project: abgox/abyss), while retaining stock Scoop manifests. No custom Scoop fork, token pool, mirror credentials, or custom installation runtime is required.
+
+- **CI:** official Scoop tests with Windows PowerShell and PowerShell 7.
+- **Check Manifest:** schema validation, formatting feedback, and a GitHub Actions summary; does not execute manifest scripts.
+- **Pull Requests:** official Scoop version, hash, and autoupdate checks for trusted same-repository PRs; runs on new commits and supports `/verify` for trusted collaborators.
+- **Excavator:** official Scoop automatic version updates every four hours.
+- **Maintenance:** deterministic JSON formatting and a generated index on the separate `index` branch after default-branch changes and successful Excavator runs.
+
+The default branch remains `master`. External-fork PRs use read-only CI and schema checks; write-capable verification is limited to trusted same-repository PRs.
+
+## Local development
+
+Python 3.10+ is required for the standalone maintenance scripts.
+
+```powershell
+python script/manifest.py sort
+python script/manifest.py sort --check
+python -m pip install jsonschema==4.25.1
+python script/manifest.py check
+python -m unittest discover -s script -p 'test_*.py'
+python script/manifest.py index --output manifests.json
+.\bin\checkver.ps1
+```
+
+See [Scoop App Manifests](https://github.com/ScoopInstaller/Scoop/wiki/App-Manifests). The local schema snapshot is documented in [schema/README.md](schema/README.md).
+
+## License
+
+[MIT](LICENSE).
