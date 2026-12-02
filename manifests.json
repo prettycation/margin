@@ -41,7 +41,7 @@
         },
         {
             "id": "cua-driver",
-            "version": "0.71.1",
+            "version": "0.72.0",
             "homepage": "https://github.com/trycua/cua",
             "description": "Cross-platform desktop automation driver for Cua.",
             "status": "active",
@@ -136,7 +136,7 @@
         },
         {
             "id": "librime-msvc",
-            "version": "1.17.0",
+            "version": "1.18.0",
             "homepage": "https://rime.im/",
             "description": "Rime Input Method Engine",
             "status": "active",
@@ -224,14 +224,13 @@
         },
         {
             "id": "Skills-Hub",
-            "version": "0.10.1",
+            "version": "1.2.0",
             "homepage": "https://github.com/qufei1993/skills-hub",
             "description": "A cross-platform desktop app to manage Agent Skills in one place and sync them to multiple AI coding tools’ global skills directories — “Install once, sync everywhere”.",
             "status": "active",
             "tags": [],
             "architectures": [
-                "64bit",
-                "arm64"
+                "64bit"
             ]
         },
         {
