@@ -15,19 +15,26 @@
             "extract_dir": "BaiduPCS-Go-v4.0.2-windows-x86"
         }
     },
+    "extract_to": "app",
     "env_set": {
-        "BAIDUPCS_GO_CONFIG_DIR": "$dir\\config"
+        "BAIDUPCS_GO_CONFIG_DIR": "$dir\\app\\config"
     },
-    "bin": "BaiduPCS-Go.exe",
+    "bin": "app\\BaiduPCS-Go.exe",
     "shortcuts": [
         [
-            "BaiduPCS-Go.exe",
+            "app\\BaiduPCS-Go.exe",
             "BaiduPCS-Go"
         ]
     ],
     "persist": [
-        "config",
-        "Downloads"
+        [
+            "app\\config",
+            "config"
+        ],
+        [
+            "app\\Downloads",
+            "Downloads"
+        ]
     ],
     "pre_install": [
         "if (!$bucket) { $bucket = 'margin' }",
