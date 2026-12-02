@@ -8,7 +8,7 @@ $env:SCOOP = Join-Path $root 'scoop'
 $env:SCOOP_GLOBAL = Join-Path $root 'global'
 $env:SCOOP_CACHE = Join-Path $root 'cache'
 $env:XDG_CONFIG_HOME = Join-Path $root 'config'
-foreach ($dir in @($env:SCOOP, $env:SCOOP_GLOBAL, $env:SCOOP_CACHE, "$env:XDG_CONFIG_HOME\scoop")) {
+foreach ($dir in @($env:SCOOP, $env:SCOOP_GLOBAL, $env:SCOOP_CACHE, "$env:XDG_CONFIG_HOME\scoop", "$env:SCOOP\shims", "$env:SCOOP\buckets", "$env:SCOOP\apps", "$env:SCOOP\persist", "$env:SCOOP\modules", "$env:SCOOP\workspace")) {
     [void][IO.Directory]::CreateDirectory($dir)
 }
 @{ root_path = $env:SCOOP; global_path = $env:SCOOP_GLOBAL; aria2_enabled = $false; last_update = (Get-Date).ToString('o') } |
