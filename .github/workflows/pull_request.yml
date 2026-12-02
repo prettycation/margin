@@ -1,13 +1,22 @@
+name: Pull Requests
 on:
   pull_request:
-    types: [opened]
-name: Pull Requests
+    types: [opened, reopened, synchronize]
+
 jobs:
   pullRequestHandler:
     name: PullRequestHandler
+    # Write-capable checks may execute package scripts; restrict to trusted branches.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: PullRequestHandler
         uses: ScoopInstaller/GithubActions@main
         env:

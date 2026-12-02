@@ -1,15 +1,38 @@
+name: Commented Pull Request
 on:
   issue_comment:
     types: [created]
-name: Commented Pull Request
+
 jobs:
   pullRequestHandler:
     name: PullRequestHandler
+    if: >-
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/verify') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Verify trusted PR
+        id: guard
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const {data: pr} = await github.rest.pulls.get({
+              ...context.repo, pull_number: context.issue.number
+            });
+            core.setOutput('allowed', String(pr.state === 'open' &&
+              pr.head.repo?.full_name === process.env.GITHUB_REPOSITORY &&
+              ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(pr.author_association)));
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        if: steps.guard.outputs.allowed == 'true'
+        with:
+          ref: ${{ github.event.repository.default_branch }}
       - name: PullRequestHandler
+        if: steps.guard.outputs.allowed == 'true'
         uses: ScoopInstaller/GithubActions@main
-        if: startsWith(github.event.comment.body, '/verify')
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
