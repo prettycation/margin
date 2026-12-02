@@ -1,4 +1,1 @@
-foreach ($marginLibrary in 'core', 'file', 'installer', 'system') {
-    . "$PSScriptRoot\..\lib\$marginLibrary.ps1"
-}
-Remove-Variable marginLibrary -ErrorAction SilentlyContinue
+foreach ($_ in 'core', 'file', 'installer', 'lifecycle', 'scoop', 'system', 'var') { . $PSScriptRoot\..\lib\$_.ps1 }
