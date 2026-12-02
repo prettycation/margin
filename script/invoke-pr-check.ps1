@@ -34,6 +34,26 @@ if ([regex]::Matches($prSource, [regex]::Escape($oldCheckver)).Count -ne 1) {
 $schema = Join-Path $env:GITHUB_WORKSPACE 'schema\scoop-manifest.en-US.json'
 if (!(Test-Path -LiteralPath $schema -PathType Leaf)) { throw "Missing Abyss schema: $schema" }
 Write-Host "Using Abyss-compatible manifest schema: $schema"
+# Use the original upstream auto-pr commit/push pipeline but replace its
+# checkver call on the disposable runner with the restored bucket entrypoint.
+if ($env:GITHUB_EVENT_NAME -in @('schedule', 'workflow_dispatch', 'repository_dispatch')) {
+    $entry = Join-Path $actionRoot 'action.ps1'
+    $entrySource = Get-Content -LiteralPath $entry -Raw
+    $needle = 'Install-Scoop'
+    $hook = @'
+Install-Scoop
+$autoPrPath = Join-Path $env:SCOOP_HOME 'bin\auto-pr.ps1'
+$autoPr = Get-Content -LiteralPath $autoPrPath -Raw
+$from = '. "$PSScriptRoot\checkver.ps1"'
+$to = '& "$env:GITHUB_WORKSPACE\bin\checkver.ps1"'
+if ([regex]::Matches($autoPr, [regex]::Escape($from)).Count -ne 2) {
+    throw 'Upstream auto-pr checkver invocation changed; review the adapter'
+}
+[IO.File]::WriteAllText($autoPrPath, $autoPr.Replace($from, $to), [Text.UTF8Encoding]::new($false))
+'@
+    if ([regex]::Matches($entrySource, '(?m)^Install-Scoop\r?$').Count -ne 1) { throw 'Upstream action setup changed' }
+    [IO.File]::WriteAllText($entry, $entrySource.Replace($needle, $hook), [Text.UTF8Encoding]::new($false))
+}
 $env:GITHUB_ACTION_PATH = $actionRoot
 & (Join-Path $actionRoot 'action.ps1')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
