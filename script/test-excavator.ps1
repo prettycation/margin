@@ -11,8 +11,15 @@ $env:XDG_CONFIG_HOME = Join-Path $root 'config'
 foreach ($dir in @($env:SCOOP, $env:SCOOP_GLOBAL, $env:SCOOP_CACHE, "$env:XDG_CONFIG_HOME\scoop")) {
     [void][IO.Directory]::CreateDirectory($dir)
 }
-@{ root_path = $env:SCOOP; global_path = $env:SCOOP_GLOBAL; aria2_enabled = $false } |
+@{ root_path = $env:SCOOP; global_path = $env:SCOOP_GLOBAL; aria2_enabled = $false; last_update = (Get-Date).ToString('o') } |
     ConvertTo-Json | Set-Content "$env:XDG_CONFIG_HOME\scoop\config.json" -Encoding utf8
+# Use the checked-out official Scoop command for the isolated test.
+Set-Alias -Name scoop -Value (Join-Path $env:SCOOP_HOME 'bin\scoop.ps1')
+$env:Path = "$(Join-Path $env:SCOOP 'shims');$env:Path"
+if (!(Get-Command hub -CommandType Application -ErrorAction SilentlyContinue)) {
+    scoop bucket add main
+    if ($LASTEXITCODE -ne 0) { throw 'Unable to add the official main bucket for hub' }
+}
 function Invoke-GitChecked {
     & git @args
     if ($LASTEXITCODE -ne 0) { throw "git failed: $args ($LASTEXITCODE)" }
@@ -39,7 +46,7 @@ if ($legacyCount) {
     Write-Host "Live GitHub checks passed: $legacyCount manifest(s)."
 }
 
-# Then use the actual recovered auto-pr pipeline with real GitHub releases, but
+# Then use the actual official auto-pr pipeline with real GitHub releases, but
 # a local bare origin. No remote GitHub branch or manifest may be written.
 $origin = Join-Path $root 'origin.git'
 $work = Join-Path $root 'work'
@@ -81,7 +88,7 @@ try {
     $env:GITHUB_WORKSPACE = $work
     & "$bucketRoot\script\use-bucket-checkver.ps1" -ScoopHome $env:SCOOP_HOME
     & "$env:SCOOP_HOME\bin\auto-pr.ps1" -Dir "$work\bucket" -Upstream 'fixture/local:master' -OriginBranch master -Push -SkipUpdated -ThrowError
-    if ($LASTEXITCODE -ne 0) { throw "Recovered auto-pr failed: $LASTEXITCODE" }
+    if ($LASTEXITCODE -ne 0) { throw "Official auto-pr failed: $LASTEXITCODE" }
     $after = (Invoke-GitChecked -C $origin rev-parse refs/heads/master).Trim()
     if ($before -eq $after) { throw 'Excavator did not push any updates to the fixture origin' }
     foreach ($name in $selectors.Keys) {
@@ -101,7 +108,7 @@ try {
     }
     $commits = [int](Invoke-GitChecked -C $origin rev-list --count "$before..$after")
     if ($commits -ne $selectors.Count) { throw "Expected $($selectors.Count) update commits, got $commits" }
-    Write-Host "Recovered Excavator pushed $commits real release update commits to the isolated local origin."
+    Write-Host "Official auto-pr pushed $commits real release update commits to the isolated local origin."
 }
 finally {
     Pop-Location

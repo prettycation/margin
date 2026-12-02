@@ -207,25 +207,8 @@ foreach ($f in $files) {
     $file = $f.FullName
     $json = parse_json $file
     if (!$json.checkver) { continue }
-    # The recovered Scoop checkver treats missing URLs as a placeholder.
-    # Route both traditional GitHub selectors through Abyss's original engine.
-    # Keep the on-disk checkver declaration intact when writing updates.
-    $originalCheckver = $json.checkver
-    $cv = $originalCheckver
-    if ($cv -is [string] -and $cv -eq 'github') {
-        $cv = [pscustomobject]@{ github = $json.homepage }
-    }
-    if ($cv.github -is [string]) {
-        if ($cv.github -notmatch '^https?://(?:www\.)?github\.com/([^/]+)/([^/?#]+)(?:[/?#].*)?$') {
-            next $f.BaseName "invalid GitHub repository: $($cv.github)"
-            continue
-        }
-        $repoName = "$($Matches[1])/$($Matches[2] -replace '\.git$', '')"
-        $cv = $cv | Select-Object *
-        $cv.github = [pscustomobject]@{ repo = $repoName; channel = 'latest' }
-        $json.checkver = $cv
-    }
-    # Preserve other legacy Scoop selectors and use the original Abyss extensions.
+    # Preserve legacy Scoop checkver syntax; route Abyss extensions to the original engine.
+    $cv = $json.checkver
     $native = ($cv.github -and $cv.github -isnot [string]) -or $cv.commit -or $cv.winget -or $cv.psgallery -or $cv.from_installer -or $cv.dynamic -or $cv.redirect -or $cv.max
     if (!$native) {
         $legacyArgs = @{
@@ -243,7 +226,7 @@ foreach ($f in $files) {
         }
         continue
     }
-    $Queue += , @($f.BaseName, $json, $file, $originalCheckver)
+    $Queue += , @($f.BaseName, $json, $file)
 }
 
 $queueIndex = 0
@@ -510,7 +493,6 @@ function Invoke-ManifestResult($state, $result, $err, $cancelled) {
         }
         try {
             $ver = A-Resolve-UrlVersion $json $ver $matchesHashtable
-            $json.checkver = $state.originalCheckver
             Invoke-AutoUpdate $app $file $json $ver $matchesHashtable
             if ($commitMsg) {
                 Write-Host $commitMsg -ForegroundColor Yellow
@@ -533,7 +515,7 @@ function Invoke-ManifestResult($state, $result, $err, $cancelled) {
 
 function Start-NextDownload {
     while ($script:queueIndex -lt $script:Queue.Count) {
-        $name, $json, $file, $originalCheckver = $script:Queue[$script:queueIndex]
+        $name, $json, $file = $script:Queue[$script:queueIndex]
         $script:queueIndex++
 
         if (-not $json.checkver.url -or $json.checkver.dynamic -or $json.checkver.redirect) {
@@ -543,7 +525,6 @@ function Start-NextDownload {
                 url      = $null
                 regex    = $json.checkver.regex
                 json     = $json
-                originalCheckver = $originalCheckver
                 jsonpath = $json.checkver.jsonpath
                 xpath    = $json.checkver.xpath
                 reverse  = ($json.checkver.reverse -eq 'true')
@@ -575,7 +556,6 @@ function Start-NextDownload {
             url      = $url
             regex    = $json.checkver.regex
             json     = $json
-                originalCheckver = $originalCheckver
             jsonpath = $json.checkver.jsonpath
             xpath    = $json.checkver.xpath
             reverse  = ($json.checkver.reverse -eq 'true')

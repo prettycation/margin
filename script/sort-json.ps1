@@ -7,7 +7,7 @@ param(
 if (-not $env:SCOOP_HOME) {
     if ($env:GITHUB_ACTIONS) {
         $env:SCOOP_HOME = "$env:Temp\ScoopInstaller-Scoop"
-        git clone --depth 1 --branch abyss https://github.com/prettycation/ScoopInstaller-Scoop $env:SCOOP_HOME
+        git clone --depth 1 https://github.com/ScoopInstaller/Scoop $env:SCOOP_HOME
         if ($LASTEXITCODE -ne 0) { throw 'Unable to clone Scoop.' }
     }
     else {
