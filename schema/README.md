@@ -7,3 +7,5 @@
 Abyss source license: [../util/LICENSE](../util/LICENSE). Stock Scoop license: [LICENSE](LICENSE).
 
 Run `python script/manifest.py check` to validate both active schemas. Strict upstream conventions are not imposed on existing packages until migration is individually tested.
+
+The compatibility schema rewrites the upstream variable-length negative lookbehind for script punctuation as an anchored pre-comment match so Python jsonschema can validate it. The original upstream snapshots remain unchanged.

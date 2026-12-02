@@ -594,7 +594,8 @@ function A-Resolve-LinkTargets {
                 $destLeaf = if ($isDirLink) { "$persist_dir\$leaf" } else { [System.IO.Path]::Combine($sharedRoot, $leaf) }
                 A-Copy-Item $extraPath $destLeaf
             }
-            if (A-Test-File $extraPath) {
+            # The persisted target is authoritative when a link has been removed.
+            if ((A-Test-File $target) -or (A-Test-File $extraPath)) {
                 $filePaths += $expandPath
                 $fileTargets += $target
             }

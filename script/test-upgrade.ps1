@@ -14,8 +14,12 @@ $bucketRoot = Join-Path $scoopRoot 'buckets\margin'
 $serve = Join-Path $root 'downloads'
 $profileData = Join-Path $env:APPDATA 'MarginFixture'
 $shared = Join-Path $scoopRoot 'persist\@abgox.abyss'
-$sharedData = Join-Path $shared 'profile\AppData\Roaming\MarginFixture'
 $exe = (Get-Process -Id $PID).Path
+# Derive fixture paths from the HOME observed by the actual Scoop child shell.
+$fixtureHome = (& $exe -NoProfile -Command '$HOME' | Select-Object -Last 1).Trim()
+if (!$fixtureHome) { throw 'Unable to determine fixture HOME' }
+$relativeRoaming = $env:APPDATA.Replace("$fixtureHome\", '') -replace '^[a-zA-Z]:', ''
+$relativeRoaming = $relativeRoaming.TrimStart('\', '/')
 $server = $null
 function Assert-True([bool]$Condition, [string]$Message) {
     if (!$Condition) { throw $Message }
@@ -49,14 +53,14 @@ function Write-Package([string]$Name, [string]$Version, [bool]$Native) {
         $m.pre_uninstall = $load + @('A-Start-Uninstall', 'A-Remove-Link')
         $m.post_uninstall = $load + @('A-Complete-Uninstall')
         # The file must be identifiable even after an uninstall removes its link.
-        $extra = "$bucketRoot\extra\$Name\profile\AppData\Roaming"
+        $extra = Join-Path "$bucketRoot\extra\$Name" $relativeRoaming
         [void][IO.Directory]::CreateDirectory($extra)
         [IO.File]::WriteAllText("$extra\MarginFixtureFile.ini", 'default-external')
     }
     [IO.File]::WriteAllText("$bucketRoot\bucket\$Name.json", ($m | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
 }
 try {
-    foreach ($p in @("$bucketRoot\bucket", $serve, "$env:XDG_CONFIG_HOME\scoop", $profileData, $env:LOCALAPPDATA, $env:SCOOP_GLOBAL)) {
+    foreach ($p in @("$bucketRoot\bucket", "$scoopRoot\shims", $serve, "$env:XDG_CONFIG_HOME\scoop", $profileData, $env:LOCALAPPDATA, $env:SCOOP_GLOBAL)) {
         [void][IO.Directory]::CreateDirectory($p)
     }
     Copy-Item -LiteralPath "$PSScriptRoot\..\util" -Destination $bucketRoot -Recurse
@@ -82,9 +86,10 @@ try {
     [IO.File]::WriteAllText("$profileData\sentinel.txt", 'external-user-dir')
     [IO.File]::WriteAllText("$env:APPDATA\MarginFixtureFile.ini", 'external-user-file')
     # Seed legacy private external persistence for the original migration rule.
-    $legacy = "$private\profile\AppData\Roaming\MarginFixture"
+    $legacy = Join-Path (Join-Path $private $relativeRoaming) "MarginFixture"
     [void][IO.Directory]::CreateDirectory($legacy)
     [IO.File]::WriteAllText("$legacy\sentinel.txt", 'external-user-dir')
+    [IO.File]::WriteAllText("$legacy\legacy-only.txt", 'private-persist-data')
     Write-Package 'margin-fixture-a' '2.0' $true
     Invoke-ScoopFixture update margin-fixture-a
     Assert-Content "$current\data\sentinel.txt" 'old-user-dir'
@@ -97,6 +102,8 @@ try {
     $actualShared = @( (Get-Item -LiteralPath $profileData -Force).Target )[0]
     Assert-True ($actualShared.StartsWith($shared + '\', [StringComparison]::OrdinalIgnoreCase)) 'Wrong shared root'
     Assert-Content "$actualShared\sentinel.txt" 'external-user-dir'
+    Assert-Content "$actualShared\legacy-only.txt" 'private-persist-data'
+    Assert-True (!(Test-Path -LiteralPath $legacy)) 'Legacy data was not moved to shared persistence'
     Write-Package 'margin-fixture-b' '1.0' $true
     Invoke-ScoopFixture install margin/margin-fixture-b
     Invoke-ScoopFixture uninstall margin-fixture-a

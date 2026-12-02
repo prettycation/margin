@@ -1259,7 +1259,7 @@
                                 "allOf": [
                                     {
                                         "not": {
-                                            "pattern": "(?<!#.*)[（）‘’“”，：？！—]+"
+                                            "pattern": "^[^#]*[（）‘’“”，：？！—]+"
                                         },
                                         "errorMessage": "Contains disallowed Chinese characters\n（）‘’“”，：？！—\nThey are only allowed in comments"
                                     }
