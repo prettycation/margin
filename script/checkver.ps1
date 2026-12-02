@@ -281,19 +281,19 @@ function A-Invoke-GitHubAPI {
         return $script:githubApiCache[$cacheKey]
     }
     $tokenPool = @()
-    if ($env:GITHUB_ACTIONS) {
-        $env:TOKEN_POOL -split ',' | ForEach-Object { if ($_) { $tokenPool += $_ } }
-        # A private token pool is optional; the workflow GITHUB_TOKEN is supported.
+    if ($env:TOKEN_POOL) {
+        $tokenPool += @($env:TOKEN_POOL -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     }
-    else {
+    if (!$env:GITHUB_ACTIONS) {
         try {
-            $localToken = scoop config | Select-Object -ExpandProperty gh_token -ErrorAction Ignore
+            $localToken = Get-GitHubToken
             if ($localToken) { $tokenPool += $localToken }
         }
         catch {}
     }
-
-    $env:SCOOP_GH_TOKEN, $env:GITHUB_TOKEN, $env:GH_TOKEN | Where-Object { $_ } | ForEach-Object { $tokenPool += $_ }
+    $tokenPool += @($env:SCOOP_GH_TOKEN, $env:GITHUB_TOKEN, $env:GH_TOKEN | Where-Object { $_ })
+    $tokenPool = @($tokenPool | Select-Object -Unique)
+    if (!$tokenPool.Count) { $tokenPool = @('') }
 
     $client = A-Get-GitHubHttpClient
 
