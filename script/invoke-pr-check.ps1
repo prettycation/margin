@@ -22,6 +22,15 @@ if ([regex]::Matches($source, [regex]::Escape($old)).Count -ne 1) {
 }
 # Keep all upstream lint, hash, version and autoupdate checks enabled.
 [IO.File]::WriteAllText($variables, $source.Replace($old, $new), [Text.UTF8Encoding]::new($false))
+# Route PR version checks through the restored bucket entrypoint.
+$prModule = Join-Path $actionRoot 'src\Action\PR.psm1'
+$prSource = Get-Content -LiteralPath $prModule -Raw
+$oldCheckver = '(Join-Path $BINARIES_FOLDER ''checkver.ps1'')'
+$newCheckver = '(Join-Path $BUCKET_ROOT ''bin\checkver.ps1'')'
+if ([regex]::Matches($prSource, [regex]::Escape($oldCheckver)).Count -ne 1) {
+    throw 'Upstream PR checkver invocation changed; review the adapter'
+}
+[IO.File]::WriteAllText($prModule, $prSource.Replace($oldCheckver, $newCheckver), [Text.UTF8Encoding]::new($false))
 $schema = Join-Path $env:GITHUB_WORKSPACE 'schema\scoop-manifest.en-US.json'
 if (!(Test-Path -LiteralPath $schema -PathType Leaf)) { throw "Missing Abyss schema: $schema" }
 Write-Host "Using Abyss-compatible manifest schema: $schema"
