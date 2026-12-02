@@ -5,7 +5,7 @@
     "license": "Apache-2.0|MIT",
     "notes": [
         "Python installations and tools use the Abyss shared AppData/Roaming/uv tree; cache uses AppData/Local/uv.",
-        "Back up legacy persist/uv-portable-cn/data before uninstalling with -p. See docs/abyss-migration.md for restoration instructions."
+        "Back up legacy persist/uv-portable-cn/data before uninstalling with -p."
     ],
     "architecture": {
         "64bit": {
