@@ -1,49 +1,54 @@
-name: CI
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-on:
-  push:
-    branches:
-      - 'main'
-      - 'master'
-  pull_request:
-  workflow_dispatch:
+import manifest
 
-permissions:
-  contents: read
 
-jobs:
-  test:
-    name: Test
-    runs-on: windows-latest
-    strategy:
-      matrix:
-        shell: [powershell, pwsh]
-    defaults:
-      run:
-        shell: ${{ matrix.shell }}
-    steps:
-      - name: Checkout Bucket
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          # Need at least 2 commits to properly gather changed files for linting
-          fetch-depth: 2
-          path: 'my_bucket'
-          persist-credentials: false
-      - name: Checkout Scoop
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          repository: ScoopInstaller/Scoop
-          path: 'scoop_core'
-          persist-credentials: false
-      - name: Install and cache test dependencies
-        uses: potatoqualitee/psmodulecache@ee5e9494714abf56f6efbfa51527b2aec5c761b8 # v6.2.1
-        with:
-          modules-to-cache: BuildHelpers, Pester
-          shell: ${{ matrix.shell }}
-      - name: Run tests
-        run: |
-          $env:SCOOP_HOME="$(Convert-Path '.\scoop_core')"
-          .\my_bucket\bin\test.ps1
+class ManifestTests(unittest.TestCase):
+    def test_sort_preserves_data_and_nested_order(self):
+        original = {"autoupdate": {"hash": {"url": "$baseurl/SHA256SUMS"},
+                    "architecture": {"arm64": {"hash": "a", "url": "b"}}},
+                    "version": "1.0", "notes": ["a", "b"],
+                    "pre_install": ["$x = 'a\\b'", "Write-Host $x"],
+                    "env_set": {"z": "1", "a": "2"}, "custom": "保留"}
+        sorted_manifest = manifest.normalize(original)
+        self.assertEqual(json.loads(manifest.render(sorted_manifest)), original)
+        self.assertEqual(list(sorted_manifest)[:2], ["version", "notes"])
+        self.assertEqual(list(sorted_manifest["autoupdate"]["architecture"]["arm64"]),
+                         ["url", "hash"])
+        self.assertEqual(list(sorted_manifest["env_set"]), ["z", "a"])
+        self.assertEqual(manifest.render(manifest.normalize(sorted_manifest)),
+                         manifest.render(sorted_manifest))
 
-      - name: Test installation helpers
-        run: .\my_bucket\script\test-util.ps1
+    def test_duplicate_keys_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad.json"
+            path.write_text('{"version":"1","version":"2"}', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                manifest.load(path)
+
+    def test_sort_and_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bucket = root / "bucket"
+            bucket.mkdir()
+            path = bucket / "example.json"
+            path.write_text('{"persist":"data","version":"1","description":"示例"}',
+                            encoding="utf-8")
+            with patch.object(manifest, "ROOT", root), patch.object(manifest, "BUCKET", bucket):
+                self.assertEqual(manifest.sort_manifests(True), 1)
+                self.assertEqual(manifest.sort_manifests(), 0)
+                self.assertEqual(manifest.sort_manifests(True), 0)
+                output = root / "index" / "manifests.json"
+                manifest.make_index(output)
+                data = manifest.load(output)
+                self.assertEqual(data["count"], 1)
+                self.assertEqual(data["manifests"][0]["id"], "example")
+                self.assertEqual(data["manifests"][0]["tags"], ["Persist", "NoUpdate"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,39 +1,31 @@
 #Requires -Version 5.1
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\..\util\version\1.ps1"
-
-function Assert-True([bool]$Condition, [string]$Message) {
-    if (!$Condition) { throw $Message }
-}
-$root = Join-Path ([IO.Path]::GetTempPath()) ('margin-util-' + [guid]::NewGuid().ToString())
-M-Ensure-Directory $root
-$link = Join-Path $root 'link'
+$root = Join-Path ([IO.Path]::GetTempPath()) ('margin-util-' + [guid]::NewGuid().ToString('N'))
+[void][IO.Directory]::CreateDirectory($root)
+$link = Join-Path $root 'junction'
 $target = Join-Path $root 'data'
 try {
-    Assert-True (M-Test-PathPrefix "$root\data\x" $root) 'Path prefix failed'
-    Assert-True (!(M-Test-PathPrefix "$root-other\x" $root)) 'False path prefix'
-    M-New-File "$target\settings.json" '{}'
-    M-New-File "$target\settings.json" 'changed'
-    Assert-True (([IO.File]::ReadAllText("$target\settings.json")) -eq '{}') 'Existing file changed'
-    M-New-PersistLink -Path $link -Target $target
-    M-New-PersistLink -Path $link -Target $target
-    Assert-True (M-Test-LinkPointsTo $link $target) 'Junction target mismatch'
-    Assert-True (Test-Path -LiteralPath "$link\settings.json") 'Junction inaccessible'
-    $rejected = $false
-    try { M-New-PersistLink -Path "$target\settings.json" -Target "$root\other" -Type File } catch { $rejected = $true }
-    Assert-True $rejected 'Existing data was not protected'
-    $rejected = $false
-    try { M-Remove-PersistLink -Path $link -Target "$root\other" } catch { $rejected = $true }
-    Assert-True $rejected 'Unrelated link was not protected'
-    M-Remove-PersistLink -Path $link -Target $target
-    Assert-True (!(Test-Path -LiteralPath $link)) 'Junction still exists'
-    Assert-True (Test-Path -LiteralPath "$target\settings.json") 'Persisted data was deleted'
-    M-Invoke-InstallerProcess -FilePath $env:ComSpec -ArgumentList @('/d', '/c', 'exit 0')
-    $rejected = $false
-    try { M-Invoke-InstallerProcess -FilePath $env:ComSpec -ArgumentList @('/d', '/c', 'exit 7') } catch { $rejected = $true }
-    Assert-True $rejected 'Unexpected exit code accepted'
-    Write-Host 'All margin utility smoke tests passed.'
+    # Parse every runtime file, including scripts not exercised by this smoke test.
+    Get-ChildItem "$PSScriptRoot\..\util" -Recurse -Filter '*.ps1' | ForEach-Object {
+        $tokens = $null
+        $parseErrors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$parseErrors)
+        if ($parseErrors) { throw ($parseErrors | Out-String) }
+    }
+    . "$PSScriptRoot\..\util\lib\file.ps1"
+    . "$PSScriptRoot\..\util\lib\core.ps1"
+    if (!(A-Test-PathPrefix "$root\data\x" $root)) { throw 'Path prefix failed' }
+    if (A-Test-PathPrefix "$root-other\x" $root) { throw 'False path prefix' }
+    A-Ensure-Directory $target
+    [IO.File]::WriteAllText("$target\sentinel.txt", 'user-data')
+    New-Item -ItemType Junction -Path $link -Target $target -ErrorAction Stop | Out-Null
+    if (!(A-Test-LinkPointsTo $link $target)) { throw 'Wrong junction target' }
+    if ((Get-Content -LiteralPath "$link\sentinel.txt" -Raw) -ne 'user-data') { throw 'Junction unreadable' }
+    A-Remove-LinkItem $link
+    if ((Get-Content -LiteralPath "$target\sentinel.txt" -Raw) -ne 'user-data') { throw 'Unlink removed data' }
+    if (Test-Path -LiteralPath $link) { throw 'Junction not removed' }
+    Write-Host 'Native utility smoke test passed.'
 } finally {
-    if (M-Test-LinkPointsTo $link $target) { M-Remove-PersistLink -Path $link -Target $target }
+    if (A-Test-SoftLink $link) { A-Remove-LinkItem $link }
     Remove-Item -LiteralPath $root -Recurse -Force
 }

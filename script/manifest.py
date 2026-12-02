@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sort, validate and index stock Scoop manifests without executing package scripts."""
+"""Sort, validate and index Margin/Abyss manifests without executing package scripts."""
 import argparse
 import json
 import sys
@@ -11,9 +11,9 @@ ARCH = ("64bit", "32bit", "arm64")
 ARCH_FIELDS = ("url", "hash", "extract_dir", "extract_to", "env_add_path",
                "bin", "shortcuts", "installer", "uninstaller")
 TOP = ("$schema", "##", "_comment", "version", "description", "homepage", "license",
-       "notes", "depends", "suggest", "url", "hash", "architecture", "extract_dir",
+       "notes_cn", "notes", "depends", "suggest", "url", "hash", "architecture", "extract_dir",
        "extract_to", "env_set", "env_add_path", "innosetup", "psmodule", "bin",
-       "shortcuts", "persist", "cookie", "pre_install", "installer", "post_install",
+       "shortcuts", "link", "persist", "cleanup", "admin", "cookie", "pre_install", "installer", "post_install",
        "pre_uninstall", "uninstaller", "post_uninstall", "checkver", "autoupdate")
 CHECKVER = ("github", "url", "jsonpath", "jp", "xpath", "script", "regex", "re",
             "replace", "reverse", "useragent")
@@ -100,6 +100,8 @@ def tags(manifest):
     result = []
     if manifest.get("persist"):
         result.append("Persist")
+    if manifest.get("link"):
+        result.append("Link")
     if manifest.get("psmodule"):
         result.append("PSModule")
     if not manifest.get("autoupdate") and manifest.get("version") != "nightly":
@@ -132,10 +134,12 @@ def cell(value):
 
 def report(summary):
     from jsonschema.validators import validator_for
-    schema = load(ROOT / "schema" / "scoop-manifest.json")
-    validator_cls = validator_for(schema)
-    validator_cls.check_schema(schema)
-    validator = validator_cls(schema)
+    validators = []
+    for lang in ("en-US", "zh-CN"):
+        schema = load(ROOT / "schema" / f"scoop-manifest.{lang}.json")
+        validator_cls = validator_for(schema)
+        validator_cls.check_schema(schema)
+        validators.append((lang, validator_cls(schema)))
     lines = ["## Manifest checks", "",
              "| Manifest | Version | Architectures | Persistence | Schema | Formatting |",
              "| --- | --- | --- | --- | --- | --- |"]
@@ -144,12 +148,12 @@ def report(summary):
         name = path.relative_to(ROOT).as_posix()
         try:
             m = load(path)
-            issues = list(validator.iter_errors(m))
-            for issue in issues:
-                errors.append(f"{name}: {issue.json_path}: {issue.message}")
+            issues = [(lang, issue) for lang, validator in validators for issue in validator.iter_errors(m)]
+            for lang, issue in issues:
+                errors.append(f"{name} [{lang}]: {issue.json_path}: {issue.message}")
             fmt = "OK" if path.read_text(encoding="utf-8") == render(normalize(m)) else "Will normalize"
             row = (name, m.get("version", ""), ", ".join(m.get("architecture") or {}) or "Default",
-                   "Yes" if m.get("persist") else "No",
+                   " + ".join(k for k in ("persist", "link") if m.get(k)) or "No",
                    "FAIL" if issues else "OK", fmt)
         except (ValueError, OSError, TypeError) as error:
             errors.append(f"{name}: {error}")

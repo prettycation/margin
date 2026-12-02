@@ -3,7 +3,7 @@ name: Check Manifest
 on:
   pull_request:
   push:
-    branches: [master, main]
+    branches: [master, main, refactor/abyss-native]
   workflow_dispatch:
 
 permissions:
@@ -20,12 +20,12 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - name: Test maintenance scripts
-        run: python3 -m unittest discover -s script -p 'test_*.py'
       - name: Install schema validator
         run: |
           python3 -m venv "$RUNNER_TEMP/margin-venv"
           "$RUNNER_TEMP/margin-venv/bin/python" -m pip install jsonschema==4.25.1
+      - name: Test maintenance and both schemas
+        run: '"$RUNNER_TEMP/margin-venv/bin/python" -m unittest discover -s script -p "test_*.py"'
       - name: Validate manifests and report
         run: |
           "$RUNNER_TEMP/margin-venv/bin/python" script/manifest.py check --summary "$GITHUB_STEP_SUMMARY"
