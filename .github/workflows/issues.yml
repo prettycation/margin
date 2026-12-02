@@ -14,7 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: IssueHandler
-        uses: ScoopInstaller/GithubActions@main
+        uses: prettycation/ScoopInstaller-GithubActions@a2ff03fa616d0d534b3af1be1081927fa5ebb0c1
         if: github.event.action == 'opened' || (github.event.action == 'labeled' && contains(github.event.issue.labels.*.name, 'verify'))
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCOOP_REPO: https://github.com/prettycation/ScoopInstaller-Scoop
+          SCOOP_BRANCH: abyss

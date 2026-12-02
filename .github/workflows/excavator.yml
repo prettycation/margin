@@ -16,6 +16,9 @@ concurrency:
 jobs:
   excavate:
     name: Excavate
+    # The original scheduled handler pushes to GITHUB_REF_NAME.
+    # Never run it against a non-default branch.
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
