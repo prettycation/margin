@@ -15,20 +15,20 @@
             "extract_dir": "BaiduPCS-Go-v4.0.2-windows-x86"
         }
     },
+    "env_set": {
+        "BAIDUPCS_GO_CONFIG_DIR": "$dir\\config"
+    },
+    "bin": "BaiduPCS-Go.exe",
     "shortcuts": [
         [
             "BaiduPCS-Go.exe",
             "BaiduPCS-Go"
         ]
     ],
-    "bin": "BaiduPCS-Go.exe",
     "persist": [
         "config",
         "Downloads"
     ],
-    "env_set": {
-        "BAIDUPCS_GO_CONFIG_DIR": "$dir\\config"
-    },
     "checkver": "github",
     "autoupdate": {
         "architecture": {

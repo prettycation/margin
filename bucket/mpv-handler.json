@@ -3,6 +3,10 @@
     "description": "Play videos and songs on the website with mpv player without any background service",
     "homepage": "https://github.com/akiirui/mpv-handler",
     "license": "MIT",
+    "notes": [
+        "Run '$dir\\handler-install.bat' as Administrator to register the protocol of mpv-handler.",
+        "Run '$dir\\handler-uninstall.bat' as Administrator to Unregister the protocol of mpv-handler."
+    ],
     "architecture": {
         "64bit": {
             "url": "https://github.com/akiirui/mpv-handler/releases/download/v0.4.2/mpv-handler-windows-amd64.zip",
@@ -20,9 +24,5 @@
         "hash": {
             "url": "$baseurl/sha512sum"
         }
-    },
-    "notes": [
-        "Run '$dir\\handler-install.bat' as Administrator to register the protocol of mpv-handler.",
-        "Run '$dir\\handler-uninstall.bat' as Administrator to Unregister the protocol of mpv-handler."
-    ]
+    }
 }
