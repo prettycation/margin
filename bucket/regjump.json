@@ -8,7 +8,28 @@
     },
     "url": "https://download.sysinternals.com/files/regjump.zip",
     "hash": "594042e7186ed92a260dbc7ddf708829ee42f59906a399f2c821839f3f7ac375",
-    "bin": "regjump.exe",
+    "extract_to": "app",
+    "bin": "app\\regjump.exe",
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
     "checkver": {
         "url": "https://raw.githubusercontent.com/MicrosoftDocs/sysinternals/main/sysinternals/downloads/regjump.md",
         "regex": "#.*?v([\\d.]+)"

@@ -12,12 +12,33 @@
             "hash": "cdf15203a0fe02166a93e07060c3d6a394fafb4e87f0cd5374fa5645216d15b6"
         }
     },
-    "bin": "AstralParty.Toys.exe",
+    "extract_to": "app",
+    "bin": "app\\AstralParty.Toys.exe",
     "shortcuts": [
         [
-            "AstralParty.Toys.exe",
+            "app\\AstralParty.Toys.exe",
             "AstralParty.Toys"
         ]
+    ],
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
     ],
     "checkver": {
         "github": "https://github.com/higashitaniyume/AstralParty.Toys"
