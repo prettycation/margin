@@ -28,7 +28,7 @@
     },
     {
       "id": "CLIProxyAPI",
-      "version": "8.1.14",
+      "version": "8.1.15",
       "architectures": [
         "64bit"
       ],
@@ -246,7 +246,7 @@
     },
     {
       "id": "uuyc",
-      "version": "4.49.0.6162",
+      "version": "4.50.0.6652",
       "architectures": [],
       "homepage": "https://uuyc.163.com/",
       "description": "网易UU远程，提供低延迟远程连接与云游戏体验。",
