@@ -3,7 +3,7 @@
   "manifests": [
     {
       "id": "astralparty-toys",
-      "version": "2.6.1",
+      "version": "2.6.3",
       "architectures": [
         "64bit"
       ],
@@ -28,7 +28,7 @@
     },
     {
       "id": "CLIProxyAPI",
-      "version": "8.1.12",
+      "version": "8.1.14",
       "architectures": [
         "64bit"
       ],
@@ -41,7 +41,7 @@
     },
     {
       "id": "cua-driver",
-      "version": "0.72.0",
+      "version": "0.73.0",
       "architectures": [
         "64bit",
         "arm64"
