@@ -3,7 +3,7 @@
   "manifests": [
     {
       "id": "astralparty-toys",
-      "version": "2.6.6",
+      "version": "2.6.7",
       "architectures": [
         "64bit"
       ],
