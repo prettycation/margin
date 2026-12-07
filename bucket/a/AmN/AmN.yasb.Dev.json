@@ -1,8 +1,15 @@
 {
     "version": "2026.12.05.190708",
-    "description": "YASB 3 rolling development build, a highly configurable Windows status bar",
+    "description": "（Dev 版本）一款用 Python 编写的高度可配置 Windows 状态栏，YASB 3 滚动开发版 | (Dev version) A highly configurable Windows status bar written in Python, YASB 3 rolling development build",
     "homepage": "https://github.com/amnweb/yasb",
-    "license": "MIT",
+    "license": {
+        "identifier": "MIT"
+    },
+    "notes_cn": [
+        "这是 YASB 3 的滚动开发版，Scoop 版本号采用 Release 的 UTC 发布时间。",
+        "YASB 2 的配置和主题与 YASB 3 不兼容。切换前请勿清除数据地卸载其他 YASB 包，并备份现有配置。两个版本均使用默认的 $home\\.config\\yasb 目录。如果 YASB 3 的初始化提示配置不兼容，请在启动前移出旧的 config.yaml。",
+        "%LOCALAPPDATA%\\YASB 下的本地应用状态由各版本共用，本清单不接管该目录。请通过 Scoop 更新，不要使用应用内置的 MSI 更新程序。"
+    ],
     "notes": [
         "This is the rolling YASB 3 development channel. The Scoop version records the UTC release publication time.",
         "YASB 2 configurations and themes are incompatible with YASB 3. Uninstall other YASB packages without purging and back up the existing configuration before switching. Both versions use the default $home\\.config\\yasb directory. Move the old config.yaml out of that directory before starting YASB 3 if setup reports an incompatible configuration.",
@@ -81,7 +88,9 @@
     "conflicts": [
         "yasb",
         "yasb2",
+        "yasb-dev",
+        "yasb-preview",
         "AmN.yasb",
-        "yasb-preview"
+        "AmN.yasb.Preview"
     ]
 }

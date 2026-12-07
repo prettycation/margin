@@ -68,8 +68,9 @@ Copy-Item "$bucketRoot\script\checkver.ps1" "$work\script\checkver.ps1"
 $selectors = [ordered]@{
     'github-short' = 'github'
     'github-url' = @{ github = 'https://github.com/vi/websocat' }
-    'github-native' = @{ github = @{ repo = 'vi/websocat'; channel = 'latest' } }
+    'Fixture.Websocat' = @{ github = @{ repo = 'vi/websocat'; channel = 'latest' } }
 }
+$fixturePaths = @{}
 $template = Get-Content "$bucketRoot\bucket\websocat.json" -Raw
 foreach ($name in $selectors.Keys) {
     $m = $template | ConvertFrom-Json
@@ -79,7 +80,11 @@ foreach ($name in $selectors.Keys) {
         $arch.Value.url = $arch.Value.url -replace '/download/[^/]+/', '/download/v0.0.0/'
         $arch.Value.hash = '0' * 64
     }
-    $m | ConvertTo-Json -Depth 30 | Set-Content "$work\bucket\$name.json" -Encoding utf8
+    $relativePath = if ($name -eq 'Fixture.Websocat') { "bucket/f/Fixture/$name.json" } else { "bucket/$name.json" }
+    $fixturePaths[$name] = $relativePath
+    $manifestPath = Join-Path $work $relativePath
+    [void][IO.Directory]::CreateDirectory((Split-Path -Parent $manifestPath))
+    $m | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $manifestPath -Encoding utf8
 }
 Push-Location $work
 try {
@@ -100,7 +105,7 @@ try {
     $after = (Invoke-GitChecked -C $origin rev-parse refs/heads/master).Trim()
     if ($before -eq $after) { throw 'Excavator did not push any updates to the fixture origin' }
     foreach ($name in $selectors.Keys) {
-        $updated = (Invoke-GitChecked -C $origin show "master:bucket/$name.json" | Out-String) | ConvertFrom-Json
+        $updated = (Invoke-GitChecked -C $origin show "master:$($fixturePaths[$name])" | Out-String) | ConvertFrom-Json
         if ($updated.version -ne $expectedVersion) { throw "$name version was not updated to $expectedVersion" }
         $expectedCheckver = $selectors[$name] | ConvertTo-Json -Depth 10 -Compress
         $actualCheckver = $updated.checkver | ConvertTo-Json -Depth 10 -Compress
