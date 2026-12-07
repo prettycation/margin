@@ -1,6 +1,20 @@
 {
-  "count": 24,
+  "count": 25,
   "manifests": [
+    {
+      "id": "AmN.yasb.Dev",
+      "version": "2026.12.05.190708",
+      "architectures": [
+        "64bit",
+        "arm64"
+      ],
+      "homepage": "https://github.com/amnweb/yasb",
+      "description": "(Dev 版本) 一款使用 Python 和 QML 编写的高度可配置的 Windows 状态栏 | (Dev version) A highly configurable Windows status bar written in Python and QML",
+      "status": "active",
+      "tags": [
+        "Link"
+      ]
+    },
     {
       "id": "astralparty-toys",
       "version": "2.6.7",
