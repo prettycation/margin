@@ -1,0 +1,90 @@
+{
+    "version": "2026.12.05.190708",
+    "description": "YASB 3 rolling development build, a highly configurable Windows status bar",
+    "homepage": "https://github.com/amnweb/yasb",
+    "license": "MIT",
+    "notes": [
+        "This is the rolling YASB 3 development channel. The Scoop version records the UTC release publication time.",
+        "YASB 2 configurations and themes are incompatible. Uninstall other YASB packages first (without purging), and back up your existing configuration. YASB_CONFIG_HOME is set to $home\\.config\\yasb3; restart your terminal after installation.",
+        "Local application state under %LOCALAPPDATA%\\YASB remains shared with other YASB releases and is not managed by this manifest. Do not use the built-in MSI updater for this Scoop installation."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-x64.msi",
+            "hash": "bb779a1246c47caf115ae0a9721b245c3eb02bdb9342d176f40c6e9beef78002"
+        },
+        "arm64": {
+            "url": "https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-aarch64.msi",
+            "hash": "f73835e137e378b4283fdcf92c807c2460a003b38f47b6ee5f46a012d7e1b8d9"
+        }
+    },
+    "extract_to": "app",
+    "env_set": {
+        "YASB_CONFIG_HOME": "$home\\.config\\yasb3"
+    },
+    "bin": [
+        "app\\yasb.exe",
+        "app\\yasbc.exe",
+        "app\\yasb_addons.exe",
+        "app\\yasb_cloud.exe"
+    ],
+    "shortcuts": [
+        [
+            "app\\yasb.exe",
+            "YASB Dev"
+        ]
+    ],
+    "link": [
+        "$home\\.config\\yasb3",
+        "$home\\.config\\yasb3-backups"
+    ],
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall",
+        "A-Stop-Process",
+        "A-Remove-Link"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": {
+        "github": {
+            "tag": "dev",
+            "raw": true
+        },
+        "regex": "\"published_at\"\\s*:\\s*\"(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})Z\"",
+        "replace": "${1}.${2}.${3}.${4}${5}${6}"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-x64.msi"
+            },
+            "arm64": {
+                "url": "https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-aarch64.msi"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/checksums.txt"
+        }
+    },
+    "conflicts": [
+        "yasb",
+        "yasb2",
+        "AmN.yasb",
+        "yasb-preview"
+    ]
+}
