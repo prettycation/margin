@@ -1,6 +1,6 @@
 {
     "version": "2026.12.05.190708",
-    "description": "（Dev 版本）一款用 Python 编写的高度可配置 Windows 状态栏，YASB 3 滚动开发版 | (Dev version) A highly configurable Windows status bar written in Python, YASB 3 rolling development build",
+    "description": "(Dev 版本) 一款使用 Python 和 QML 编写的高度可配置的 Windows 状态栏 | (Dev version) A highly configurable Windows status bar written in Python and QML",
     "homepage": "https://github.com/amnweb/yasb",
     "license": {
         "identifier": "MIT"
