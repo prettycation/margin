@@ -5,7 +5,7 @@
     "license": "MIT",
     "notes": [
         "This is the rolling YASB 3 development channel. The Scoop version records the UTC release publication time.",
-        "YASB 2 configurations and themes are incompatible. Uninstall other YASB packages first (without purging), and back up your existing configuration. YASB_CONFIG_HOME is set to $home\\.config\\yasb3; restart your terminal after installation.",
+        "YASB 2 configurations and themes are incompatible with YASB 3. Uninstall other YASB packages without purging and back up the existing configuration before switching. Both versions use the default $home\\.config\\yasb directory. Move the old config.yaml out of that directory before starting YASB 3 if setup reports an incompatible configuration.",
         "Local application state under %LOCALAPPDATA%\\YASB remains shared with other YASB releases and is not managed by this manifest. Do not use the built-in MSI updater for this Scoop installation."
     ],
     "architecture": {
@@ -19,9 +19,6 @@
         }
     },
     "extract_to": "app",
-    "env_set": {
-        "YASB_CONFIG_HOME": "$home\\.config\\yasb3"
-    },
     "bin": [
         "app\\yasb.exe",
         "app\\yasbc.exe",
@@ -35,8 +32,8 @@
         ]
     ],
     "link": [
-        "$home\\.config\\yasb3",
-        "$home\\.config\\yasb3-backups"
+        "$home\\.config\\yasb",
+        "$home\\.config\\yasb-backups"
     ],
     "pre_install": [
         "if (!$bucket) { $bucket = 'margin' }",
