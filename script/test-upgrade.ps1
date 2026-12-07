@@ -60,7 +60,12 @@ function Write-Package([string]$Name, [string]$Version, [bool]$Native) {
         [void][IO.Directory]::CreateDirectory($extra)
         [IO.File]::WriteAllText("$extra\MarginFixtureFile.ini", 'default-external')
     }
-    [IO.File]::WriteAllText("$bucketRoot\bucket\$Name.json", ($m | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
+    $manifestPath = "$bucketRoot\bucket\$Name.json"
+    if ($Name -eq 'Margin.FixtureB') {
+        $manifestPath = "$bucketRoot\bucket\m\Margin\$Name.json"
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $manifestPath))
+    }
+    [IO.File]::WriteAllText($manifestPath, ($m | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
 }
 try {
     foreach ($p in @("$bucketRoot\bucket", "$scoopRoot\shims", $serve, "$env:XDG_CONFIG_HOME\scoop", $profileData, $env:LOCALAPPDATA, $env:SCOOP_GLOBAL)) {
@@ -108,17 +113,17 @@ try {
     Assert-Content "$actualShared\sentinel.txt" 'external-user-dir'
     Assert-Content "$actualShared\legacy-only.txt" 'private-persist-data'
     Assert-True (!(Test-Path -LiteralPath $legacy)) 'Legacy data was not moved to shared persistence'
-    Write-Package 'margin-fixture-b' '1.0' $true
-    Invoke-ScoopFixture install margin/margin-fixture-b
+    Write-Package 'Margin.FixtureB' '1.0' $true
+    Invoke-ScoopFixture install margin/Margin.FixtureB
     Invoke-ScoopFixture uninstall margin-fixture-a
     Assert-Content "$profileData\sentinel.txt" 'external-user-dir'
     Assert-Content "$private\config.ini" 'old-user-file'
     # Simulate an installer deleting the directory link; repair through the next real update.
     [IO.Directory]::Delete($profileData, $false)
-    Write-Package 'margin-fixture-b' '2.0' $true
-    Invoke-ScoopFixture update margin-fixture-b
+    Write-Package 'Margin.FixtureB' '2.0' $true
+    Invoke-ScoopFixture update Margin.FixtureB
     Assert-Content "$profileData\sentinel.txt" 'external-user-dir'
-    Invoke-ScoopFixture uninstall margin-fixture-b
+    Invoke-ScoopFixture uninstall Margin.FixtureB
     Assert-True (!(Test-Path -LiteralPath $profileData)) 'Last owner did not unlink'
     Assert-Content "$actualShared\sentinel.txt" 'external-user-dir'
     # Exercise the native app/ layout on both an archive and a raw script.

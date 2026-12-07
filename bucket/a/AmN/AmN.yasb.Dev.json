@@ -1,0 +1,96 @@
+{
+    "version": "2026.12.05.190708",
+    "description": "(Dev 版本) 一款使用 Python 和 QML 编写的高度可配置的 Windows 状态栏 | (Dev version) A highly configurable Windows status bar written in Python and QML",
+    "homepage": "https://github.com/amnweb/yasb",
+    "license": {
+        "identifier": "MIT"
+    },
+    "notes_cn": [
+        "这是 YASB 3 的滚动开发版，Scoop 版本号采用 Release 的 UTC 发布时间。",
+        "YASB 2 的配置和主题与 YASB 3 不兼容。切换前请勿清除数据地卸载其他 YASB 包，并备份现有配置。两个版本均使用默认的 $home\\.config\\yasb 目录。如果 YASB 3 的初始化提示配置不兼容，请在启动前移出旧的 config.yaml。",
+        "%LOCALAPPDATA%\\YASB 下的本地应用状态由各版本共用，本清单不接管该目录。请通过 Scoop 更新，不要使用应用内置的 MSI 更新程序。"
+    ],
+    "notes": [
+        "This is the rolling YASB 3 development channel. The Scoop version records the UTC release publication time.",
+        "YASB 2 configurations and themes are incompatible with YASB 3. Uninstall other YASB packages without purging and back up the existing configuration before switching. Both versions use the default $home\\.config\\yasb directory. Move the old config.yaml out of that directory before starting YASB 3 if setup reports an incompatible configuration.",
+        "Local application state under %LOCALAPPDATA%\\YASB remains shared with other YASB releases and is not managed by this manifest. Do not use the built-in MSI updater for this Scoop installation."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-x64.msi",
+            "hash": "bb779a1246c47caf115ae0a9721b245c3eb02bdb9342d176f40c6e9beef78002"
+        },
+        "arm64": {
+            "url": "https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-aarch64.msi",
+            "hash": "f73835e137e378b4283fdcf92c807c2460a003b38f47b6ee5f46a012d7e1b8d9"
+        }
+    },
+    "extract_to": "app",
+    "bin": [
+        "app\\yasb.exe",
+        "app\\yasbc.exe",
+        "app\\yasb_addons.exe",
+        "app\\yasb_cloud.exe"
+    ],
+    "shortcuts": [
+        [
+            "app\\yasb.exe",
+            "YASB Dev"
+        ]
+    ],
+    "link": [
+        "$home\\.config\\yasb",
+        "$home\\.config\\yasb-backups"
+    ],
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall",
+        "A-Stop-Process",
+        "A-Remove-Link"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": {
+        "github": {
+            "tag": "dev",
+            "raw": true
+        },
+        "regex": "\"published_at\"\\s*:\\s*\"(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})Z\"",
+        "replace": "${1}.${2}.${3}.${4}${5}${6}"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-x64.msi"
+            },
+            "arm64": {
+                "url": "https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-aarch64.msi"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/checksums.txt"
+        }
+    },
+    "conflicts": [
+        "yasb",
+        "yasb2",
+        "yasb-dev",
+        "yasb-preview",
+        "AmN.yasb",
+        "AmN.yasb.Preview"
+    ]
+}

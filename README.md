@@ -13,7 +13,7 @@ scoop bucket add margin https://github.com/prettycation/margin
 scoop install margin/<manifest>
 ```
 
-Package identifiers are retained. Portable application payloads use the Abyss `app/` layout.
+Existing package identifiers are retained until individually migrated. Portable application payloads use the Abyss `app/` layout.
 
 ## Repository layout
 
@@ -27,6 +27,12 @@ Package identifiers are retained. Portable application payloads use the Abyss `a
 | `schema/` | Bilingual Abyss-compatible schemas and upstream snapshots |
 | `.github/workflows/` | CI, automatic updates, and maintenance |
 | [`index` branch](https://github.com/prettycation/margin/tree/index) | Generated `manifests.json` (created by the first maintenance run) |
+
+## Manifest conventions
+
+New and migrated packages follow the original Abyss naming convention: `Publisher.Product[.Variant]`, in `bucket/<first-letter>/<Publisher>/<Publisher.Product[.Variant]>.json` (for example, `bucket/a/AmN/AmN.yasb.Dev.json`). Use a bilingual `description` in the form `中文 | English`, and `notes_cn` with `notes` when installation notes are necessary.
+
+Existing package identifiers are migrated incrementally. Moving a file without changing its basename keeps the package identity; changing the basename also changes the installed app name and private persistence root. Before renaming an existing package, review dependencies, conflicts, environment paths and private persisted data, and provide a tested migration path. Do not blindly remove the old manifest or purge its data.
 
 ## Maintenance
 
