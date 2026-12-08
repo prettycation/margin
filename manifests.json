@@ -17,7 +17,7 @@
     },
     {
       "id": "astralparty-toys",
-      "version": "2.6.7",
+      "version": "3.0.1",
       "architectures": [
         "64bit"
       ],
@@ -55,7 +55,7 @@
     },
     {
       "id": "cua-driver",
-      "version": "0.73.3",
+      "version": "0.73.7",
       "architectures": [
         "64bit",
         "arm64"
@@ -137,7 +137,7 @@
     },
     {
       "id": "lagrange-milky",
-      "version": "2026.12.06.62",
+      "version": "2026.12.08.64",
       "architectures": [
         "64bit"
       ],
