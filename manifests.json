@@ -3,7 +3,7 @@
   "manifests": [
     {
       "id": "AmN.yasb.Dev",
-      "version": "2026.12.05.190708",
+      "version": "2026.12.07.235153",
       "architectures": [
         "64bit",
         "arm64"
@@ -42,7 +42,7 @@
     },
     {
       "id": "CLIProxyAPI",
-      "version": "8.1.17",
+      "version": "8.1.18",
       "architectures": [
         "64bit"
       ],
