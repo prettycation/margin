@@ -1,0 +1,86 @@
+{
+    "version": "4.2.0",
+    "description": "一款跨平台的 Material You 和 Base16 配色生成工具，支持模板渲染 | A cross-platform Material You and Base16 color generation tool with templates",
+    "homepage": "https://github.com/InioX/matugen",
+    "license": {
+        "identifier": "GPL-2.0-or-later",
+        "url": "https://github.com/InioX/matugen/blob/v4.2.0/LICENSE"
+    },
+    "notes_cn": [
+        "上游 4.2.0 尚未发布 Windows 二进制文件。本清单从官方 crates.io 源码包编译安装。",
+        "安装前需要可用的 Rust/Cargo MSVC 工具链、Visual C++ Build Tools 和 Windows SDK。请参考 https://rustup.rs/ 。",
+        "默认配置文件：%APPDATA%\\InioX\\matugen\\config\\config.toml；缓存：%LOCALAPPDATA%\\InioX\\matugen\\cache。"
+    ],
+    "notes": [
+        "Upstream 4.2.0 has no Windows binary. This manifest builds the official crates.io source package.",
+        "A working Rust/Cargo MSVC toolchain, Visual C++ Build Tools and Windows SDK are required before installation. See https://rustup.rs/ .",
+        "Default configuration: %APPDATA%\\InioX\\matugen\\config\\config.toml; cache: %LOCALAPPDATA%\\InioX\\matugen\\cache."
+    ],
+    "suggest": {
+        "Rust": [
+            "main/rust",
+            "main/rustup"
+        ]
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://static.crates.io/crates/matugen/matugen-4.2.0.crate#/matugen-4.2.0.tar.gz",
+            "hash": "b54c9aa9f46c0f63b1d48a54b7e3186323e58571ac06ea062a73b74d4246fa82"
+        }
+    },
+    "extract_dir": "matugen-4.2.0",
+    "extract_to": "source",
+    "bin": "app\\matugen.exe",
+    "link": [
+        "$env:AppData\\InioX\\matugen\\config",
+        "$env:LocalAppData\\InioX\\matugen\\cache"
+    ],
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "$cargo = Get-Command cargo -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1",
+        "if (!$cargo) { throw 'Rust/Cargo is required. Install main/rust or main/rustup, plus Visual C++ Build Tools and Windows SDK, then retry.' }",
+        "Push-Location -LiteralPath \"$dir\\source\"",
+        "try {",
+        "    & $cargo.Source rustc --locked --release --bin matugen --target x86_64-pc-windows-msvc --target-dir \"$dir\\build\" -- -C 'link-arg=/STACK:8000000'",
+        "    if ($LASTEXITCODE -ne 0) { throw 'Matugen compilation failed. Verify the MSVC toolchain and Windows SDK.' }",
+        "} finally { Pop-Location }",
+        "$exe = \"$dir\\build\\x86_64-pc-windows-msvc\\release\\matugen.exe\"",
+        "if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Matugen build did not produce matugen.exe.' }",
+        "New-Item -ItemType Directory -Path \"$dir\\app\" -Force | Out-Null",
+        "Copy-Item -LiteralPath $exe -Destination \"$dir\\app\\matugen.exe\" -ErrorAction Stop",
+        "Copy-Item -LiteralPath \"$dir\\source\\LICENSE\" -Destination \"$dir\\app\\LICENSE\" -ErrorAction Stop",
+        "Remove-Item -LiteralPath \"$dir\\build\", \"$dir\\source\" -Recurse -Force -ErrorAction Stop",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall",
+        "A-Stop-Process",
+        "A-Remove-Link"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://static.crates.io/crates/matugen/matugen-$version.crate#/matugen-$version.tar.gz"
+            }
+        },
+        "hash": {
+            "url": "https://index.crates.io/ma/tu/matugen",
+            "regex": "\"vers\":\"$version\"[^\\r\\n]*?\"cksum\":\"$sha256\""
+        },
+        "extract_dir": "matugen-$version"
+    }
+}
