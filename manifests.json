@@ -17,7 +17,7 @@
     },
     {
       "id": "astralparty-toys",
-      "version": "3.0.1",
+      "version": "3.0.4",
       "architectures": [
         "64bit"
       ],
@@ -42,7 +42,7 @@
     },
     {
       "id": "CLIProxyAPI",
-      "version": "8.1.18",
+      "version": "8.1.19",
       "architectures": [
         "64bit"
       ],
@@ -149,7 +149,7 @@
     },
     {
       "id": "lagrange-milky",
-      "version": "2026.12.08.64",
+      "version": "2026.12.09.68",
       "architectures": [
         "64bit"
       ],
@@ -174,7 +174,7 @@
     },
     {
       "id": "llbot",
-      "version": "9.0.12",
+      "version": "9.0.13",
       "architectures": [
         "64bit"
       ],
