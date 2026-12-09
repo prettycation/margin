@@ -3,7 +3,7 @@
   "manifests": [
     {
       "id": "AmN.yasb.Dev",
-      "version": "2026.12.07.235153",
+      "version": "2026.12.09.010522",
       "architectures": [
         "64bit",
         "arm64"
