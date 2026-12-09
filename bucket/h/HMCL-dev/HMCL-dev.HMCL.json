@@ -1,0 +1,74 @@
+{
+    "version": "3.17.3",
+    "description": "一款开源、跨平台、功能丰富的 Minecraft 启动器，支持模组管理和整合包制作 | An open-source, cross-platform Minecraft launcher with mod management and modpack creation",
+    "homepage": "https://github.com/HMCL-dev/HMCL",
+    "license": {
+        "identifier": "GPL-3.0-or-later",
+        "url": "https://github.com/HMCL-dev/HMCL/blob/v3.17.3/docs/README.md#license"
+    },
+    "notes_cn": [
+        "启动 HMCL 需要 Java 17 或更高版本，推荐 Java 21。请先安装合适的 Java 运行时。",
+        "程序目录下的 .minecraft 和 .hmcl 为私有持久化数据，%APPDATA%\\.hmcl 为共享用户数据。%APPDATA%\\.minecraft 及自定义游戏目录不由本清单管理。",
+        "更新或卸载前请退出 HMCL 和 Minecraft。请通过 Scoop 更新启动器，而非使用内置更新功能。若从其他 HMCL 包迁移，请先备份私有 persist 目录，勿直接清除数据。"
+    ],
+    "notes": [
+        "HMCL requires Java 17 or later; Java 21 is recommended. Install a compatible Java runtime first.",
+        "The local .minecraft and .hmcl directories are private persisted data. %APPDATA%\\.hmcl is shared user data. %APPDATA%\\.minecraft and custom game directories are not managed by this manifest.",
+        "Close HMCL and Minecraft before updating or uninstalling. Update the launcher using Scoop, not its built-in updater. Back up private persisted data before switching from another HMCL package; do not purge it."
+    ],
+    "url": "https://github.com/HMCL-dev/HMCL/releases/download/v3.17.3/HMCL-3.17.3.exe#/hmcl.exe",
+    "hash": "1e5141a1bf2385a5300d0229747cbd615c6cc76b10baedb4240caac752adb5a0",
+    "extract_to": "app",
+    "bin": "app\\hmcl.exe",
+    "shortcuts": [
+        [
+            "app\\hmcl.exe",
+            "HMCL"
+        ]
+    ],
+    "link": "$env:AppData\\.hmcl",
+    "persist": [
+        [
+            "app\\.minecraft",
+            ".minecraft"
+        ],
+        [
+            "app\\.hmcl",
+            ".hmcl"
+        ]
+    ],
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall",
+        "A-Stop-Process",
+        "A-Remove-Link"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": {
+        "github": {
+            "channel": "latest"
+        }
+    },
+    "autoupdate": {
+        "url": "https://github.com/HMCL-dev/HMCL/releases/download/v$version/HMCL-$version.exe#/hmcl.exe"
+    },
+    "conflicts": [
+        "hmcl",
+        "HMCL-dev.HMCL"
+    ]
+}
