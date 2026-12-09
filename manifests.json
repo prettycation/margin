@@ -1,5 +1,5 @@
 {
-  "count": 25,
+  "count": 26,
   "manifests": [
     {
       "id": "AmN.yasb.Dev",
@@ -110,6 +110,18 @@
       "description": "Huggingface Model Downloader",
       "status": "active",
       "tags": []
+    },
+    {
+      "id": "HMCL-dev.HMCL",
+      "version": "3.17.3",
+      "architectures": [],
+      "homepage": "https://github.com/HMCL-dev/HMCL",
+      "description": "一款开源、跨平台、功能丰富的 Minecraft 启动器，支持模组管理和整合包制作 | An open-source, cross-platform Minecraft launcher with mod management and modpack creation",
+      "status": "active",
+      "tags": [
+        "Persist",
+        "Link"
+      ]
     },
     {
       "id": "kd",
