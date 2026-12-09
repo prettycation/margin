@@ -1,5 +1,5 @@
 {
-    "version": "2026.12.07.235153",
+    "version": "2026.12.09.010522",
     "description": "(Dev 版本) 一款使用 Python 和 QML 编写的高度可配置的 Windows 状态栏 | (Dev version) A highly configurable Windows status bar written in Python and QML",
     "homepage": "https://github.com/amnweb/yasb",
     "license": {
@@ -18,11 +18,11 @@
     "architecture": {
         "64bit": {
             "url": "https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-x64.msi",
-            "hash": "d55bf7a199547dc178097557b2a316fdae5759d56a4f775e53ba70d99ca11606"
+            "hash": "8b50284c494db250920408f27736f3a2e2c82bb20719e1c76a5e6d999aef2366"
         },
         "arm64": {
             "url": "https://github.com/amnweb/yasb/releases/download/dev/yasb-dev-aarch64.msi",
-            "hash": "8a71febf714af12e1b6249a2f82ec9dce352bebe80f937a7c74d28ae237d18a7"
+            "hash": "eed764b5c704691d05a018d387223e07bef8f820b7167210dbbffabdfad70a44"
         }
     },
     "extract_to": "app",
