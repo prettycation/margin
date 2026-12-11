@@ -17,7 +17,7 @@
     },
     {
       "id": "astralparty-toys",
-      "version": "3.0.4",
+      "version": "3.0.5",
       "architectures": [
         "64bit"
       ],
@@ -272,7 +272,7 @@
     },
     {
       "id": "uuyc",
-      "version": "4.50.2.7007",
+      "version": "4.50.0.6652",
       "architectures": [],
       "homepage": "https://uuyc.163.com/",
       "description": "网易UU远程，提供低延迟远程连接与云游戏体验。",
@@ -284,7 +284,7 @@
     },
     {
       "id": "uv-portable-cn",
-      "version": "0.13.13",
+      "version": "0.13.14",
       "architectures": [
         "64bit",
         "32bit",
