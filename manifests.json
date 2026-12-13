@@ -3,7 +3,7 @@
   "manifests": [
     {
       "id": "AmN.yasb.Dev",
-      "version": "2026.12.09.010522",
+      "version": "2026.12.12.223318",
       "architectures": [
         "64bit",
         "arm64"
@@ -17,7 +17,7 @@
     },
     {
       "id": "astralparty-toys",
-      "version": "3.0.8",
+      "version": "3.1.0",
       "architectures": [
         "64bit"
       ],
