@@ -17,7 +17,7 @@
     },
     {
       "id": "astralparty-toys",
-      "version": "3.1.0",
+      "version": "3.1.2",
       "architectures": [
         "64bit"
       ],
@@ -42,7 +42,7 @@
     },
     {
       "id": "CLIProxyAPI",
-      "version": "8.1.23",
+      "version": "8.1.25",
       "architectures": [
         "64bit"
       ],
