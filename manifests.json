@@ -3,7 +3,7 @@
   "manifests": [
     {
       "id": "AmN.yasb.Dev",
-      "version": "2026.12.12.223318",
+      "version": "2026.12.14.221926",
       "architectures": [
         "64bit",
         "arm64"
@@ -55,7 +55,7 @@
     },
     {
       "id": "cua-driver",
-      "version": "0.73.7",
+      "version": "0.76.3",
       "architectures": [
         "64bit",
         "arm64"
