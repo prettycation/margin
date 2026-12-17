@@ -55,7 +55,7 @@
     },
     {
       "id": "cua-driver",
-      "version": "0.76.3",
+      "version": "0.76.7",
       "architectures": [
         "64bit",
         "arm64"
@@ -284,7 +284,7 @@
     },
     {
       "id": "uv-portable-cn",
-      "version": "0.13.16",
+      "version": "0.13.17",
       "architectures": [
         "64bit",
         "32bit",
