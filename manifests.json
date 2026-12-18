@@ -17,7 +17,7 @@
     },
     {
       "id": "astralparty-toys",
-      "version": "3.2.1",
+      "version": "3.2.2",
       "architectures": [
         "64bit"
       ],
@@ -55,7 +55,7 @@
     },
     {
       "id": "cua-driver",
-      "version": "0.76.7",
+      "version": "0.76.8",
       "architectures": [
         "64bit",
         "arm64"
@@ -272,7 +272,7 @@
     },
     {
       "id": "uuyc",
-      "version": "4.51.0.7252",
+      "version": "4.52.0.7792",
       "architectures": [],
       "homepage": "https://uuyc.163.com/",
       "description": "网易UU远程，提供低延迟远程连接与云游戏体验。",
