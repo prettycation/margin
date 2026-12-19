@@ -55,7 +55,7 @@
     },
     {
       "id": "cua-driver",
-      "version": "0.77.1",
+      "version": "0.78.0",
       "architectures": [
         "64bit",
         "arm64"
@@ -162,7 +162,7 @@
     },
     {
       "id": "librime-msvc",
-      "version": "1.18.0",
+      "version": "1.19.0",
       "architectures": [
         "64bit",
         "32bit"
