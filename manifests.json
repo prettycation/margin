@@ -55,7 +55,7 @@
     },
     {
       "id": "cua-driver",
-      "version": "0.79.0",
+      "version": "0.79.3",
       "architectures": [
         "64bit",
         "arm64"
