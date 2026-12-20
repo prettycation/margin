@@ -42,7 +42,7 @@
     },
     {
       "id": "CLIProxyAPI",
-      "version": "8.1.32",
+      "version": "8.1.33",
       "architectures": [
         "64bit"
       ],
@@ -55,7 +55,7 @@
     },
     {
       "id": "cua-driver",
-      "version": "0.79.3",
+      "version": "0.81.1",
       "architectures": [
         "64bit",
         "arm64"
