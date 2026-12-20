@@ -55,7 +55,7 @@
     },
     {
       "id": "cua-driver",
-      "version": "0.78.0",
+      "version": "0.79.0",
       "architectures": [
         "64bit",
         "arm64"
@@ -250,7 +250,7 @@
     },
     {
       "id": "Skills-Hub",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "architectures": [
         "64bit"
       ],
