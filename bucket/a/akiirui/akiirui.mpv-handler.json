@@ -5,23 +5,17 @@
     "license": "MIT",
     "notes_cn": [
         "以管理员身份运行 $dir\\app\\handler-install.bat 注册协议。",
-        "以管理员身份运行 $dir\\app\\handler-uninstall.bat 注销协议。",
-        "如果此前已注册协议，更改安装路径后请重新注册。"
+        "以管理员身份运行 $dir\\app\\handler-uninstall.bat 注销协议。"
     ],
     "notes": [
         "Run '$dir\\app\\handler-install.bat' as Administrator to register the protocol of mpv-handler.",
-        "Run '$dir\\app\\handler-uninstall.bat' as Administrator to Unregister the protocol of mpv-handler.",
-        "After changing the installation layout, register the protocol again if you previously registered it."
+        "Run '$dir\\app\\handler-uninstall.bat' as Administrator to Unregister the protocol of mpv-handler."
     ],
     "architecture": {
         "64bit": {
             "url": "https://github.com/akiirui/mpv-handler/releases/download/v0.4.2/mpv-handler-windows-amd64.zip",
             "hash": "sha512:0737ad313f7078222ac49d852d94b8bd6a191994b287d345cb30f82b6f0a213ed531a96e45414a72792a8e802b93f5ec737cb27d5ce122eb2c456554979ae06a"
         }
-    },
-    "renamed": {
-        "new": "akiirui.mpv-handler",
-        "old": "mpv-handler"
     },
     "extract_to": "app",
     "bin": "app\\mpv-handler.exe",

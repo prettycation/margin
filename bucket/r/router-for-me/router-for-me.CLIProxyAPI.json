@@ -9,10 +9,6 @@
             "hash": "d9215fb4baa2846c875f6ca26f22e6312533a19abbe09e58b59e8fbe992845d5"
         }
     },
-    "renamed": {
-        "new": "router-for-me.CLIProxyAPI",
-        "old": "CLIProxyAPI"
-    },
     "extract_to": "app",
     "bin": "app\\cli-proxy-api.exe",
     "persist": [

@@ -17,10 +17,6 @@
             "hash": "f6f335f01fccca6f000a6240fb78c6fbab069230b1bb4347361ef3f64550390a"
         }
     },
-    "renamed": {
-        "new": "EmmyLuaLs.emmylua-ls",
-        "old": "emmylua-ls"
-    },
     "extract_to": "app",
     "bin": "app\\emmylua_ls.exe",
     "pre_install": [

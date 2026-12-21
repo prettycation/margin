@@ -13,10 +13,6 @@
             "hash": "ce350ce3b3206eb90f847d2e3a7af193c943806637373746df0dc925f3b8f793"
         }
     },
-    "renamed": {
-        "new": "vi.websocat",
-        "old": "websocat"
-    },
     "extract_to": "app",
     "bin": "app\\websocat.exe",
     "pre_install": [

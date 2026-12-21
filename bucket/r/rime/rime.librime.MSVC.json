@@ -13,10 +13,6 @@
             "hash": "c1af051ba4937dee04faa9ef3393a8cb4a48c436c917464887882d8973aebb69"
         }
     },
-    "renamed": {
-        "new": "rime.librime.MSVC",
-        "old": "librime-msvc"
-    },
     "extract_dir": "dist",
     "extract_to": "app",
     "env_set": {

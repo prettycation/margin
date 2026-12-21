@@ -9,10 +9,6 @@
             "hash": "736688cb796a7681f92b8282b35b3b5bc59dd5779617c5ba5458c8b6cee0ce7c"
         }
     },
-    "renamed": {
-        "new": "qufei1993.Skills-Hub",
-        "old": "Skills-Hub"
-    },
     "extract_to": "app",
     "bin": [
         [

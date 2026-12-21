@@ -5,10 +5,6 @@
     "license": "MIT",
     "url": "https://github.com/empty-233/tencent-sandbox/releases/download/v1.2.2/package.tar.gz#/package.tar",
     "hash": "21c4ee732b6ad2bdd40cac97976ce1735d59393b58daf230f16057eff1892ba4",
-    "renamed": {
-        "new": "empty-233.tencent-sandbox",
-        "old": "tencent-sandbox"
-    },
     "extract_to": "app",
     "shortcuts": [
         [
