@@ -9,10 +9,6 @@
             "hash": "633ddc9804a516e88eb5b53e2a33160d1b230100439eb3567162a15a0b5b4d6b"
         }
     },
-    "renamed": {
-        "new": "LagrangeDev.Lagrange.Milky",
-        "old": "lagrange-milky"
-    },
     "extract_to": "app",
     "bin": [
         [

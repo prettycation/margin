@@ -9,10 +9,6 @@
             "hash": "237dee23939cdabfc96ef859fc5e584b842c3a5557e0d2ca744e1f87c14c5844"
         }
     },
-    "renamed": {
-        "new": "Purfview.Faster-Whisper-XXL",
-        "old": "faster-whisper-xxl"
-    },
     "extract_dir": "Faster-Whisper-XXL",
     "extract_to": "app",
     "bin": "app\\faster-whisper-xxl.exe",

@@ -20,10 +20,6 @@
             "hash": "18ba762e73f8501961223f08f18a39f3295b228002fc64547898686d788c540c"
         }
     },
-    "renamed": {
-        "new": "wlh320.rime-ls",
-        "old": "rime-ls"
-    },
     "extract_to": "app",
     "bin": [
         "app\\rime_ls.exe",

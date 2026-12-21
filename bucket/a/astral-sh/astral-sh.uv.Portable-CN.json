@@ -25,10 +25,6 @@
             "hash": "8499027486706f43a068b484e8ff22cc2eafe84d9207da46de848832544ff404"
         }
     },
-    "renamed": {
-        "new": "astral-sh.uv.Portable-CN",
-        "old": "uv-portable-cn"
-    },
     "extract_to": "app",
     "env_set": {
         "UV_DEFAULT_INDEX": "https://mirrors.cernet.edu.cn/pypi/web/simple",

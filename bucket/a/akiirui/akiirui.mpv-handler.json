@@ -19,10 +19,6 @@
             "hash": "sha512:0737ad313f7078222ac49d852d94b8bd6a191994b287d345cb30f82b6f0a213ed531a96e45414a72792a8e802b93f5ec737cb27d5ce122eb2c456554979ae06a"
         }
     },
-    "renamed": {
-        "new": "akiirui.mpv-handler",
-        "old": "mpv-handler"
-    },
     "extract_to": "app",
     "bin": "app\\mpv-handler.exe",
     "pre_install": [

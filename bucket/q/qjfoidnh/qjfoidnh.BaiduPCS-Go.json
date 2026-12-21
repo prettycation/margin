@@ -15,10 +15,6 @@
             "extract_dir": "BaiduPCS-Go-v4.0.2-windows-x86"
         }
     },
-    "renamed": {
-        "new": "qjfoidnh.BaiduPCS-Go",
-        "old": "baidupcs-go"
-    },
     "extract_to": "app",
     "env_set": {
         "BAIDUPCS_GO_CONFIG_DIR": "$dir\\app\\config"

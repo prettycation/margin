@@ -16,10 +16,6 @@
     ],
     "url": "https://api.nrd.nie.163.com/api/v1/release/dl/1?channel=gwqd#/uuyc.exe",
     "hash": "52ca915cb25844447488de2e47f8e403ad967aec059b41a56e038ffc5befb3b8",
-    "renamed": {
-        "new": "NetEase.UUYC",
-        "old": "uuyc"
-    },
     "bin": "app\\GameViewer\\GameViewer.exe",
     "shortcuts": [
         [

@@ -15,10 +15,6 @@
             "hash": "8c2498535ebaf6a1ed215fb48db9d1b6017f1b880643a11b0f7b1a3705ce7aa7"
         }
     },
-    "renamed": {
-        "new": "trycua.cua-driver",
-        "old": "cua-driver"
-    },
     "extract_to": "app",
     "env_set": {
         "CUA_DRIVER_RS_UPDATE_CHECK": "false"

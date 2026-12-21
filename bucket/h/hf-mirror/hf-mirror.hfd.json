@@ -8,10 +8,6 @@
             "url": "https://hf-mirror.com/hfd/hfd.sh"
         }
     },
-    "renamed": {
-        "new": "hf-mirror.hfd",
-        "old": "hfd"
-    },
     "extract_to": "app",
     "env_set": {
         "HF_ENDPOINT": "https://hf-mirror.com"

@@ -5,10 +5,6 @@
     "license": "Unknown",
     "url": "http://srbbj.cn/public/files/soft.7z",
     "hash": "cb58486de18849fde0bdb19d128bf3d9fcc73475c1157ffaf207a869109243ab",
-    "renamed": {
-        "new": "srbbj.SharpInput",
-        "old": "sharpinput"
-    },
     "extract_to": "app",
     "bin": [
         [

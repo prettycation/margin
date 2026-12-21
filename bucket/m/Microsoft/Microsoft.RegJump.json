@@ -8,10 +8,6 @@
     },
     "url": "https://download.sysinternals.com/files/regjump.zip",
     "hash": "594042e7186ed92a260dbc7ddf708829ee42f59906a399f2c821839f3f7ac375",
-    "renamed": {
-        "new": "Microsoft.RegJump",
-        "old": "regjump"
-    },
     "extract_to": "app",
     "bin": "app\\regjump.exe",
     "pre_install": [

@@ -12,10 +12,6 @@
             "hash": "660d8d439b380940bab1458833a0501561412d2759fb70cd94016fb0ba721c1b"
         }
     },
-    "renamed": {
-        "new": "koishijs.koishi-desktop",
-        "old": "koishi-desktop"
-    },
     "extract_to": "app",
     "bin": "app\\koi.exe",
     "shortcuts": [
