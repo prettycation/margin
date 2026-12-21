@@ -13,7 +13,7 @@ scoop bucket add margin https://github.com/prettycation/margin
 scoop install margin/<manifest>
 ```
 
-Existing package identifiers are retained until individually migrated. Portable application payloads use the Abyss `app/` layout.
+See [package renames](#package-renames) if you installed packages under their old names. Portable application payloads use the Abyss `app/` layout.
 
 ## Repository layout
 
@@ -32,7 +32,45 @@ Existing package identifiers are retained until individually migrated. Portable 
 
 New and migrated packages follow the original Abyss naming convention: `Publisher.Product[.Variant]`, in `bucket/<first-letter>/<Publisher>/<Publisher.Product[.Variant]>.json` (for example, `bucket/a/AmN/AmN.yasb.Dev.json`). Use a bilingual `description` in the form `中文 | English`, and `notes_cn` with `notes` when installation notes are necessary.
 
-Existing package identifiers are migrated incrementally. Moving a file without changing its basename keeps the package identity; changing the basename also changes the installed app name and private persistence root. Before renaming an existing package, review dependencies, conflicts, environment paths and private persisted data, and provide a tested migration path. Do not blindly remove the old manifest or purge its data.
+## Package renames
+
+Scoop uses the manifest filename as the installed package name. Run `scoop list` to identify installed packages from margin. Close those applications and back up their data before migrating. After `scoop update`, uninstall each old package **without** `-p` and install its replacement. For example, for websocat run
+
+```powershell
+scoop uninstall websocat
+scoop install margin/vi.websocat
+```
+
+The install hook moves nonempty private data from the old persist directory. If the new directory already exists, inspect and reconcile both directories first. Shared links continue to use `persist/@abgox.abyss`. Update any scripts pointing to the old installation path.
+
+Uninstall `rime-ls` before `librime-msvc` and install the new library first. Re-register the mpv-handler protocol if previously enabled. Migrate UU Remote from an elevated shell after disconnecting remote sessions.
+
+| Old package | New package |
+| --- | --- |
+| `astralparty-toys` | `higashitaniyume.AstralParty.Toys` |
+| `baidupcs-go` | `qjfoidnh.BaiduPCS-Go` |
+| `CLIProxyAPI` | `router-for-me.CLIProxyAPI` |
+| `cua-driver` | `trycua.cua-driver` |
+| `emmylua-ls` | `EmmyLuaLs.emmylua-ls` |
+| `faster-whisper-xxl` | `Purfview.Faster-Whisper-XXL` |
+| `freetex` | `zstar1003.FreeTex` |
+| `hfd` | `hf-mirror.hfd` |
+| `kd` | `Karmenzind.kd` |
+| `koishi-desktop` | `koishijs.koishi-desktop` |
+| `lagrange-milky` | `LagrangeDev.Lagrange.Milky` |
+| `librime-msvc` | `rime.librime.MSVC` |
+| `llbot` | `LuckyLilliaDev.LuckyLilliaBot.Desktop` |
+| `logi-options-plus-mini` | `tjsky.logi-options-plus-mini` |
+| `mouser` | `TomBadash.Mouser` |
+| `mpv-handler` | `akiirui.mpv-handler` |
+| `regjump` | `Microsoft.RegJump` |
+| `rime-ls` | `wlh320.rime-ls` |
+| `sharpinput` | `srbbj.SharpInput` |
+| `Skills-Hub` | `qufei1993.Skills-Hub` |
+| `tencent-sandbox` | `empty-233.tencent-sandbox` |
+| `uuyc` | `NetEase.UUYC` |
+| `uv-portable-cn` | `astral-sh.uv.Portable-CN` |
+| `websocat` | `vi.websocat` |
 
 ## Maintenance
 

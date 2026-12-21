@@ -11,7 +11,7 @@ ARCH = ("64bit", "32bit", "arm64")
 ARCH_FIELDS = ("url", "hash", "extract_dir", "extract_to", "env_add_path",
                "bin", "shortcuts", "installer", "uninstaller")
 TOP = ("$schema", "##", "_comment", "version", "description", "homepage", "license",
-       "notes_cn", "notes", "depends", "suggest", "url", "hash", "architecture", "extract_dir",
+       "notes_cn", "notes", "depends", "suggest", "url", "hash", "architecture", "renamed", "extract_dir",
        "extract_to", "env_set", "env_add_path", "env_add_path_expand", "innosetup", "psmodule", "bin",
        "shortcuts", "link", "persist", "cleanup", "admin", "cookie", "pre_install", "installer", "post_install",
        "pre_uninstall", "uninstaller", "post_uninstall", "checkver", "autoupdate")

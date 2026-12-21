@@ -152,14 +152,33 @@ try {
             hash = (Get-FileHash -LiteralPath $fixture.File -Algorithm SHA256).Hash.ToLowerInvariant()
             extract_to = 'app'
         }
+        if ($fixture.Name -eq 'margin-layout-zip') { $m['persist'] = ,@('app\data', 'data') }
         foreach ($key in $layoutHooks.Keys) { $m[$key] = $layoutHooks[$key] }
         [IO.File]::WriteAllText("$bucketRoot\bucket\$($fixture.Name).json", ($m | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
         Invoke-ScoopFixture install "margin/$($fixture.Name)"
         $layoutCurrent = "$scoopRoot\apps\$($fixture.Name)\current"
         Assert-Content "$layoutCurrent\app\$($fixture.Expected)" $fixture.Content
         Assert-True (!(Test-Path -LiteralPath "$layoutCurrent\$($fixture.Expected)")) 'Payload was left outside app/'
+        if ($fixture.Name -eq 'margin-layout-zip') {
+            [IO.File]::WriteAllText("$layoutCurrent\app\data\sentinel.txt", 'preserved')
+        }
         Invoke-ScoopFixture uninstall $fixture.Name
     }
+
+    # A normal uninstall leaves the private data for the renamed package.
+    $oldData = "$scoopRoot\persist\margin-layout-zip\data"
+    Assert-Content "$oldData\sentinel.txt" 'preserved'
+    $renamed = Get-Content "$bucketRoot\bucket\margin-layout-zip.json" -Raw | ConvertFrom-Json
+    $renamed | Add-Member -NotePropertyName renamed -NotePropertyValue @{ old = 'margin-layout-zip'; new = 'Margin.Layout' }
+    $publisher = "$bucketRoot\bucket\m\Margin"
+    [void][IO.Directory]::CreateDirectory($publisher)
+    [IO.File]::WriteAllText("$publisher\Margin.Layout.json", ($renamed | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
+    Remove-Item -LiteralPath "$bucketRoot\bucket\margin-layout-zip.json"
+    Invoke-ScoopFixture install margin/Margin.Layout
+    Assert-Content "$scoopRoot\apps\Margin.Layout\current\app\data\sentinel.txt" 'preserved'
+    Assert-True (!(Test-Path -LiteralPath $oldData)) 'Old persistence path still exists'
+    Invoke-ScoopFixture uninstall Margin.Layout
+    Assert-Content "$scoopRoot\persist\Margin.Layout\data\sentinel.txt" 'preserved'
     if ($PSVersionTable.PSEdition -eq 'Core') {
         # Exercise the original extended checkver engine and the legacy dispatch
         # without relying on upstream release availability.
@@ -192,7 +211,7 @@ try {
         $index = Get-Content -LiteralPath "$indexDir\manifests.json" -Raw | ConvertFrom-Json
         $actualCount = @(Get-ChildItem "$PSScriptRoot\..\bucket" -Recurse -File -Filter '*.json').Count
         Assert-True ($index.count -eq $actualCount) 'Wrong Abyss index count'
-        $uu = $index.manifests | Where-Object id -eq 'uuyc'
+        $uu = $index.manifests | Where-Object id -eq 'NetEase.UUYC'
         Assert-True (($uu.tags -contains 'Admin') -and ($uu.tags -contains 'Link')) 'Abyss index tags missing'
         Write-Host 'Native Abyss index generation passed.'
 
