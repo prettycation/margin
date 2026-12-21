@@ -10,11 +10,7 @@
       "homepage": "https://github.com/akiirui/mpv-handler",
       "description": "使用 mpv 播放网页中的音视频 | Play videos and songs on the website with mpv player without any background service",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "akiirui.mpv-handler",
-        "old": "mpv-handler"
-      }
+      "tags": []
     },
     {
       "id": "AmN.yasb.Dev",
@@ -43,11 +39,7 @@
       "status": "active",
       "tags": [
         "Link"
-      ],
-      "renamed": {
-        "new": "astral-sh.uv.Portable-CN",
-        "old": "uv-portable-cn"
-      }
+      ]
     },
     {
       "id": "EmmyLuaLs.emmylua-ls",
@@ -60,11 +52,7 @@
       "homepage": "https://github.com/EmmyLuaLs/emmylua-analyzer-rust",
       "description": "EmmyLua 语言服务器 | A language server for emmylua.",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "EmmyLuaLs.emmylua-ls",
-        "old": "emmylua-ls"
-      }
+      "tags": []
     },
     {
       "id": "empty-233.tencent-sandbox",
@@ -75,11 +63,7 @@
       "status": "active",
       "tags": [
         "Persist"
-      ],
-      "renamed": {
-        "new": "empty-233.tencent-sandbox",
-        "old": "tencent-sandbox"
-      }
+      ]
     },
     {
       "id": "hf-mirror.hfd",
@@ -90,11 +74,7 @@
       "homepage": "https://hf-mirror.com/",
       "description": "Hugging Face 模型下载工具 | Huggingface Model Downloader",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "hf-mirror.hfd",
-        "old": "hfd"
-      }
+      "tags": []
     },
     {
       "id": "higashitaniyume.AstralParty.Toys",
@@ -105,11 +85,7 @@
       "homepage": "https://github.com/higashitaniyume/AstralParty.Toys",
       "description": "Astral Party 回放、皮肤制作与模组管理工具 | Toolkit for Astral Party replays, skin creation, mod management, and game speed control",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "higashitaniyume.AstralParty.Toys",
-        "old": "astralparty-toys"
-      }
+      "tags": []
     },
     {
       "id": "HMCL-dev.HMCL",
@@ -132,11 +108,7 @@
       "homepage": "https://github.com/Karmenzind/kd",
       "description": "命令行词典 | A command-line dictionary",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "Karmenzind.kd",
-        "old": "kd"
-      }
+      "tags": []
     },
     {
       "id": "koishijs.koishi-desktop",
@@ -149,11 +121,7 @@
       "status": "active",
       "tags": [
         "Persist"
-      ],
-      "renamed": {
-        "new": "koishijs.koishi-desktop",
-        "old": "koishi-desktop"
-      }
+      ]
     },
     {
       "id": "LagrangeDev.Lagrange.Milky",
@@ -166,15 +134,11 @@
       "status": "active",
       "tags": [
         "Persist"
-      ],
-      "renamed": {
-        "new": "LagrangeDev.Lagrange.Milky",
-        "old": "lagrange-milky"
-      }
+      ]
     },
     {
       "id": "LuckyLilliaDev.LuckyLilliaBot.Desktop",
-      "version": "9.0.13",
+      "version": "9.1.0",
       "architectures": [
         "64bit"
       ],
@@ -183,11 +147,7 @@
       "status": "active",
       "tags": [
         "Persist"
-      ],
-      "renamed": {
-        "new": "LuckyLilliaDev.LuckyLilliaBot.Desktop",
-        "old": "llbot"
-      }
+      ]
     },
     {
       "id": "Microsoft.RegJump",
@@ -196,11 +156,7 @@
       "homepage": "https://learn.microsoft.com/sysinternals/downloads/regjump",
       "description": "在注册表编辑器中跳转到指定路径 | Jump to the registry path you specify in Regedit.",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "Microsoft.RegJump",
-        "old": "regjump"
-      }
+      "tags": []
     },
     {
       "id": "NetEase.UUYC",
@@ -212,11 +168,7 @@
       "tags": [
         "Link",
         "Admin"
-      ],
-      "renamed": {
-        "new": "NetEase.UUYC",
-        "old": "uuyc"
-      }
+      ]
     },
     {
       "id": "Purfview.Faster-Whisper-XXL",
@@ -229,11 +181,7 @@
       "status": "active",
       "tags": [
         "Persist"
-      ],
-      "renamed": {
-        "new": "Purfview.Faster-Whisper-XXL",
-        "old": "faster-whisper-xxl"
-      }
+      ]
     },
     {
       "id": "qjfoidnh.BaiduPCS-Go",
@@ -247,11 +195,7 @@
       "status": "active",
       "tags": [
         "Persist"
-      ],
-      "renamed": {
-        "new": "qjfoidnh.BaiduPCS-Go",
-        "old": "baidupcs-go"
-      }
+      ]
     },
     {
       "id": "qufei1993.Skills-Hub",
@@ -262,11 +206,7 @@
       "homepage": "https://github.com/qufei1993/skills-hub",
       "description": "集中管理智能体技能并同步到多个命令行工具的桌面应用 | A cross-platform desktop app to manage Agent Skills in one place and sync them to multiple AI coding tools’ global skills directories — “Install once, sync everywhere”.",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "qufei1993.Skills-Hub",
-        "old": "Skills-Hub"
-      }
+      "tags": []
     },
     {
       "id": "rime.librime.MSVC",
@@ -278,11 +218,7 @@
       "homepage": "https://rime.im/",
       "description": "中州韵输入法引擎 | Rime Input Method Engine",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "rime.librime.MSVC",
-        "old": "librime-msvc"
-      }
+      "tags": []
     },
     {
       "id": "router-for-me.CLIProxyAPI",
@@ -295,11 +231,7 @@
       "status": "active",
       "tags": [
         "Persist"
-      ],
-      "renamed": {
-        "new": "router-for-me.CLIProxyAPI",
-        "old": "CLIProxyAPI"
-      }
+      ]
     },
     {
       "id": "srbbj.SharpInput",
@@ -311,11 +243,7 @@
       "tags": [
         "Persist",
         "NoUpdate"
-      ],
-      "renamed": {
-        "new": "srbbj.SharpInput",
-        "old": "sharpinput"
-      }
+      ]
     },
     {
       "id": "tjsky.logi-options-plus-mini",
@@ -324,11 +252,7 @@
       "homepage": "https://github.com/tjsky/logi-options-plus-mini",
       "description": "精简 Logi Options+，保留键鼠功能 | Disable optional Logi Options+ services while retaining keyboard and mouse support",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "tjsky.logi-options-plus-mini",
-        "old": "logi-options-plus-mini"
-      }
+      "tags": []
     },
     {
       "id": "TomBadash.Mouser",
@@ -339,11 +263,7 @@
       "homepage": "https://github.com/TomBadash/Mouser",
       "description": "用于重映射罗技 HID++ 鼠标按键的本地工具 | A lightweight, open-source, fully local alternative to Logitech Options+ for remapping Logitech HID++ mice.",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "TomBadash.Mouser",
-        "old": "mouser"
-      }
+      "tags": []
     },
     {
       "id": "trycua.cua-driver",
@@ -355,11 +275,7 @@
       "homepage": "https://github.com/trycua/cua",
       "description": "Cua 跨平台桌面自动化驱动 | Cross-platform desktop automation driver for Cua.",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "trycua.cua-driver",
-        "old": "cua-driver"
-      }
+      "tags": []
     },
     {
       "id": "vi.websocat",
@@ -371,11 +287,7 @@
       "homepage": "https://github.com/vi/websocat",
       "description": "WebSocket 命令行客户端 | A command-line client for WebSockets, like netcat (or curl) for ws:// with advanced socat-like functions",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "vi.websocat",
-        "old": "websocat"
-      }
+      "tags": []
     },
     {
       "id": "wlh320.rime-ls",
@@ -386,11 +298,7 @@
       "homepage": "https://github.com/wlh320/rime-ls",
       "description": "中州韵输入法语言服务器 | A language server for Rime input method engine.",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "wlh320.rime-ls",
-        "old": "rime-ls"
-      }
+      "tags": []
     },
     {
       "id": "zstar1003.FreeTex",
@@ -399,11 +307,7 @@
       "homepage": "https://xdxsb.top/FreeTex/",
       "description": "免费的公式识别软件 | Free mathematical formula recognition software",
       "status": "active",
-      "tags": [],
-      "renamed": {
-        "new": "zstar1003.FreeTex",
-        "old": "freetex"
-      }
+      "tags": []
     }
   ]
 }
