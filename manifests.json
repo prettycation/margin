@@ -138,7 +138,7 @@
     },
     {
       "id": "LuckyLilliaDev.LuckyLilliaBot.Desktop",
-      "version": "9.1.0",
+      "version": "9.1.1",
       "architectures": [
         "64bit"
       ],
@@ -172,7 +172,7 @@
     },
     {
       "id": "prettycation.hmcl-steam-bridge",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "architectures": [
         "64bit"
       ],
@@ -233,7 +233,7 @@
     },
     {
       "id": "router-for-me.CLIProxyAPI",
-      "version": "8.1.33",
+      "version": "8.1.35",
       "architectures": [
         "64bit"
       ],
