@@ -68,11 +68,8 @@
         "$target = Join-Path $currentDir \"app\\速录宝.exe\"",
         "$startup = [Environment]::GetFolderPath(\"Startup\")",
         "$linkPath = Join-Path $startup \"SharpInput (Scoop).lnk\"",
-        "$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($linkPath)",
-        "$shortcut.TargetPath = $target",
-        "$shortcut.WorkingDirectory = Join-Path $currentDir \"app\"",
-        "$shortcut.Description = \"速录宝 (Scoop)\"",
-        "$shortcut.Save()",
+        "A-Load-UnicodeShortcut",
+        "[Margin.UnicodeShortcut]::Save($linkPath, $target, \"\", \"\", \"速录宝 (Scoop)\")",
         "A-Complete-Install"
     ],
     "pre_uninstall": [
@@ -81,8 +78,9 @@
         "A-Start-Uninstall",
         "$linkPath = Join-Path ([Environment]::GetFolderPath(\"Startup\")) \"SharpInput (Scoop).lnk\"",
         "if (Test-Path -LiteralPath $linkPath) {",
-        "    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($linkPath)",
-        "    if ($shortcut.TargetPath -match \"(?i)[\\\\/]apps[\\\\/]sharpinput[\\\\/]current[\\\\/](?:app[\\\\/])?速录宝\\.exe$\") {",
+        "    A-Load-UnicodeShortcut",
+        "    $expected = Join-Path (Split-Path $dir -Parent) \"current\\app\\速录宝.exe\"",
+        "    if ([Margin.UnicodeShortcut]::Target($linkPath) -eq $expected) {",
         "        Remove-Item -LiteralPath $linkPath -Force",
         "    }",
         "}"

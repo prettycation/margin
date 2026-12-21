@@ -1,4 +1,10 @@
 ﻿
+function script:A-Load-UnicodeShortcut {
+    if (-not ('Margin.UnicodeShortcut' -as [type])) {
+        Add-Type -Path "$PSScriptRoot\UnicodeShortcut.cs" -ErrorAction Stop
+    }
+}
+
 function script:startmenu_shortcut([System.IO.FileInfo] $target, $shortcutName, $arguments, [System.IO.FileInfo]$icon, $global) {
     #region 新增: 支持 abyss 的特性
     function A-Test-ScriptPattern {
@@ -109,6 +115,15 @@ function script:startmenu_shortcut([System.IO.FileInfo] $target, $shortcutName, 
     $subdirectory = [System.IO.Path]::GetDirectoryName($shortcutName)
     if ($subdirectory) {
         $subdirectory = ensure $([System.IO.Path]::Combine($scoop_startmenu_folder, $subdirectory))
+    }
+
+    # WScript.Shell can reject targets outside the system ANSI code page.
+    if ($target.FullName -match '[^\x00-\x7F]') {
+        A-Load-UnicodeShortcut
+        $iconPath = if ($icon) { $icon.FullName } else { '' }
+        [Margin.UnicodeShortcut]::Save("$scoop_startmenu_folder\$shortcutName.lnk", $target.FullName, $arguments, $iconPath, '')
+        Write-Host "Creating shortcut for $shortcutName ($(fname $target))"
+        return
     }
 
     $wsShell = New-Object -ComObject WScript.Shell
