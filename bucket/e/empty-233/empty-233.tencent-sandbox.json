@@ -1,0 +1,83 @@
+{
+    "version": "1.2.2",
+    "description": "适用于 QQ、微信和腾讯会议等应用的 Windows 沙盒配置 | Windows Sandbox configuration for Tencent applications (QQ, WeChat, WeMeet, etc.)",
+    "homepage": "https://github.com/empty-233/tencent-sandbox",
+    "license": "MIT",
+    "url": "https://github.com/empty-233/tencent-sandbox/releases/download/v1.2.2/package.tar.gz#/package.tar",
+    "hash": "21c4ee732b6ad2bdd40cac97976ce1735d59393b58daf230f16057eff1892ba4",
+    "renamed": {
+        "new": "empty-233.tencent-sandbox",
+        "old": "tencent-sandbox"
+    },
+    "extract_to": "app",
+    "shortcuts": [
+        [
+            "app\\Tencent.wsb",
+            "Tencent Sandbox"
+        ]
+    ],
+    "persist": [
+        [
+            "app\\App",
+            "App"
+        ],
+        [
+            "app\\Data",
+            "Data"
+        ],
+        [
+            "app\\Desktop",
+            "Desktop"
+        ]
+    ],
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "New-Item -ItemType Directory -Force -Path \"$dir\\app\\App\", \"$dir\\app\\Data\", \"$dir\\app\\Desktop\" | Out-Null",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "$sandboxRoot = Join-Path $dir 'app'",
+        "$wsb = [xml](Get-Content -LiteralPath (Join-Path $sandboxRoot 'Tencent.wsb') -Raw)",
+        "foreach ($folder in $wsb.Configuration.MappedFolders.MappedFolder.HostFolder) {",
+        "    if ($folder -match '^\\.\\\\(App|Data|Desktop|Scripts)(\\\\|$)' -and $folder -notmatch '(^|\\\\)\\.\\.(\\\\|$)') {",
+        "        New-Item -ItemType Directory -Force -Path (Join-Path $sandboxRoot $folder) | Out-Null",
+        "    }",
+        "}",
+        "Write-Host ''",
+        "Write-Host 'tencent-sandbox has been installed!' -ForegroundColor Green",
+        "Write-Host 'Usage:' -ForegroundColor Cyan",
+        "Write-Host '1. Use the Start Menu shortcut \"Tencent Sandbox\"' -ForegroundColor White",
+        "Write-Host '2. Or navigate to: $dir\\app and double-click Tencent.wsb' -ForegroundColor White",
+        "Write-Host '3. Install Tencent applications inside the sandbox' -ForegroundColor White",
+        "Write-Host ''",
+        "Write-Host 'Directory structure (App, Data) has been automatically created.' -ForegroundColor Green",
+        "Write-Host ''",
+        "Write-Host 'Requirements:' -ForegroundColor Yellow",
+        "Write-Host '- Windows 10 Pro/Enterprise/Education (build 18305+)' -ForegroundColor White",
+        "Write-Host '- Windows 11 Pro/Enterprise/Education' -ForegroundColor White",
+        "Write-Host '- Windows Sandbox feature enabled' -ForegroundColor White",
+        "Write-Host ''",
+        "Write-Host 'To enable Windows Sandbox, run as Administrator:' -ForegroundColor Yellow",
+        "Write-Host 'Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All' -ForegroundColor White",
+        "Write-Host ''",
+        "Write-Host 'All Tencent application data will persist after closing the sandbox (stored in App and Data folders)' -ForegroundColor Green",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "url": "https://github.com/empty-233/tencent-sandbox/releases/download/v$version/package.tar.gz#/package.tar"
+    }
+}

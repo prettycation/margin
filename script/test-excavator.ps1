@@ -71,9 +71,10 @@ $selectors = [ordered]@{
     'Fixture.Websocat' = @{ github = @{ repo = 'vi/websocat'; channel = 'latest' } }
 }
 $fixturePaths = @{}
-$template = Get-Content "$bucketRoot\bucket\websocat.json" -Raw
+$template = Get-Content "$bucketRoot\bucket\v\vi\vi.websocat.json" -Raw
 foreach ($name in $selectors.Keys) {
     $m = $template | ConvertFrom-Json
+    $m.PSObject.Properties.Remove('renamed')
     $m.version = '0.0.0'
     $m.checkver = $selectors[$name]
     foreach ($arch in $m.architecture.PSObject.Properties) {

@@ -1,0 +1,64 @@
+{
+    "version": "0.82.1",
+    "description": "Cua 跨平台桌面自动化驱动 | Cross-platform desktop automation driver for Cua.",
+    "homepage": "https://github.com/trycua/cua",
+    "license": "MIT",
+    "notes_cn": "已禁用自动更新检查，请使用 scoop update trycua.cua-driver 更新。",
+    "notes": "Automatic update checks are disabled. Use 'scoop update trycua.cua-driver' to update.",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.82.1/cua-driver-rs-0.82.1-windows-x86_64-binary.zip",
+            "hash": "3ce6a9f4efb1c27e9dedda8d80755b294a1d8bcad2e854b58eda574f8c176b82"
+        },
+        "arm64": {
+            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.82.1/cua-driver-rs-0.82.1-windows-arm64-binary.zip",
+            "hash": "8c2498535ebaf6a1ed215fb48db9d1b6017f1b880643a11b0f7b1a3705ce7aa7"
+        }
+    },
+    "renamed": {
+        "new": "trycua.cua-driver",
+        "old": "cua-driver"
+    },
+    "extract_to": "app",
+    "env_set": {
+        "CUA_DRIVER_RS_UPDATE_CHECK": "false"
+    },
+    "bin": "app\\cua-driver.exe",
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": {
+        "url": "https://api.github.com/repos/trycua/cua/releases?per_page=100",
+        "regex": "\"tag_name\"\\s*:\\s*\"cua-driver-rs-v([\\d.]+)\""
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v$version/cua-driver-rs-$version-windows-x86_64-binary.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v$version/cua-driver-rs-$version-windows-arm64-binary.zip"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS"
+        }
+    }
+}

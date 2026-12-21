@@ -1,0 +1,76 @@
+{
+    "version": "4.0.2",
+    "description": "基于 iikira/BaiduPCS-Go，支持分享链接和秒传链接转存 | A BaiduPCS-Go fork with shared-link and rapid-transfer support",
+    "homepage": "https://github.com/qjfoidnh/BaiduPCS-Go",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/qjfoidnh/BaiduPCS-Go/releases/download/v4.0.2/BaiduPCS-Go-v4.0.2-windows-x64.zip",
+            "hash": "ce72b3155a710b7c4a2b15611c3aebd11a057d7cccf0529e7703bdde04f0aa30",
+            "extract_dir": "BaiduPCS-Go-v4.0.2-windows-x64"
+        },
+        "32bit": {
+            "url": "https://github.com/qjfoidnh/BaiduPCS-Go/releases/download/v4.0.2/BaiduPCS-Go-v4.0.2-windows-x86.zip",
+            "hash": "cd9eae3d3251a211382a199b0ad98855fe749a987558a6e7650bd7c536c9ee42",
+            "extract_dir": "BaiduPCS-Go-v4.0.2-windows-x86"
+        }
+    },
+    "renamed": {
+        "new": "qjfoidnh.BaiduPCS-Go",
+        "old": "baidupcs-go"
+    },
+    "extract_to": "app",
+    "env_set": {
+        "BAIDUPCS_GO_CONFIG_DIR": "$dir\\app\\config"
+    },
+    "bin": "app\\BaiduPCS-Go.exe",
+    "shortcuts": [
+        [
+            "app\\BaiduPCS-Go.exe",
+            "BaiduPCS-Go"
+        ]
+    ],
+    "persist": [
+        [
+            "app\\config",
+            "config"
+        ],
+        [
+            "app\\Downloads",
+            "Downloads"
+        ]
+    ],
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/qjfoidnh/BaiduPCS-Go/releases/download/v$version/BaiduPCS-Go-v$version-windows-x64.zip",
+                "extract_dir": "BaiduPCS-Go-v$version-windows-x64"
+            },
+            "32bit": {
+                "url": "https://github.com/qjfoidnh/BaiduPCS-Go/releases/download/v$version/BaiduPCS-Go-v$version-windows-x86.zip",
+                "extract_dir": "BaiduPCS-Go-v$version-windows-x86"
+            }
+        }
+    }
+}
