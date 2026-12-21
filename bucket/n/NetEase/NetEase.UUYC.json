@@ -14,7 +14,7 @@
         "Requires an elevated PowerShell session.",
         "Close remote sessions before updating or uninstalling."
     ],
-    "url": "https://api.nrd.nie.163.com/api/v1/release/dl/1?channel=gwqd#/uuyc.exe",
+    "url": "https://a56.gdl.netease.com/UURemote_Setup_4.52.0.7792_1218121949_gwqd.exe#/uuyc.exe",
     "hash": "52ca915cb25844447488de2e47f8e403ad967aec059b41a56e038ffc5befb3b8",
     "bin": "app\\GameViewer\\GameViewer.exe",
     "shortcuts": [
@@ -64,17 +64,25 @@
     "checkver": {
         "script": [
             "$url = 'https://api.nrd.nie.163.com/api/v1/release/dl/1?channel=gwqd'",
-            "$request = [System.Net.HttpWebRequest]::Create($url)",
-            "$request.AllowAutoRedirect = $false",
-            "$response = $request.GetResponse()",
-            "$location = $response.Headers['Location']",
-            "$response.Close()",
-            "return $location"
+            "# The channel may serve older builds during a staged rollout.",
+            "for ($i = 0; $i -lt 3; $i++) {",
+            "    $request = [System.Net.HttpWebRequest]::Create($url)",
+            "    $request.AllowAutoRedirect = $false",
+            "    $request.Timeout = 10000",
+            "    $response = $request.GetResponse()",
+            "    try { $location = ([uri]$response.Headers['Location']).GetLeftPart([UriPartial]::Path) } finally { $response.Close() }",
+            "    if ($location -notmatch $json.checkver.regex) { throw \"Unexpected UU download URL: $location\" }",
+            "    if ([version]$Matches.version -ge [version]$json.version) { return $location }",
+            "}",
+            "$current = ([uri]$json.url).GetLeftPart([UriPartial]::Path)",
+            "Write-Warning \"UU channel returned an older release. Checking availability of $current\"",
+            "Invoke-WebRequest -Uri $current -Method Head -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop | Out-Null",
+            "return $current"
         ],
-        "regex": "https://a56\\.gdl\\.netease\\.com/UURemote_Setup_(?<version>[\\d.]+)_(?<build>[^?]+)\\.exe(?<query>\\?.*)"
+        "regex": "^https://a56\\.gdl\\.netease\\.com/UURemote_Setup_(?<version>\\d+(?:\\.\\d+){3})_(?<build>\\d+)_gwqd\\.exe$"
     },
     "autoupdate": {
-        "url": "https://api.nrd.nie.163.com/api/v1/release/dl/1?channel=gwqd#/uuyc.exe",
+        "url": "https://a56.gdl.netease.com/UURemote_Setup_$version_$matchBuild_gwqd.exe#/uuyc.exe",
         "hash": {
             "mode": "download"
         }
