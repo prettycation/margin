@@ -1,0 +1,55 @@
+{
+    "version": "9.4.0",
+    "description": "管理多个游戏平台的游戏并生成可添加到 Steam 的独立启动器 | Manage games across platforms and generate standalone launchers for Steam",
+    "homepage": "https://github.com/VolantisDev/Launchpad",
+    "license": "MIT",
+    "notes_cn": "首次运行时 Launchpad 会下载额外组件。请通过 Scoop 更新程序。",
+    "notes": "Launchpad downloads additional components on first run. Use Scoop to update the application.",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/VolantisDev/Launchpad/releases/download/9.4.0/Launchpad-9.4.0.exe#/dl.7z",
+            "hash": "32021bc83415772b217a5db312fc20df25185a4ab55b5d318af014bba57ec74f"
+        }
+    },
+    "extract_to": "app",
+    "bin": "app\\Launchpad.exe",
+    "shortcuts": [
+        [
+            "app\\Launchpad.exe",
+            "Launchpad"
+        ]
+    ],
+    "link": "$env:AppData\\Launchpad",
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "if (!(Test-Path -LiteralPath \"$dir\\app\\Launchpad.exe\" -PathType Leaf)) { throw 'Launchpad.exe not found' }",
+        "Remove-Item -LiteralPath (Join-Path \"$dir\\app\" '$PLUGINSDIR'), \"$dir\\app\\Uninstall Launchpad.exe\" -Recurse -Force -ErrorAction SilentlyContinue",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall",
+        "A-Stop-Process",
+        "A-Remove-Link"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/VolantisDev/Launchpad/releases/download/$version/Launchpad-$version.exe#/dl.7z"
+            }
+        }
+    }
+}
