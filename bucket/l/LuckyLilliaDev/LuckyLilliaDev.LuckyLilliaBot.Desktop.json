@@ -1,5 +1,5 @@
 {
-    "version": "9.1.0",
+    "version": "9.1.1",
     "description": "支持 OneBot 11、Milky 和 Satori 协议的 QQ 机器人桌面框架 | QQ bot framework supporting OneBot 11, Milky and Satori protocols (Desktop edition)",
     "homepage": "https://luckylillia.com/",
     "license": {
@@ -8,8 +8,8 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/LuckyLilliaDev/LuckyLilliaBot/releases/download/v9.1.0/LuckyLillia-Desktop-win-x64.zip",
-            "hash": "d2d4ab4e4fda0d39968d770f3bc4b321835a0531e6f5b1d09e3d20e1d84d60c5"
+            "url": "https://github.com/LuckyLilliaDev/LuckyLilliaBot/releases/download/v9.1.1/LuckyLillia-Desktop-win-x64.zip",
+            "hash": "f20653809f60a7aafb6cccf5488bf4fa2c725de2fce822d9c3160b9ac9d3b590"
         }
     },
     "extract_to": "app",
