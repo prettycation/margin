@@ -2,6 +2,21 @@
   "count": 26,
   "manifests": [
     {
+      "id": "akiirui.mpv-handler",
+      "version": "0.4.2",
+      "architectures": [
+        "64bit"
+      ],
+      "homepage": "https://github.com/akiirui/mpv-handler",
+      "description": "使用 mpv 播放网页中的音视频 | Play videos and songs on the website with mpv player without any background service",
+      "status": "active",
+      "tags": [],
+      "renamed": {
+        "new": "akiirui.mpv-handler",
+        "old": "mpv-handler"
+      }
+    },
+    {
       "id": "AmN.yasb.Dev",
       "version": "2026.12.16.010146",
       "architectures": [
@@ -16,57 +31,26 @@
       ]
     },
     {
-      "id": "astralparty-toys",
-      "version": "3.2.2",
-      "architectures": [
-        "64bit"
-      ],
-      "homepage": "https://github.com/higashitaniyume/AstralParty.Toys",
-      "description": "Toolkit for Astral Party replays, skin creation, mod management, and game speed control",
-      "status": "active",
-      "tags": []
-    },
-    {
-      "id": "baidupcs-go",
-      "version": "4.0.2",
+      "id": "astral-sh.uv.Portable-CN",
+      "version": "0.14.0",
       "architectures": [
         "64bit",
-        "32bit"
-      ],
-      "homepage": "https://github.com/qjfoidnh/BaiduPCS-Go",
-      "description": "iikira/BaiduPCS-Go 原版基础上集成了分享链接/秒传链接转存功能",
-      "status": "active",
-      "tags": [
-        "Persist"
-      ]
-    },
-    {
-      "id": "CLIProxyAPI",
-      "version": "8.1.33",
-      "architectures": [
-        "64bit"
-      ],
-      "homepage": "https://github.com/router-for-me/CLIProxyAPI",
-      "description": "Wrap Gemini CLI, Antigravity, ChatGPT Codex, Claude Code, Qwen Code, iFlow as an OpenAI/Gemini/Claude/Codex compatible API service, allowing you to enjoy the free Gemini 2.5 Pro, GPT 5, Claude, Qwen model through API",
-      "status": "active",
-      "tags": [
-        "Persist"
-      ]
-    },
-    {
-      "id": "cua-driver",
-      "version": "0.82.0",
-      "architectures": [
-        "64bit",
+        "32bit",
         "arm64"
       ],
-      "homepage": "https://github.com/trycua/cua",
-      "description": "Cross-platform desktop automation driver for Cua.",
+      "homepage": "https://docs.astral.sh/uv/",
+      "description": "用 Rust 编写的高速 Python 包安装和解析工具 | An extremely fast Python package installer and resolver, written in Rust.",
       "status": "active",
-      "tags": []
+      "tags": [
+        "Link"
+      ],
+      "renamed": {
+        "new": "astral-sh.uv.Portable-CN",
+        "old": "uv-portable-cn"
+      }
     },
     {
-      "id": "emmylua-ls",
+      "id": "EmmyLuaLs.emmylua-ls",
       "version": "0.25.1",
       "architectures": [
         "64bit",
@@ -74,42 +58,58 @@
         "arm64"
       ],
       "homepage": "https://github.com/EmmyLuaLs/emmylua-analyzer-rust",
-      "description": "A language server for emmylua.",
+      "description": "EmmyLua 语言服务器 | A language server for emmylua.",
       "status": "active",
-      "tags": []
+      "tags": [],
+      "renamed": {
+        "new": "EmmyLuaLs.emmylua-ls",
+        "old": "emmylua-ls"
+      }
     },
     {
-      "id": "faster-whisper-xxl",
-      "version": "245.4",
-      "architectures": [
-        "64bit"
-      ],
-      "homepage": "https://github.com/Purfview/whisper-standalone-win",
-      "description": "Faster-Whisper standalone executables with additional features.",
+      "id": "empty-233.tencent-sandbox",
+      "version": "1.2.2",
+      "architectures": [],
+      "homepage": "https://github.com/empty-233/tencent-sandbox",
+      "description": "适用于 QQ、微信和腾讯会议等应用的 Windows 沙盒配置 | Windows Sandbox configuration for Tencent applications (QQ, WeChat, WeMeet, etc.)",
       "status": "active",
       "tags": [
         "Persist"
-      ]
+      ],
+      "renamed": {
+        "new": "empty-233.tencent-sandbox",
+        "old": "tencent-sandbox"
+      }
     },
     {
-      "id": "freetex",
-      "version": "1.0.0",
-      "architectures": [],
-      "homepage": "https://xdxsb.top/FreeTex/",
-      "description": "一个免费的公式智能识别软件",
-      "status": "active",
-      "tags": []
-    },
-    {
-      "id": "hfd",
+      "id": "hf-mirror.hfd",
       "version": "nightly",
       "architectures": [
         "64bit"
       ],
       "homepage": "https://hf-mirror.com/",
-      "description": "Huggingface Model Downloader",
+      "description": "Hugging Face 模型下载工具 | Huggingface Model Downloader",
       "status": "active",
-      "tags": []
+      "tags": [],
+      "renamed": {
+        "new": "hf-mirror.hfd",
+        "old": "hfd"
+      }
+    },
+    {
+      "id": "higashitaniyume.AstralParty.Toys",
+      "version": "3.2.2",
+      "architectures": [
+        "64bit"
+      ],
+      "homepage": "https://github.com/higashitaniyume/AstralParty.Toys",
+      "description": "Astral Party 回放、皮肤制作与模组管理工具 | Toolkit for Astral Party replays, skin creation, mod management, and game speed control",
+      "status": "active",
+      "tags": [],
+      "renamed": {
+        "new": "higashitaniyume.AstralParty.Toys",
+        "old": "astralparty-toys"
+      }
     },
     {
       "id": "HMCL-dev.HMCL",
@@ -124,190 +124,286 @@
       ]
     },
     {
-      "id": "kd",
+      "id": "Karmenzind.kd",
       "version": "0.0.14",
       "architectures": [
         "64bit"
       ],
       "homepage": "https://github.com/Karmenzind/kd",
-      "description": "A command-line dictionary",
+      "description": "命令行词典 | A command-line dictionary",
       "status": "active",
-      "tags": []
+      "tags": [],
+      "renamed": {
+        "new": "Karmenzind.kd",
+        "old": "kd"
+      }
     },
     {
-      "id": "koishi-desktop",
+      "id": "koishijs.koishi-desktop",
       "version": "1.1.4",
       "architectures": [
         "64bit"
       ],
       "homepage": "https://koishi.chat/",
-      "description": "Integrated desktop environment for the Koishi chatbot framework",
+      "description": "Koishi 聊天机器人桌面集成环境 | Integrated desktop environment for the Koishi chatbot framework",
       "status": "active",
       "tags": [
         "Persist"
-      ]
+      ],
+      "renamed": {
+        "new": "koishijs.koishi-desktop",
+        "old": "koishi-desktop"
+      }
     },
     {
-      "id": "lagrange-milky",
+      "id": "LagrangeDev.Lagrange.Milky",
       "version": "2026.12.09.68",
       "architectures": [
         "64bit"
       ],
       "homepage": "https://github.com/LagrangeDev/Lagrange.Core",
-      "description": "Milky protocol implementation for QQ bots, powered by Lagrange.Core V2",
+      "description": "基于 Lagrange.Core V2 的 QQ 机器人 Milky 协议实现 | Milky protocol implementation for QQ bots, powered by Lagrange.Core V2",
       "status": "active",
       "tags": [
         "Persist"
-      ]
+      ],
+      "renamed": {
+        "new": "LagrangeDev.Lagrange.Milky",
+        "old": "lagrange-milky"
+      }
     },
     {
-      "id": "librime-msvc",
+      "id": "LuckyLilliaDev.LuckyLilliaBot.Desktop",
+      "version": "9.0.13",
+      "architectures": [
+        "64bit"
+      ],
+      "homepage": "https://luckylillia.com/",
+      "description": "支持 OneBot 11、Milky 和 Satori 协议的 QQ 机器人桌面框架 | QQ bot framework supporting OneBot 11, Milky and Satori protocols (Desktop edition)",
+      "status": "active",
+      "tags": [
+        "Persist"
+      ],
+      "renamed": {
+        "new": "LuckyLilliaDev.LuckyLilliaBot.Desktop",
+        "old": "llbot"
+      }
+    },
+    {
+      "id": "Microsoft.RegJump",
+      "version": "1.12",
+      "architectures": [],
+      "homepage": "https://learn.microsoft.com/sysinternals/downloads/regjump",
+      "description": "在注册表编辑器中跳转到指定路径 | Jump to the registry path you specify in Regedit.",
+      "status": "active",
+      "tags": [],
+      "renamed": {
+        "new": "Microsoft.RegJump",
+        "old": "regjump"
+      }
+    },
+    {
+      "id": "NetEase.UUYC",
+      "version": "4.52.0.7792",
+      "architectures": [],
+      "homepage": "https://uuyc.163.com/",
+      "description": "网易 UU 远程，支持低延迟远程连接和云游戏 | NetEase UU Remote for low-latency remote access and cloud gaming",
+      "status": "active",
+      "tags": [
+        "Link",
+        "Admin"
+      ],
+      "renamed": {
+        "new": "NetEase.UUYC",
+        "old": "uuyc"
+      }
+    },
+    {
+      "id": "Purfview.Faster-Whisper-XXL",
+      "version": "245.4",
+      "architectures": [
+        "64bit"
+      ],
+      "homepage": "https://github.com/Purfview/whisper-standalone-win",
+      "description": "增强版 Faster-Whisper 独立程序 | Faster-Whisper standalone executables with additional features.",
+      "status": "active",
+      "tags": [
+        "Persist"
+      ],
+      "renamed": {
+        "new": "Purfview.Faster-Whisper-XXL",
+        "old": "faster-whisper-xxl"
+      }
+    },
+    {
+      "id": "qjfoidnh.BaiduPCS-Go",
+      "version": "4.0.2",
+      "architectures": [
+        "64bit",
+        "32bit"
+      ],
+      "homepage": "https://github.com/qjfoidnh/BaiduPCS-Go",
+      "description": "基于 iikira/BaiduPCS-Go，支持分享链接和秒传链接转存 | A BaiduPCS-Go fork with shared-link and rapid-transfer support",
+      "status": "active",
+      "tags": [
+        "Persist"
+      ],
+      "renamed": {
+        "new": "qjfoidnh.BaiduPCS-Go",
+        "old": "baidupcs-go"
+      }
+    },
+    {
+      "id": "qufei1993.Skills-Hub",
+      "version": "1.2.1",
+      "architectures": [
+        "64bit"
+      ],
+      "homepage": "https://github.com/qufei1993/skills-hub",
+      "description": "集中管理智能体技能并同步到多个命令行工具的桌面应用 | A cross-platform desktop app to manage Agent Skills in one place and sync them to multiple AI coding tools’ global skills directories — “Install once, sync everywhere”.",
+      "status": "active",
+      "tags": [],
+      "renamed": {
+        "new": "qufei1993.Skills-Hub",
+        "old": "Skills-Hub"
+      }
+    },
+    {
+      "id": "rime.librime.MSVC",
       "version": "1.19.0",
       "architectures": [
         "64bit",
         "32bit"
       ],
       "homepage": "https://rime.im/",
-      "description": "Rime Input Method Engine",
+      "description": "中州韵输入法引擎 | Rime Input Method Engine",
       "status": "active",
-      "tags": []
+      "tags": [],
+      "renamed": {
+        "new": "rime.librime.MSVC",
+        "old": "librime-msvc"
+      }
     },
     {
-      "id": "llbot",
-      "version": "9.0.13",
+      "id": "router-for-me.CLIProxyAPI",
+      "version": "8.1.33",
       "architectures": [
         "64bit"
       ],
-      "homepage": "https://luckylillia.com/",
-      "description": "QQ bot framework supporting OneBot 11, Milky and Satori protocols (Desktop edition)",
+      "homepage": "https://github.com/router-for-me/CLIProxyAPI",
+      "description": "将多种 AI 命令行工具封装为兼容 OpenAI、Gemini 和 Claude 的 API 服务 | Expose AI command-line tools through OpenAI, Gemini and Claude compatible APIs",
       "status": "active",
       "tags": [
         "Persist"
-      ]
+      ],
+      "renamed": {
+        "new": "router-for-me.CLIProxyAPI",
+        "old": "CLIProxyAPI"
+      }
     },
     {
-      "id": "logi-options-plus-mini",
+      "id": "srbbj.SharpInput",
+      "version": "3.2.8",
+      "architectures": [],
+      "homepage": "https://srbbj.cn/",
+      "description": "支持自定义输入方案的便携式中文并击输入平台（速录宝） | Portable Chinese chorded typing platform (速录宝) with customizable input schemes",
+      "status": "active",
+      "tags": [
+        "Persist",
+        "NoUpdate"
+      ],
+      "renamed": {
+        "new": "srbbj.SharpInput",
+        "old": "sharpinput"
+      }
+    },
+    {
+      "id": "tjsky.logi-options-plus-mini",
       "version": "1794989450",
       "architectures": [],
       "homepage": "https://github.com/tjsky/logi-options-plus-mini",
-      "description": "Let logi options plus do the job of keyboard and mouse only!disable logivoice、analytics、flow、sso、update、dfu、aipromptbuilder、device-Let logi options plus do the job of keyboard and mouse only!disable logivoice、analytics、flow、sso、update、dfu、aipromptbuilder、device-recommendation",
+      "description": "精简 Logi Options+，保留键鼠功能 | Disable optional Logi Options+ services while retaining keyboard and mouse support",
       "status": "active",
-      "tags": []
+      "tags": [],
+      "renamed": {
+        "new": "tjsky.logi-options-plus-mini",
+        "old": "logi-options-plus-mini"
+      }
     },
     {
-      "id": "mouser",
+      "id": "TomBadash.Mouser",
       "version": "3.7.4",
       "architectures": [
         "64bit"
       ],
       "homepage": "https://github.com/TomBadash/Mouser",
-      "description": "A lightweight, open-source, fully local alternative to Logitech Options+ for remapping Logitech HID++ mice.",
+      "description": "用于重映射罗技 HID++ 鼠标按键的本地工具 | A lightweight, open-source, fully local alternative to Logitech Options+ for remapping Logitech HID++ mice.",
       "status": "active",
-      "tags": []
+      "tags": [],
+      "renamed": {
+        "new": "TomBadash.Mouser",
+        "old": "mouser"
+      }
     },
     {
-      "id": "mpv-handler",
-      "version": "0.4.2",
-      "architectures": [
-        "64bit"
-      ],
-      "homepage": "https://github.com/akiirui/mpv-handler",
-      "description": "Play videos and songs on the website with mpv player without any background service",
-      "status": "active",
-      "tags": []
-    },
-    {
-      "id": "regjump",
-      "version": "1.12",
-      "architectures": [],
-      "homepage": "https://learn.microsoft.com/sysinternals/downloads/regjump",
-      "description": "Jump to the registry path you specify in Regedit.",
-      "status": "active",
-      "tags": []
-    },
-    {
-      "id": "rime-ls",
-      "version": "0.4.3",
-      "architectures": [
-        "64bit"
-      ],
-      "homepage": "https://github.com/wlh320/rime-ls",
-      "description": "A language server for Rime input method engine.",
-      "status": "active",
-      "tags": []
-    },
-    {
-      "id": "sharpinput",
-      "version": "3.2.8",
-      "architectures": [],
-      "homepage": "https://srbbj.cn/",
-      "description": "Portable Chinese chorded typing platform (速录宝) with customizable input schemes",
-      "status": "active",
-      "tags": [
-        "Persist",
-        "NoUpdate"
-      ]
-    },
-    {
-      "id": "Skills-Hub",
-      "version": "1.2.1",
-      "architectures": [
-        "64bit"
-      ],
-      "homepage": "https://github.com/qufei1993/skills-hub",
-      "description": "A cross-platform desktop app to manage Agent Skills in one place and sync them to multiple AI coding tools’ global skills directories — “Install once, sync everywhere”.",
-      "status": "active",
-      "tags": []
-    },
-    {
-      "id": "tencent-sandbox",
-      "version": "1.2.2",
-      "architectures": [],
-      "homepage": "https://github.com/empty-233/tencent-sandbox",
-      "description": "Windows Sandbox configuration for Tencent applications (QQ, WeChat, WeMeet, etc.)",
-      "status": "active",
-      "tags": [
-        "Persist"
-      ]
-    },
-    {
-      "id": "uuyc",
-      "version": "4.52.0.7792",
-      "architectures": [],
-      "homepage": "https://uuyc.163.com/",
-      "description": "网易UU远程，提供低延迟远程连接与云游戏体验。",
-      "status": "active",
-      "tags": [
-        "Link",
-        "Admin"
-      ]
-    },
-    {
-      "id": "uv-portable-cn",
-      "version": "0.14.0",
+      "id": "trycua.cua-driver",
+      "version": "0.82.1",
       "architectures": [
         "64bit",
-        "32bit",
         "arm64"
       ],
-      "homepage": "https://docs.astral.sh/uv/",
-      "description": "An extremely fast Python package installer and resolver, written in Rust.",
+      "homepage": "https://github.com/trycua/cua",
+      "description": "Cua 跨平台桌面自动化驱动 | Cross-platform desktop automation driver for Cua.",
       "status": "active",
-      "tags": [
-        "Link"
-      ]
+      "tags": [],
+      "renamed": {
+        "new": "trycua.cua-driver",
+        "old": "cua-driver"
+      }
     },
     {
-      "id": "websocat",
+      "id": "vi.websocat",
       "version": "1.14.2",
       "architectures": [
         "64bit",
         "32bit"
       ],
       "homepage": "https://github.com/vi/websocat",
-      "description": "A command-line client for WebSockets, like netcat (or curl) for ws:// with advanced socat-like functions",
+      "description": "WebSocket 命令行客户端 | A command-line client for WebSockets, like netcat (or curl) for ws:// with advanced socat-like functions",
       "status": "active",
-      "tags": []
+      "tags": [],
+      "renamed": {
+        "new": "vi.websocat",
+        "old": "websocat"
+      }
+    },
+    {
+      "id": "wlh320.rime-ls",
+      "version": "0.4.3",
+      "architectures": [
+        "64bit"
+      ],
+      "homepage": "https://github.com/wlh320/rime-ls",
+      "description": "中州韵输入法语言服务器 | A language server for Rime input method engine.",
+      "status": "active",
+      "tags": [],
+      "renamed": {
+        "new": "wlh320.rime-ls",
+        "old": "rime-ls"
+      }
+    },
+    {
+      "id": "zstar1003.FreeTex",
+      "version": "1.0.0",
+      "architectures": [],
+      "homepage": "https://xdxsb.top/FreeTex/",
+      "description": "免费的公式识别软件 | Free mathematical formula recognition software",
+      "status": "active",
+      "tags": [],
+      "renamed": {
+        "new": "zstar1003.FreeTex",
+        "old": "freetex"
+      }
     }
   ]
 }
