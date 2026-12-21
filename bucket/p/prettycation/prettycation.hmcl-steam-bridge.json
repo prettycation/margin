@@ -1,12 +1,12 @@
 {
-    "version": "0.3.1",
+    "version": "0.4.0",
     "description": "从 Steam 选择或直接启动 HMCL 已安装的 Minecraft 实例 | Choose or launch installed Minecraft instances through HMCL from Steam",
     "homepage": "https://github.com/prettycation/hmcl-steam-bridge",
     "license": "Unknown",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/prettycation/hmcl-steam-bridge/releases/download/v0.3.1/hmcl-steam-windows-x64.zip",
-            "hash": "2fc8db69e9c003509e9bad6c3697768d4ffbb1a3f195d8c2c5006b35bcff1696"
+            "url": "https://github.com/prettycation/hmcl-steam-bridge/releases/download/v0.4.0/hmcl-steam-windows-x64.zip",
+            "hash": "178d12eb76389a0d53a8e4b54a72d3f170786f5336cf338a5e853271e0f65d40"
         }
     },
     "extract_to": "app",
