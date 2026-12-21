@@ -1,5 +1,5 @@
 {
-    "version": "0.82.0",
+    "version": "0.82.1",
     "description": "Cua 跨平台桌面自动化驱动 | Cross-platform desktop automation driver for Cua.",
     "homepage": "https://github.com/trycua/cua",
     "license": "MIT",
@@ -7,12 +7,12 @@
     "notes": "Automatic update checks are disabled. Use 'scoop update trycua.cua-driver' to update.",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.82.0/cua-driver-rs-0.82.0-windows-x86_64-binary.zip",
-            "hash": "441202914f56e48096f7f37a89b1f408335769270c035dff2dc188f69ad20280"
+            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.82.1/cua-driver-rs-0.82.1-windows-x86_64-binary.zip",
+            "hash": "3ce6a9f4efb1c27e9dedda8d80755b294a1d8bcad2e854b58eda574f8c176b82"
         },
         "arm64": {
-            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.82.0/cua-driver-rs-0.82.0-windows-arm64-binary.zip",
-            "hash": "59e3e6e1dd012bed4ce29230c9b9385d35a815954ea4b2414bbff9837071d957"
+            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.82.1/cua-driver-rs-0.82.1-windows-arm64-binary.zip",
+            "hash": "8c2498535ebaf6a1ed215fb48db9d1b6017f1b880643a11b0f7b1a3705ce7aa7"
         }
     },
     "renamed": {
