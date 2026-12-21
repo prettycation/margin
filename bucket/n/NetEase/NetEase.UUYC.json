@@ -7,11 +7,11 @@
         "url": "https://uuyc.163.com/"
     },
     "notes_cn": [
-        "需要管理员权限。首次迁移前请备份重要数据，卸载旧包后再安装新包。",
+        "需要管理员权限。",
         "更新或卸载前请关闭远程会话。"
     ],
     "notes": [
-        "Requires an elevated PowerShell session. For the first migration from the legacy manifest, back up any important UU Remote data and uninstall the old package before reinstalling.",
+        "Requires an elevated PowerShell session.",
         "Close remote sessions before updating or uninstalling."
     ],
     "url": "https://api.nrd.nie.163.com/api/v1/release/dl/1?channel=gwqd#/uuyc.exe",

@@ -9,12 +9,12 @@
     "notes_cn": [
         "启动 HMCL 需要 Java 17 或更高版本，推荐 Java 21。请先安装合适的 Java 运行时。",
         "程序目录下的 .minecraft 和 .hmcl 为私有持久化数据，%APPDATA%\\.hmcl 为共享用户数据。%APPDATA%\\.minecraft 及自定义游戏目录不由本清单管理。",
-        "更新或卸载前请退出 HMCL 和 Minecraft。请通过 Scoop 更新启动器，而非使用内置更新功能。若从其他 HMCL 包迁移，请先备份私有 persist 目录，勿直接清除数据。"
+        "更新或卸载前请退出 HMCL 和 Minecraft。请通过 Scoop 更新启动器，而非使用内置更新功能。"
     ],
     "notes": [
         "HMCL requires Java 17 or later; Java 21 is recommended. Install a compatible Java runtime first.",
         "The local .minecraft and .hmcl directories are private persisted data. %APPDATA%\\.hmcl is shared user data. %APPDATA%\\.minecraft and custom game directories are not managed by this manifest.",
-        "Close HMCL and Minecraft before updating or uninstalling. Update the launcher using Scoop, not its built-in updater. Back up private persisted data before switching from another HMCL package; do not purge it."
+        "Close HMCL and Minecraft before updating or uninstalling. Update the launcher using Scoop, not its built-in updater."
     ],
     "url": "https://github.com/HMCL-dev/HMCL/releases/download/v3.17.3/HMCL-3.17.3.exe#/hmcl.exe",
     "hash": "1e5141a1bf2385a5300d0229747cbd615c6cc76b10baedb4240caac752adb5a0",

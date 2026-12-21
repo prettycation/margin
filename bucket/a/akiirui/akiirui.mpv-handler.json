@@ -5,13 +5,11 @@
     "license": "MIT",
     "notes_cn": [
         "以管理员身份运行 $dir\\app\\handler-install.bat 注册协议。",
-        "以管理员身份运行 $dir\\app\\handler-uninstall.bat 注销协议。",
-        "如果此前已注册协议，更改安装路径后请重新注册。"
+        "以管理员身份运行 $dir\\app\\handler-uninstall.bat 注销协议。"
     ],
     "notes": [
         "Run '$dir\\app\\handler-install.bat' as Administrator to register the protocol of mpv-handler.",
-        "Run '$dir\\app\\handler-uninstall.bat' as Administrator to Unregister the protocol of mpv-handler.",
-        "After changing the installation layout, register the protocol again if you previously registered it."
+        "Run '$dir\\app\\handler-uninstall.bat' as Administrator to Unregister the protocol of mpv-handler."
     ],
     "architecture": {
         "64bit": {
