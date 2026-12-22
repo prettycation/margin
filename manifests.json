@@ -14,7 +14,7 @@
     },
     {
       "id": "AmN.yasb.Dev",
-      "version": "2026.12.16.010146",
+      "version": "2026.12.22.021830",
       "architectures": [
         "64bit",
         "arm64"
@@ -160,7 +160,7 @@
     },
     {
       "id": "NetEase.UUYC",
-      "version": "4.52.0.7792",
+      "version": "4.52.2.7990",
       "architectures": [],
       "homepage": "https://uuyc.163.com/",
       "description": "网易 UU 远程，支持低延迟远程连接和云游戏 | NetEase UU Remote for low-latency remote access and cloud gaming",
@@ -278,7 +278,7 @@
     },
     {
       "id": "trycua.cua-driver",
-      "version": "0.83.0",
+      "version": "0.84.0",
       "architectures": [
         "64bit",
         "arm64"
