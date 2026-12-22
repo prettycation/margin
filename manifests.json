@@ -78,7 +78,7 @@
     },
     {
       "id": "higashitaniyume.AstralParty.Toys",
-      "version": "3.2.2",
+      "version": "3.2.3",
       "architectures": [
         "64bit"
       ],
@@ -233,7 +233,7 @@
     },
     {
       "id": "router-for-me.CLIProxyAPI",
-      "version": "8.1.35",
+      "version": "8.1.36",
       "architectures": [
         "64bit"
       ],
@@ -278,7 +278,7 @@
     },
     {
       "id": "trycua.cua-driver",
-      "version": "0.84.0",
+      "version": "0.84.1",
       "architectures": [
         "64bit",
         "arm64"
