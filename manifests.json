@@ -172,7 +172,7 @@
     },
     {
       "id": "prettycation.hmcl-steam-bridge",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "architectures": [
         "64bit"
       ],
@@ -278,7 +278,7 @@
     },
     {
       "id": "trycua.cua-driver",
-      "version": "0.82.1",
+      "version": "0.83.0",
       "architectures": [
         "64bit",
         "arm64"
