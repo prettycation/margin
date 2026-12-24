@@ -145,16 +145,25 @@ function get_hash_for_app([String] $app, $config, [String] $version, [String] $u
     Write-Host 'Downloading ' -ForegroundColor DarkYellow -NoNewline
     Write-Host $basename -ForegroundColor Green -NoNewline
     Write-Host ' to compute hashes!' -ForegroundColor DarkYellow
+    # Reuse an existing Scoop download, but keep hash-only downloads private.
+    $file = cache_path $app $version $url
+    $temporary = $null
     try {
-        Invoke-CachedDownload $app $version $url $null $null $true
+        if (!(Test-Path -LiteralPath $file -PathType Leaf)) {
+            $temporary = [IO.Path]::GetTempFileName()
+            $file = $temporary
+            Start-Download $url $file $null
+        }
+        $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256 -ErrorAction Stop).Hash.ToLower()
     }
     catch [system.net.webexception] {
         Write-Host $_ -ForegroundColor DarkRed
         Write-Host "URL $url is not valid" -ForegroundColor DarkRed
         return $null
     }
-    $file = cache_path $app $version $url
-    $hash = (Get-FileHash -Path $file -Algorithm SHA256).Hash.ToLower()
+    finally {
+        if ($temporary) { Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue }
+    }
     Write-Host 'Computed hash: ' -ForegroundColor DarkYellow -NoNewline
     Write-Host $hash -ForegroundColor Green
     return $hash
@@ -211,13 +220,42 @@ foreach ($f in $files) {
     $cv = $json.checkver
     $native = ($cv.github -and $cv.github -isnot [string]) -or $cv.commit -or $cv.winget -or $cv.psgallery -or $cv.from_installer -or $cv.dynamic -or $cv.redirect -or $cv.max
     if (!$native) {
+        # Only short-circuit identical, simple tags. Scoop still owns legacy
+        # parsing, match substitutions and updates for changed versions.
+        if (!$Version -and !$ForceUpdate) {
+            $repoUrl = if ($cv -is [string] -and $cv -eq 'github') { $json.homepage }
+            elseif ($cv.github -is [string] -and @($cv.PSObject.Properties).Count -eq 1) { $cv.github }
+            if ($repoUrl -match '^https://(?:www\.)?github\.com/([\w.-]+/[\w.-]+)/?$') {
+                $tag = A-Get-GitHubLatestTagFromRedirect $Matches[1]
+                if ($tag -match '^v?(\d+(?:\.\d+)*)$' -and $Matches[1] -eq $json.version) {
+                    if (!$SkipUpdated) { Write-Host "$($f.BaseName): $($json.version)" -ForegroundColor DarkGreen }
+                    continue
+                }
+            }
+        }
         $legacyArgs = @{
             App = $f.BaseName; Dir = $f.DirectoryName
             Update = $Update; ForceUpdate = $ForceUpdate
             SkipUpdated = $SkipUpdated; ThrowError = $ThrowError
         }
         if ($Version) { $legacyArgs.Version = $Version }
-        & "$env:SCOOP_HOME\bin\checkver.ps1" @legacyArgs
+        if ($Update -or $ForceUpdate) {
+            # Scoop's own hash fallback also caches installers. Isolate each
+            # manifest so failed downloads never leave files in the user cache.
+            $previousCache = $env:SCOOP_CACHE
+            $scratch = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N'))
+            try {
+                $env:SCOOP_CACHE = $scratch
+                & "$env:SCOOP_HOME\bin\checkver.ps1" @legacyArgs
+            }
+            finally {
+                $env:SCOOP_CACHE = $previousCache
+                Remove-Item -LiteralPath $scratch -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+        else {
+            & "$env:SCOOP_HOME\bin\checkver.ps1" @legacyArgs
+        }
         if ($Commit -and (git diff --name-only -- $file)) {
             git -c core.safecrlf=false add -- $file
             if ($LASTEXITCODE -ne 0) { throw "Stage failed: $file" }

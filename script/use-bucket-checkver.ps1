@@ -9,7 +9,7 @@ if (!(Get-Command hub -CommandType Application -ErrorAction SilentlyContinue)) {
 if (!(Get-Command hub -CommandType Application -ErrorAction SilentlyContinue)) {
     throw 'Official Scoop auto-pr requires hub on PATH'
 }
-# Adapt only the two version-check calls in official Scoop's auto-pr.
+# Keep official auto-pr in charge of per-app commits and pushes.
 $autoPrPath = Join-Path $ScoopHome 'bin\auto-pr.ps1'
 $autoPr = Get-Content -LiteralPath $autoPrPath -Raw
 $from = '. "$PSScriptRoot\checkver.ps1"'
@@ -17,5 +17,14 @@ $to = '& "$env:GITHUB_WORKSPACE\bin\checkver.ps1"'
 if ([regex]::Matches($autoPr, [regex]::Escape($from)).Count -ne 2) {
     throw 'Official Scoop auto-pr checkver invocation changed; review the adapter'
 }
-[IO.File]::WriteAllText($autoPrPath, $autoPr.Replace($from, $to), [Text.UTF8Encoding]::new($false))
+$loop = 'hub diff --name-only | ForEach-Object {'
+if ([regex]::Matches($autoPr, [regex]::Escape($loop)).Count -ne 1) {
+    throw 'Official Scoop auto-pr commit loop changed; review the adapter'
+}
+$guardedLoop = @'
+& "$env:GITHUB_WORKSPACE\script\assert-update-scope.ps1"
+hub diff --name-only -- bucket/ | ForEach-Object {
+'@
+$autoPr = $autoPr.Replace($from, $to).Replace($loop, $guardedLoop)
+[IO.File]::WriteAllText($autoPrPath, $autoPr, [Text.UTF8Encoding]::new($false))
 Write-Host 'Official Scoop auto-pr is using the Abyss bucket checkver.'
