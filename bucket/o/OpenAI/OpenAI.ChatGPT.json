@@ -1,0 +1,75 @@
+{
+    "version": "26.1218.6710.0",
+    "description": "OpenAI 官方 ChatGPT Windows 桌面应用，支持对话、工作和编程 | OpenAI's official ChatGPT desktop app for Windows with Chat, Work and Codex",
+    "homepage": "https://chatgpt.com/download/",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://openai.com/policies/terms-of-use/"
+    },
+    "notes_cn": "仅支持当前用户安装。与 Codex 桌面版共用 Windows 包标识，卸载会移除该应用及其本地数据。",
+    "notes": "Per-user installation only. ChatGPT shares its Windows package identity with Codex desktop. Uninstalling removes the app and its local data.",
+    "architecture": {
+        "64bit": {
+            "url": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-x64.msix",
+            "hash": "d98ac5f5b85e76103f81706838c31a6efb944c6ae358f1cfad10b2970bbdf912"
+        },
+        "arm64": {
+            "url": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-arm64.msix",
+            "hash": "4009bdfc74261dde48973a1a1bf7bb5d04a10bee9fa86c462a6286859e5484db"
+        }
+    },
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "if ($global) { throw 'Install ChatGPT without --global.' }",
+        "if ($PSVersionTable.PSEdition -eq 'Core') { Import-Module Appx -UseWindowsPowerShell -ErrorAction Stop }",
+        "$existing = Get-AppxPackage -Name OpenAI.Codex -ErrorAction Stop | Where-Object PackageFamilyName -eq $manifest.msix",
+        "if ($existing -and $cmd -ne 'update') { throw 'ChatGPT or Codex desktop is already installed outside Scoop.' }",
+        "A-Start-Install",
+        "if (!$existing -or [version]$existing.Version -lt [version]$manifest.version) {",
+        "    A-Install-MsixPackage",
+        "}"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall",
+        "if ($cmd -eq 'uninstall') {",
+        "    if ($PSVersionTable.PSEdition -eq 'Core') { Import-Module Appx -UseWindowsPowerShell -ErrorAction Stop }",
+        "    A-Uninstall-MsixPackage",
+        "}"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": {
+        "script": [
+            "$versions = foreach ($arch in 'x64', 'arm64') {",
+            "    $headers = (Invoke-WebRequest -UseBasicParsing -Method Head -Uri \"https://persistent.oaistatic.com/codex-app-prod/ChatGPT-$arch.msix\" -ErrorAction Stop).Headers",
+            "    if ([string]$headers['x-ms-meta-package_identity'] -ne 'OpenAI.Codex' -or [string]$headers['x-ms-meta-architecture'] -ne $arch) { throw 'Unexpected ChatGPT package.' }",
+            "    [string]$headers['x-ms-meta-package_version']",
+            "}",
+            "if (!$versions[0] -or $versions[0] -ne $versions[1]) { throw 'ChatGPT package versions are missing or differ.' }",
+            "return $versions[0]"
+        ],
+        "regex": "^(\\d+\\.\\d+\\.\\d+\\.\\d+)$"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-x64.msix"
+            },
+            "arm64": {
+                "url": "https://persistent.oaistatic.com/codex-app-prod/ChatGPT-arm64.msix"
+            }
+        }
+    },
+    "msix": "OpenAI.Codex_2p2nqsd0c76g0"
+}
