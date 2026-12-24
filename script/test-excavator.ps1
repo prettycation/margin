@@ -38,6 +38,23 @@ $release = Invoke-RestMethod 'https://api.github.com/repos/vi/websocat/releases/
 $expectedVersion = $release.tag_name -replace '^v', ''
 if ($expectedVersion -notmatch '^\d+(\.\d+)+$') { throw "Unexpected websocat tag: $($release.tag_name)" }
 
+# Check redirect reuse, API fallback and raw mode without depending on
+# whether the runner's network permits an unauthenticated HEAD request.
+& {
+    . "$bucketRoot\script\checkver.ps1"
+    $json = [pscustomobject]@{ checkver = @{ github = @{ repo = 'vi/websocat' } } }
+    $script:githubLatestTags['VI/Websocat'] = 'v1.2.3'
+    function A-Invoke-GitHubAPI { param($Uri, [switch]$Raw)
+        if ($Uri -ne 'https://api.github.com/repos/vi/websocat/releases/latest') { throw "Wrong URI: $Uri" }
+        if ($Raw) { return 'raw' }
+        return @{ tag_name = 'v2.3.4' }
+    }
+    if ((A-Get-VersionFromGitHub) -ne '1.2.3') { throw 'Latest tag cache was ignored' }
+    if ((A-Get-GitHubReleasePage) -ne 'raw') { throw 'Raw release mode used a cached tag' }
+    function A-Get-GitHubLatestTagFromRedirect { return $null }
+    if ((A-Get-VersionFromGitHub) -ne '2.3.4') { throw 'Latest release API fallback failed' }
+}
+
 # First exercise every existing traditional GitHub selector without updating the real bucket.
 $liveDir = Join-Path $root 'live-checks'
 [void][IO.Directory]::CreateDirectory($liveDir)
@@ -65,6 +82,7 @@ foreach ($dir in @('bucket','bin','script')) {
 }
 Copy-Item "$bucketRoot\bin\checkver.ps1" "$work\bin\checkver.ps1"
 Copy-Item "$bucketRoot\script\checkver.ps1" "$work\script\checkver.ps1"
+Copy-Item "$bucketRoot\script\assert-update-scope.ps1" "$work\script\assert-update-scope.ps1"
 $selectors = [ordered]@{
     'github-short' = 'github'
     'github-url' = @{ github = 'https://github.com/vi/websocat' }
@@ -99,6 +117,16 @@ try {
     if ($pushUrl -match '^(https?|ssh|git)://' -or $pushUrl -match '^git@') {
         throw "Refusing nonlocal fixture origin: $pushUrl"
     }
+    # A tracked non-manifest edit must stop auto-pr, staged or unstaged.
+    $guard = "$work\script\assert-update-scope.ps1"
+    Add-Content -LiteralPath "$work\script\checkver.ps1" -Value '# unrelated change'
+    foreach ($staged in $false, $true) {
+        if ($staged) { Invoke-GitChecked add -- script/checkver.ps1 }
+        $blocked = $false
+        try { & $guard } catch { $blocked = $true }
+        if (!$blocked) { throw "Unrelated change accepted (staged=$staged)" }
+    }
+    Invoke-GitChecked restore --staged --worktree -- script/checkver.ps1
     $env:GITHUB_WORKSPACE = $work
     & "$bucketRoot\script\use-bucket-checkver.ps1" -ScoopHome $env:SCOOP_HOME
     & "$env:SCOOP_HOME\bin\auto-pr.ps1" -Dir "$work\bucket" -Upstream 'fixture/local:master' -OriginBranch master -Push -SkipUpdated -ThrowError
@@ -122,6 +150,10 @@ try {
     }
     $commits = [int](Invoke-GitChecked -C $origin rev-list --count "$before..$after")
     if ($commits -ne $selectors.Count) { throw "Expected $($selectors.Count) update commits, got $commits" }
+    foreach ($revision in (Invoke-GitChecked -C $origin rev-list "$before..$after")) {
+        $paths = @(Invoke-GitChecked -C $origin diff-tree --no-commit-id --name-only -r $revision)
+        if ($paths.Count -ne 1 -or $paths[0] -notin $fixturePaths.Values) { throw "Unexpected commit scope: $paths" }
+    }
     Write-Host "Official auto-pr pushed $commits real release update commits to the isolated local origin."
 }
 finally {

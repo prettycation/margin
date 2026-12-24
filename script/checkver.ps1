@@ -395,6 +395,42 @@ function A-Invoke-GitHubAPI {
     Write-Error "Max retries ($maxGlobalRetries) exceeded for $Uri"
     return $null
 }
+# Share successful lookups across selectors during this checkver invocation only.
+$script:githubLatestTags = @{}
+function A-Get-GitHubLatestTagFromRedirect {
+    param([string]$Repo)
+    if ($Repo -notmatch '^[\w.-]+/[\w.-]+$') { return }
+    if ($script:githubLatestTags.ContainsKey($Repo)) { return $script:githubLatestTags[$Repo] }
+
+    $url = [uri]"https://github.com/$Repo/releases/latest"
+    $handler = [Net.Http.HttpClientHandler]::new()
+    $handler.AllowAutoRedirect = $false
+    $client = [Net.Http.HttpClient]::new($handler)
+    $client.Timeout = [TimeSpan]::FromSeconds(15)
+    $request = [Net.Http.HttpRequestMessage]::new([Net.Http.HttpMethod]::Head, $url)
+    [void]$request.Headers.TryAddWithoutValidation('User-Agent', (A-Get-UserAgent))
+    $response = $null
+    try {
+        $response = $client.SendAsync($request).GetAwaiter().GetResult()
+        if ([int]$response.StatusCode -notin 301, 302, 303, 307, 308 -or !$response.Headers.Location) { return }
+        $target = [uri]::new($url, $response.Headers.Location)
+        $prefix = "/$Repo/releases/tag/"
+        if ($target.Scheme -ne 'https' -or $target.Authority -ne 'github.com' -or
+            !$target.AbsolutePath.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { return }
+        $tag = [uri]::UnescapeDataString($target.AbsolutePath.Substring($prefix.Length))
+        if ($tag) {
+            $script:githubLatestTags[$Repo] = $tag
+            return $tag
+        }
+    }
+    catch { Write-Verbose "GitHub redirect failed for $Repo. $_" }
+    finally {
+        if ($response) { $response.Dispose() }
+        $request.Dispose()
+        $client.Dispose()
+    }
+}
+
 function A-Get-VersionFromGitHub {
     param (
         [string]$Channel = 'latest'
@@ -406,6 +442,11 @@ function A-Get-VersionFromGitHub {
     $baseApiUrl = "https://api.github.com/repos/$repo/releases"
 
     if ($Channel -eq 'latest' -and !$checkver.max) {
+        $tag = A-Get-GitHubLatestTagFromRedirect $repo
+        if ($tag) {
+            $v = A-Clear-Version -v $tag
+            if ($v -match $regex) { return $v }
+        }
         $res = A-Invoke-GitHubAPI -Uri "$baseApiUrl/latest"
         if (!$res) { return }
         $v = A-Clear-Version -v $res.tag_name
