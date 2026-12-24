@@ -1,0 +1,48 @@
+name: Abyss overlap
+
+on:
+  schedule:
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: abyss-overlap
+  cancel-in-progress: false
+
+jobs:
+  check:
+    outputs:
+      matches: ${{ steps.abyss.outputs.matches }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Check for matching Abyss manifest IDs
+        id: abyss
+        timeout-minutes: 3
+        run: |
+          archive="$RUNNER_TEMP/abyss.tar.gz"
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 \
+            'https://gitlab.com/api/v4/projects/abgox%2Fabyss/repository/archive.tar.gz?sha=main&path=bucket' -o "$archive"
+          python3 script/check_abyss.py "$archive"
+
+  report-overlap:
+    needs: check
+    if: github.event_name == 'schedule' && needs.check.outputs.matches
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Open one review issue per matching ID
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MATCHES: ${{ needs.check.outputs.matches }}
+        run: python3 script/check_abyss.py --report
