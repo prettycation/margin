@@ -29,12 +29,45 @@ function Get-OwnedMachineServer {
     if ($marker -eq 'Open folders in Arke' -and (Test-AppServer $server)) { return $server }
     return ''
 }
-function Invoke-ArkeHelper([string]$Flag) {
+function Invoke-ArkeElevated([string[]]$Arguments) {
     if ((Get-FileHash -LiteralPath $Executable -Algorithm SHA256).Hash -ine $ExpectedHash) {
         throw 'Arke executable does not match its manifest hash.'
     }
-    $p = Start-Process -FilePath $Executable -Verb RunAs -ArgumentList @($Flag, ('"' + $Executable + '"')) -Wait -PassThru
-    if ($p.ExitCode -ne 0) { throw "Arke $Flag failed (exit $($p.ExitCode))." }
+    $p = Start-Process -FilePath $Executable -Verb RunAs -ArgumentList $Arguments -Wait -PassThru
+    if ($p.ExitCode -ne 0) { throw "Arke $($Arguments -join ' ') failed (exit $($p.ExitCode))." }
+}
+function Invoke-ArkeHelper([string]$Flag) {
+    Invoke-ArkeElevated @($Flag, ('"' + $Executable + '"'))
+}
+# The official installer copies the service into an administrator-only location.
+# Never point LocalSystem at the user-writable Scoop directory or edit its ACL.
+$serviceKey = 'HKLM:\SYSTEM\CurrentControlSet\Services\ArkeIndex'
+$serviceExe = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Arke\arke-indexd.exe'
+function Get-ArkeIndexConfig {
+    if (!(Test-Path -LiteralPath $serviceKey)) { return }
+    $command = [string](Get-ItemPropertyValue -LiteralPath $serviceKey -Name ImagePath)
+    $pattern = '^"' + [regex]::Escape($serviceExe) + '"\s+(?:--indexd\s+)?run(?<allow>(?:\s+--allow\s+S-\d+(?:-\d+)+)+)\s*$'
+    $match = [regex]::Match($command, $pattern, [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    if (!$match.Success) { throw 'Unexpected ArkeIndex service configuration; manage it in Arke Settings.' }
+    $allowed = @([regex]::Matches($match.Groups['allow'].Value, 'S-\d+(?:-\d+)+') | ForEach-Object { $_.Value })
+    return @{ Allowed = $allowed; Command = $command }
+}
+function Update-ArkeIndex {
+    $config = Get-ArkeIndexConfig
+    if (!$config) { return }
+    if ((Test-Path -LiteralPath $serviceExe -PathType Leaf) -and
+        (Get-FileHash -LiteralPath $serviceExe -Algorithm SHA256).Hash -ieq $ExpectedHash) { return }
+    $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    # --indexd install preserves existing allowed SIDs, but adds the supplied SID.
+    # Only refresh for an already-authorized current user; do not grant access.
+    if ($sid -notin $config.Allowed) { throw 'The current user is not authorized for the existing ArkeIndex service.' }
+    Invoke-ArkeElevated @('--indexd', 'install', '--user', $sid)
+    $updated = Get-ArkeIndexConfig
+    if (!$updated -or (Compare-Object @($config.Allowed | Sort-Object) @($updated.Allowed | Sort-Object)) -or
+        !(Test-Path -LiteralPath $serviceExe -PathType Leaf) -or
+        (Get-FileHash -LiteralPath $serviceExe -Algorithm SHA256).Hash -ine $ExpectedHash) {
+        throw 'ArkeIndex service refresh could not be verified.'
+    }
 }
 $machine = Get-OwnedMachineServer
 if ($Operation -eq 'Refresh') {
@@ -69,6 +102,11 @@ if ($Operation -eq 'Refresh') {
             }
         }
     }
+    try {
+        Update-ArkeIndex
+    } catch {
+        Write-Warning "Arke background search service could not be refreshed. Update it in Arke Settings > Search, or retry the Scoop update with --force. $_"
+    }
     return
 }
 $links = @()
@@ -86,10 +124,16 @@ try {
         }
         if (Get-OwnedMachineServer) { throw 'Arke machine COM registration remains.' }
     }
-    # The native uninstaller can continue removing data links after a search
-    # service elevation is declined. Scoop owns persistence and purge; keep
-    # settings until native cleanup succeeds, and restore any removed links
-    # on failure so the installed application can still access its data.
+    # Ask for search service removal explicitly before native cleanup touches
+    # profile links. If UAC is declined, stop here, leaving the service intact.
+    if (Get-ArkeIndexConfig) {
+        Invoke-ArkeElevated @('--indexd', 'uninstall')
+        if ((Test-Path -LiteralPath $serviceKey) -or (Test-Path -LiteralPath $serviceExe)) {
+            throw 'ArkeIndex service or its protected executable remains.'
+        }
+    }
+    # Scoop owns persistence and purge. Restore links if later native cleanup
+    # fails so the installed application can still access its data.
     foreach ($path in @("$env:AppData\Arke", "$env:LocalAppData\Arke")) {
         $item = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
         if ($item -and $item.LinkType -in @('Junction','SymbolicLink') -and $item.Target) {
