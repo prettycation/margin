@@ -4,12 +4,10 @@
     "homepage": "https://github.com/Koimsurai/Arke",
     "license": "AGPL-3.0-only",
     "notes_cn": [
-        "在设置中按需启用“使用 Arke 打开文件夹”及搜索服务。取消系统组件清理所需的管理员授权将中止卸载；请重新执行卸载。",
-        "应用更新由 Scoop 管理。普通卸载保留持久化数据。"
+        "在设置中按需启用“使用 Arke 打开文件夹”及搜索服务。取消系统组件清理所需的管理员授权将中止卸载；请重新执行卸载。"
     ],
     "notes": [
-        "Enable Open folders in Arke and the search service in Settings as needed. Declining elevation required for system cleanup aborts uninstall; retry it when ready.",
-        "Scoop manages application updates. Normal uninstall retains persistent data."
+        "Enable Open folders in Arke and the search service in Settings as needed. Declining elevation required for system cleanup aborts uninstall; retry it when ready."
     ],
     "architecture": {
         "64bit": {
