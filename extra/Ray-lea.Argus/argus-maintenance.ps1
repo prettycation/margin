@@ -25,7 +25,12 @@ if ($otherInstall) {
     return
 }
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-$needsHelper = if ($Operation -eq 'Refresh') { $service }
+$adminTask = "Argus.dev.argus.taskmanager.$sid"
+$adminGrant = @("$protected\runtime\dev.argus.taskmanager\$sid\grant.json", "$legacy\dev.argus.taskmanager\$sid\grant.json") |
+    Where-Object { Test-Path -LiteralPath $_ }
+$needsHelper = if ($Operation -eq 'Refresh') {
+    $service -or $adminGrant -or (Get-ScheduledTask -TaskName $adminTask -ErrorAction SilentlyContinue)
+}
 else {
     $service -or (Get-Service -Name ArgusPrivileged -ErrorAction SilentlyContinue) -or
     ($debugger -match 'argus-taskmgr-launcher\.exe') -or
@@ -39,6 +44,7 @@ if ($needsHelper) {
         Executable = [IO.Path]::GetFullPath($Executable)
         ExpectedHash = $ExpectedHash
         Sid = $sid
+        AppRoot = [IO.Path]::GetFullPath($AppRoot)
         Caller = $PID
     } | ConvertTo-Json -Compress
     $payload = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($request))
@@ -46,6 +52,10 @@ if ($needsHelper) {
     # Copy into an admin-only directory before hashing and executing the copy.
     $maintenance = @'
 $ErrorActionPreference = 'Stop'
+# Use only the system module and executable search paths in the elevated
+# process, not user-writable paths inherited from the Scoop shell.
+$env:PSModulePath = Join-Path $PSHOME 'Modules'
+$env:PATH = [Environment]::SystemDirectory + ';' + [Environment]::GetFolderPath('Windows')
 try {
     $r = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__PAYLOAD__')) | ConvertFrom-Json
     $root = [Environment]::GetFolderPath('ProgramFiles')
@@ -69,6 +79,89 @@ try {
             }
         }
     }
+    # The account runtime is owned by Argus. Never stage into a writable
+    # directory or follow a reparse point; check each component before use.
+    function Assert-ArgusProtected([string]$path) {
+        $item = Get-Item -LiteralPath $path -Force
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Unsafe Argus reparse point: $path" }
+        $acl = Get-Acl -LiteralPath $path
+        if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -notin $trusted) { throw "Untrusted Argus owner: $path" }
+        $rights = [Security.AccessControl.FileSystemRights]'Write, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
+        foreach ($rule in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+            if ($rule.AccessControlType -eq 'Allow' -and
+                !($rule.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly) -and
+                $rule.IdentityReference.Value -notin $trusted -and ($rule.FileSystemRights -band $rights)) {
+                throw "Unsafe Argus write permission: $path"
+            }
+        }
+    }
+    function Update-ArgusAdmin([string]$verifiedExe) {
+        if ($r.Sid -notmatch '^S-1-(5-21|12-1)(-\d+)+$') { throw 'Invalid Argus account.' }
+        $task = Get-ScheduledTask -TaskName "Argus.dev.argus.taskmanager.$($r.Sid)" -ErrorAction SilentlyContinue
+        if (!$task) { return } # Never create a new authorization.
+        if ([Security.Principal.WindowsIdentity]::GetCurrent().User.Value -ne $r.Sid) {
+            throw 'Administrator startup refresh requires elevation of the same Windows account.'
+        }
+        $id = 'dev.argus.taskmanager'
+        $dirs = @("$root\Argus Privileged\runtime\$id\$($r.Sid)", "$root\Argus Runtime\$id\$($r.Sid)")
+        $accountDir = $dirs | Where-Object { Test-Path -LiteralPath (Join-Path $_ 'grant.json') } | Select-Object -First 1
+        if (!$accountDir) { throw 'Existing Argus grant is missing; repair authorization in Argus.' }
+        # Validate ancestors from Program Files down, before inspecting the record.
+        $relative = $accountDir.Substring($root.TrimEnd('\').Length + 1)
+        $parent = $root
+        foreach ($part in $relative.Split('\')) {
+            $parent = Join-Path $parent $part
+            Assert-ArgusProtected $parent
+        }
+        $grantPath = Join-Path $accountDir 'grant.json'
+        $launchPath = Join-Path $accountDir 'launch.json'
+        Assert-ArgusProtected $grantPath
+        Assert-ArgusProtected $launchPath
+        $grant = Get-Content -LiteralPath $grantPath -Raw | ConvertFrom-Json
+        $launch = Get-Content -LiteralPath $launchPath -Raw | ConvertFrom-Json
+        $source = Join-Path $r.AppRoot 'current\app\argus.exe'
+        if ($grant.source -ne $source -or $launch.source -ne $source) {
+            throw 'Existing Argus authorization does not point at this Scoop current path. Leaving it unchanged.'
+        }
+        # Argus recognizes the legacy GUID-shaped image as an account copy
+        # (admin::is_copy). Its official per-account repair then preserves
+        # the previous grant source instead of recording the temporary path.
+        # The global --argus-admin-refresh would touch other accounts too.
+        # CreateNew + explicit DACL prevents inherited user writes, even
+        # transiently. Never overwrite the actual protected admin image.
+        $copy = Join-Path $accountDir ("argus-admin-" + [guid]::NewGuid().ToString() + ".exe")
+        $acl = New-Object Security.AccessControl.FileSecurity
+        $acl.SetAccessRuleProtection($true, $false)
+        foreach ($trustedSid in @('S-1-5-18','S-1-5-32-544')) {
+            $identity = [Security.Principal.SecurityIdentifier]::new($trustedSid)
+            $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new($identity, 'FullControl', 'Allow'))
+        }
+        $acl.SetOwner([Security.Principal.SecurityIdentifier]::new('S-1-5-32-544'))
+        $created = $false
+        try {
+            $output = [IO.FileStream]::new($copy, [IO.FileMode]::CreateNew, [Security.AccessControl.FileSystemRights]::FullControl, [IO.FileShare]::None, 4096, [IO.FileOptions]::None, $acl)
+            $created = $true
+            try {
+                $inputFile = [IO.File]::OpenRead($verifiedExe)
+                try { $inputFile.CopyTo($output) } finally { $inputFile.Dispose() }
+            } finally { $output.Dispose() }
+            if ((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash -ne $r.ExpectedHash) { throw 'Argus admin staging hash mismatch.' }
+            Assert-ArgusProtected $copy
+            $process = Start-Process -FilePath $copy -WorkingDirectory $stage -ArgumentList @('--argus-admin-manage','enable',$r.Sid) -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "Argus administrator refresh returned $($process.ExitCode)." }
+            # Confirm both records still name the original source and the
+            # official transaction wrote the new release, not our stage.
+            $newDir = "$root\Argus Privileged\runtime\$id\$($r.Sid)"
+            foreach ($record in @('grant.json','launch.json')) {
+                $data = Get-Content -LiteralPath (Join-Path $newDir $record) -Raw | ConvertFrom-Json
+                if ($data.source -ne $source -or $data.image -ne 'argus-admin.exe') { throw "Unexpected Argus $record after refresh." }
+            }
+            if ((Get-FileHash -LiteralPath (Join-Path $newDir 'argus-admin.exe')).Hash -ne $r.ExpectedHash) { throw 'Argus administrator copy did not refresh.' }
+            Write-Host 'Argus administrator startup refreshed; original authorization source preserved.'
+        } finally {
+            if ($created -and (Test-Path -LiteralPath $copy)) { Remove-Item -LiteralPath $copy -Force }
+        }
+    }
     $stage = Join-Path $root ('Margin.ArgusMaintenance-' + [guid]::NewGuid().ToString('N'))
     $security = New-Object Security.AccessControl.DirectorySecurity
     $security.SetAccessRuleProtection($true, $false)
@@ -86,16 +179,22 @@ try {
             throw 'Argus maintenance executable hash mismatch.'
         }
         if ($r.Operation -eq 'Refresh') {
-            $arguments = @('--argus-service-refresh')
-            $success = @(0)
+            $result = Start-Process -FilePath $exe -WorkingDirectory $stage -ArgumentList @('--argus-close-copies') -Wait -PassThru
+            if ($result.ExitCode -ne 0) { throw "Argus close-copies returned $($result.ExitCode)." }
+            $result = Start-Process -FilePath $exe -WorkingDirectory $stage -ArgumentList @('--argus-service-refresh') -Wait -PassThru
+            if ($result.ExitCode -ne 0) { throw "Argus service refresh returned $($result.ExitCode)." }
+            Update-ArgusAdmin $exe
+            $code = 0
         } elseif ($r.Operation -eq 'Remove') {
             if ($r.Sid -notmatch '^S-1-(5-21|12-1)(-\d+)+$' -or $r.Caller -notmatch '^\d+$') { throw 'Invalid Argus cleanup account.' }
             $arguments = @('--argus-portable-cleanup', 'dev.argus.taskmanager', [string]$r.Caller, $r.Sid)
             $success = @(0,100,101,102)
         } else { throw 'Invalid Argus maintenance operation.' }
-        $result = Start-Process -FilePath $exe -WorkingDirectory $stage -ArgumentList $arguments -Wait -PassThru
-        if ($result.ExitCode -notin $success) { throw "Argus helper returned $($result.ExitCode)." }
-        $code = $result.ExitCode
+        if ($r.Operation -eq 'Remove') {
+            $result = Start-Process -FilePath $exe -WorkingDirectory $stage -ArgumentList $arguments -Wait -PassThru
+            if ($result.ExitCode -notin $success) { throw "Argus helper returned $($result.ExitCode)." }
+            $code = $result.ExitCode
+        }
     } finally {
         Remove-Item -LiteralPath $stage -Recurse -Force
     }
@@ -128,7 +227,7 @@ try {
         if ($exitCode -ne 0) { Write-Warning 'Argus cleanup will finish after open handles close or Windows restarts.' }
     } catch {
         if ($Operation -eq 'Refresh') {
-            Write-Warning "Argus service was not refreshed. Update it from Argus settings. $_"
+            Write-Warning "Argus system components could not be fully refreshed. Repair them from Argus settings. $_"
         } else {
             throw "Argus system cleanup did not finish. Complete cleanup in Argus and retry uninstall. $_"
         }

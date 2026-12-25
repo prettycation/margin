@@ -79,7 +79,7 @@ try {
         ConvertTo-Json | Set-Content "$env:XDG_CONFIG_HOME\scoop\config.json"
     Scoop-Test install "margin/$app"
     if ((Get-FileHash "$current\app\argus.exe").Hash -ne $old.architecture.'64bit'.hash) { throw 'Old release hash mismatch.' }
-    if (Get-Service ArgusPrivileged -ErrorAction SilentlyContinue) { throw 'Service unexpectedly enabled on install.' }
+    if ((Get-Service ArgusPrivileged -ErrorAction SilentlyContinue) -or (Test-Path $grant) -or (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue)) { throw 'System components unexpectedly enabled on install.' }
     [IO.File]::WriteAllText($configData, 'settings retained')
     [IO.File]::WriteAllText($localData, 'history retained')
     Invoke-Argus @('--argus-service-manage', 'install', $sid)
@@ -99,6 +99,10 @@ try {
     $caller = $null
     Invoke-Argus @('--argus-admin-manage','enable',$sid)
     Assert-Enabled
+    $originalGrant = Get-Content $grant -Raw | ConvertFrom-Json
+    $originalLaunch = Get-Content "$adminDir\launch.json" -Raw | ConvertFrom-Json
+    if ($originalGrant.source -ne "$current\app\argus.exe") { throw 'Original grant does not use the stable Scoop current path.' }
+    if ((Get-FileHash $adminExe).Hash -ne $old.architecture.'64bit'.hash) { throw 'Original administrator copy hash mismatch.' }
     Write-Host "All four components enabled, original grant: $(Get-Content $grant -Raw)"
     Stop-Service ArgusPrivileged -ErrorAction Stop
     (Get-Service ArgusPrivileged).WaitForStatus('Stopped',[TimeSpan]::FromSeconds(30))
@@ -111,7 +115,14 @@ try {
     if (!(Get-Content $settings -Raw | ConvertFrom-Json).kernelSensors) { throw 'Kernel sensor setting was lost.' }
     if ((Get-FileHash $serviceExe).Hash -ne $manifest.architecture.'64bit'.hash) { throw 'Updated service hash mismatch.' }
     if ((Get-FileHash "$protected\argus-taskmgr-ui.exe").Hash -ne $manifest.architecture.'64bit'.hash) { throw 'Updated Task Manager UI hash mismatch.' }
-    Write-Host "Administrator copy after update: $((Get-FileHash $adminExe).Hash); grant: $(Get-Content $grant -Raw)"
+    if ((Get-FileHash $adminExe).Hash -ne $manifest.architecture.'64bit'.hash) { throw 'Administrator copy was not updated to the new official release.' }
+    $newGrant = Get-Content $grant -Raw | ConvertFrom-Json
+    $newLaunch = Get-Content "$adminDir\launch.json" -Raw | ConvertFrom-Json
+    if ($newGrant.source -ne $originalGrant.source -or $newLaunch.source -ne $originalLaunch.source) { throw 'Original administrator source was changed.' }
+    $scheduled = Get-ScheduledTask -TaskName $taskName
+    if ($scheduled.Actions.Execute.Trim('"') -ne $adminExe -or $scheduled.Principal.RunLevel -ne 'Highest') { throw 'Elevated scheduled task changed unexpectedly.' }
+    if (Get-ChildItem -LiteralPath $adminDir -Filter 'argus-admin-*.exe') { throw 'Temporary administrator copy was not removed.' }
+    Write-Host "Administrator copy after update: $((Get-FileHash $adminExe).Hash); grant: $(Get-Content $grant -Raw); task points to protected updated image."
     if ((Pawn-Snapshot) -cne $pawn) { throw 'PawnIO changed during update.' }
     if (!(Test-Path $runKey)) { New-Item -Path $runKey -Force | Out-Null }
     New-ItemProperty -Path $runKey -Name Argus -Value ('"' + "$current\app\argus.exe" + '" --hidden') -PropertyType String -Force | Out-Null
