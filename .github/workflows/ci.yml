@@ -44,3 +44,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           SCOOP_GH_TOKEN: ${{ github.token }}
         run: .\my_bucket\script\test-excavator.ps1 -ScoopSource (Convert-Path '.\scoop_core')
+      - name: Real Argus privileged service refresh and cleanup
+        if: matrix.shell == 'pwsh'
+        run: .\my_bucket\script\test-argus-maintenance.ps1 -ScoopSource (Convert-Path '.\scoop_core')
