@@ -34,6 +34,9 @@ try {
     foreach ($path in @((Split-Path -Parent $manifestPath), "$bucket\script", "$env:SCOOP\shims", "$env:XDG_CONFIG_HOME\scoop", $env:APPDATA, $env:LOCALAPPDATA, $env:SCOOP_GLOBAL)) {
         [void][IO.Directory]::CreateDirectory($path)
     }
+    $scoopCurrent = "$env:SCOOP\apps\scoop\current"
+    [void][IO.Directory]::CreateDirectory((Split-Path -Parent $scoopCurrent))
+    New-Item -ItemType Junction -Path $scoopCurrent -Target $ScoopSource | Out-Null
     Copy-Item "$repo\util" -Destination $bucket -Recurse
     Copy-Item "$PSScriptRoot\argus-maintenance.ps1" "$bucket\script"
     Copy-Item "$repo\bucket\r\Ray-lea\$app.json" $manifestPath

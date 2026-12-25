@@ -116,11 +116,16 @@ try {
         PassThru = $true
     }
     $principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
-    if (!$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { $params.Verb = 'RunAs' }
     try {
-        $process = Start-Process @params
-        if ($process.ExitCode -notin @(0,100,101,102)) { throw "Argus maintenance failed (exit $($process.ExitCode))." }
-        if ($process.ExitCode -ne 0) { Write-Warning 'Argus cleanup will finish after open handles close or Windows restarts.' }
+        if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            & $powershell @($params.ArgumentList)
+            $exitCode = $LASTEXITCODE
+        } else {
+            $params.Verb = 'RunAs'
+            $exitCode = (Start-Process @params).ExitCode
+        }
+        if ($exitCode -notin @(0,100,101,102)) { throw "Argus maintenance failed (exit $exitCode)." }
+        if ($exitCode -ne 0) { Write-Warning 'Argus cleanup will finish after open handles close or Windows restarts.' }
     } catch {
         if ($Operation -eq 'Refresh') {
             Write-Warning "Argus service was not refreshed. Update it from Argus settings. $_"
