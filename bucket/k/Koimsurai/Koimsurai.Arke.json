@@ -50,7 +50,7 @@
         ". $bucketsdir\\$bucket\\util\\_.ps1",
         "A-Start-Uninstall",
         "if ($cmd -eq 'uninstall') {",
-        "    & \"$bucketsdir\\$bucket\\extra\\$app\\arke-maintenance.ps1\" -Operation Remove -Executable \"$dir\\arke.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture) -Purge:$purge",
+        "    & \"$bucketsdir\\$bucket\\extra\\$app\\arke-maintenance.ps1\" -Operation Remove -Executable \"$dir\\arke.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture)",
         "} else {",
         "    A-Stop-Process",
         "}",

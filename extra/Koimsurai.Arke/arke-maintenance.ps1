@@ -1,8 +1,7 @@
 param(
     [Parameter(Mandatory)][ValidateSet('Refresh','Remove')][string]$Operation,
     [Parameter(Mandatory)][string]$Executable,
-    [Parameter(Mandatory)][string]$ExpectedHash,
-    [switch]$Purge
+    [Parameter(Mandatory)][string]$ExpectedHash
 )
 $ErrorActionPreference = 'Stop'
 $appRoot = Split-Path -Parent (Split-Path -Parent $Executable)
@@ -54,6 +53,7 @@ if ($Operation -eq 'Refresh') {
     }
     return
 }
+$links = @()
 try {
     # The native uninstaller ignores refusal to remove the machine COM class.
     # Obtain consent before it restores user settings or deletes anything.
@@ -68,12 +68,29 @@ try {
         }
         if (Get-OwnedMachineServer) { throw 'Arke machine COM registration remains.' }
     }
-    $arkeArgs = @('--uninstall', '--quiet')
-    if (!$Purge) { $arkeArgs += '--keep-settings' }
-    $p = Start-Process -FilePath $Executable -ArgumentList $arkeArgs -Wait -PassThru
+    # The native uninstaller can continue removing data links after a search
+    # service elevation is declined. Scoop owns persistence and purge; keep
+    # settings until native cleanup succeeds, and restore any removed links
+    # on failure so the installed application can still access its data.
+    foreach ($path in @("$env:AppData\Arke", "$env:LocalAppData\Arke")) {
+        $item = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+        if ($item -and $item.LinkType -in @('Junction','SymbolicLink') -and $item.Target) {
+            $links += @{ Path = $path; Target = [string]($item.Target | Select-Object -First 1); Type = $item.LinkType }
+        }
+    }
+    $p = Start-Process -FilePath $Executable -ArgumentList @('--uninstall','--quiet','--keep-settings') -Wait -PassThru
     if ($p.ExitCode -ne 0) { throw "Arke cleanup failed (exit $($p.ExitCode))." }
     if (Get-OwnedMachineServer) { throw 'Arke machine COM registration remains.' }
     if (Test-AppServer (Get-ServerPath $userClass)) { throw 'Arke user COM registration remains.' }
 } catch {
+    foreach ($link in $links) {
+        if (!(Test-Path -LiteralPath $link.Path) -and (Test-Path -LiteralPath $link.Target)) {
+            try {
+                New-Item -ItemType $link.Type -Path $link.Path -Target $link.Target | Out-Null
+            } catch {
+                Write-Warning "Could not restore Arke data link: $($link.Path). Data remains in $($link.Target). $_"
+            }
+        }
+    }
     throw "Arke cleanup did not finish. Retry uninstall after granting permission or complete cleanup in Arke settings. $_"
 }

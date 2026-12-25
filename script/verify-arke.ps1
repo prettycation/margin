@@ -126,6 +126,10 @@ try {
             Run-Arke $old @('--register-elevated',('"' + $old + '"')) -Elevate
             $result.exitCode=0
         }
+        'remove-machine' {
+            Run-Arke $exe @('--unregister-elevated',('"' + $exe + '"')) -Elevate
+            $result.exitCode=0
+        }
         'service' {
             Run-Arke $exe @('--indexd','install','--user',$r.Sid) -Elevate
             $result.exitCode=0
@@ -188,6 +192,30 @@ try {
     if ($deny.userServer -ine $current -or !(Get-Service $svc -ErrorAction SilentlyContinue)) { throw 'Cancellation changed system components.' }
     Assert-Data
     Write-Host 'PASS: Win32 cancellation aborted real Scoop uninstall, preserving COM, service, app and data.'
+    # Exercise the native search-service prompt itself without COM preflight.
+    # For this temporary standard user, Windows refuses elevation rather than
+    # presenting a credential prompt on the unattended runner.
+    $null = Invoke-Limited 'remove-machine'
+    if (Test-Path $class) { throw 'Machine registration was not removed for service denial fixture.' }
+    $policyPath = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+    $oldUserPolicy = (Get-ItemProperty $policyPath).ConsentPromptBehaviorUser
+    try {
+        Set-ItemProperty $policyPath ConsentPromptBehaviorUser 0
+        Remove-LocalGroupMember -SID 'S-1-5-32-544' -Member $user
+        $deniedService = Invoke-Limited 'scoop' @('uninstall',$app) $false $true
+        Assert-Hash $current $new.architecture.'64bit'.hash
+        if (!(Get-Service $svc -ErrorAction SilentlyContinue)) { throw 'Service removed despite OS denial.' }
+        Assert-Data
+        Write-Host 'PASS: Windows auto-denial of actual native search-service elevation retained the application, service and accessible persistent data.'
+    } finally {
+        Add-LocalGroupMember -SID 'S-1-5-32-544' -Member $user
+        Set-ItemProperty $policyPath ConsentPromptBehaviorUser $oldUserPolicy
+    }
+    # The app's native uninstaller may restore the user's integration/shortcuts
+    # despite failing on the service; re-enable the integration before final test.
+    $enable = Invoke-Limited 'enable'
+    Assert-Machine $current
+    if ($enable.userServer -ine $current) { throw 'User COM registration was not restored for retry.' }
     $remove = Invoke-Limited 'scoop' @('uninstall',$app)
     if ((Test-Path $current) -or (Test-Path $class) -or (Test-Path $appId) -or $remove.userServer -or (Get-Service $svc -ErrorAction SilentlyContinue)) { throw 'Authorized uninstall left program or system components.' }
     $shared = "$root\scoop\persist\@abgox.abyss"
