@@ -141,6 +141,11 @@ try {
             } finally { Run-Arke $old @('--quit') }
             $result.exitCode=0
         }
+        'repair' {
+            $m = Get-Content "$env:SCOOP\buckets\margin\bucket\k\Koimsurai\$($r.App).json" -Raw | ConvertFrom-Json
+            & "$env:SCOOP\buckets\margin\extra\$($r.App)\arke-maintenance.ps1" -Operation Refresh -Executable $exe -ExpectedHash $m.architecture.'64bit'.hash
+            $result.exitCode=0
+        }
         'remove-machine' {
             Run-Arke $exe @('--unregister-elevated',('"' + $exe + '"')) -Elevate
             $result.exitCode=0
@@ -191,7 +196,7 @@ try {
     $legacy = Invoke-Limited 'legacy'
     if ($legacy.userServer -ine $oldExe) { throw 'Legacy user COM was not registered.' }
     Assert-Machine $oldExe
-    $update = Invoke-Limited 'scoop' @('update','--force',"margin/$app")
+    $update = Invoke-Limited 'repair'
     Assert-Hash $current $new.architecture.'64bit'.hash
     Assert-Machine $current
     if ($update.userServer -ine $current) { throw 'User COM path changed.' }
