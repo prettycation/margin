@@ -45,7 +45,7 @@
         ". $bucketsdir\\$bucket\\util\\_.ps1",
         "A-Complete-Install",
         "if ($cmd -eq 'update') {",
-        "    & \"$bucketsdir\\$bucket\\script\\argus-maintenance.ps1\" -Operation Refresh -Executable \"$dir\\app\\argus.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture) -AppRoot (Split-Path -Parent $dir)",
+        "    & \"$bucketsdir\\$bucket\\extra\\$app\\argus-maintenance.ps1\" -Operation Refresh -Executable \"$dir\\app\\argus.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture) -AppRoot (Split-Path -Parent $dir)",
         "}"
     ],
     "pre_uninstall": [
@@ -54,7 +54,7 @@
         "A-Start-Uninstall",
         "A-Stop-Process",
         "if ($cmd -eq 'uninstall') {",
-        "    & \"$bucketsdir\\$bucket\\script\\argus-maintenance.ps1\" -Operation Remove -Executable \"$dir\\app\\argus.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture) -AppRoot (Split-Path -Parent $dir)",
+        "    & \"$bucketsdir\\$bucket\\extra\\$app\\argus-maintenance.ps1\" -Operation Remove -Executable \"$dir\\app\\argus.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture) -AppRoot (Split-Path -Parent $dir)",
         "}",
         "A-Remove-Link"
     ],
