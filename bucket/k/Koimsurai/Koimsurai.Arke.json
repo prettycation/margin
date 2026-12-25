@@ -3,12 +3,8 @@
     "description": "一款基于 Rust 和 GPUI 的快速 Windows 文件管理器 | A fast Windows file explorer built with Rust and GPUI",
     "homepage": "https://github.com/Koimsurai/Arke",
     "license": "AGPL-3.0-only",
-    "notes_cn": [
-        "在设置中按需启用“使用 Arke 打开文件夹”及搜索服务。取消系统组件清理所需的管理员授权将中止卸载；请重新执行卸载。"
-    ],
-    "notes": [
-        "Enable Open folders in Arke and the search service in Settings as needed. Declining elevation required for system cleanup aborts uninstall; retry it when ready."
-    ],
+    "notes_cn": "卸载时若需清理系统组件，请允许管理员授权；取消授权会中止卸载。",
+    "notes": "If uninstalling requires administrator approval to remove system components, allow it; declining aborts uninstall.",
     "architecture": {
         "64bit": {
             "url": "https://github.com/Koimsurai/Arke/releases/download/v0.15.0/arke-0.15.0.exe#/arke.exe",
