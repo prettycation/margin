@@ -78,7 +78,7 @@
     },
     {
       "id": "higashitaniyume.AstralParty.Toys",
-      "version": "3.2.4",
+      "version": "3.3.0",
       "architectures": [
         "64bit"
       ],
@@ -101,7 +101,7 @@
     },
     {
       "id": "Karmenzind.kd",
-      "version": "0.0.14",
+      "version": "0.1.0",
       "architectures": [
         "64bit"
       ],
