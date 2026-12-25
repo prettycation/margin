@@ -108,9 +108,10 @@ try {
     if ($r.Cancel) {
         $metadata = [System.Management.Automation.CommandMetadata]::new((Get-Command Microsoft.PowerShell.Management\Start-Process))
         $proxy = [System.Management.Automation.ProxyCommand]::Create($metadata)
-        $begin = 'begin {' + [Environment]::NewLine + 'if ($PSBoundParameters[''Verb''] -eq ''RunAs'') { $global:MarginTestCanceled = $true; throw [ComponentModel.Win32Exception]::new(1223) }'
-        if (!$proxy.Contains('begin {')) { throw 'Cannot create cancellation proxy.' }
-        Set-Item function:global:Start-Process ([scriptblock]::Create($proxy.Replace('begin {',$begin)))
+        $begin = [regex]::Match($proxy, '(?im)^\s*begin\s*\{')
+        if (!$begin.Success) { throw 'Cannot create cancellation proxy.' }
+        $injection = [Environment]::NewLine + 'if ($PSBoundParameters[''Verb''] -eq ''RunAs'') { $global:MarginTestCanceled = $true; throw [ComponentModel.Win32Exception]::new(1223) }' + [Environment]::NewLine
+        Set-Item function:global:Start-Process ([scriptblock]::Create($proxy.Insert($begin.Index + $begin.Length, $injection)))
     }
     if ($r.Mode -eq 'enable') {
         $exe = "$env:SCOOP\apps\$($r.App)\current\app\argus.exe"
@@ -158,6 +159,7 @@ try {
     $taskName = "Argus.dev.argus.taskmanager.$sid"
     $adminEnabled = Test-Path $grant
     $replacementEnabled = (Get-ItemProperty -LiteralPath $ifeo -Name Debugger -ErrorAction SilentlyContinue).Debugger -match 'argus-taskmgr-launcher\.exe'
+    Write-Host "Enabled components before update: service=$((Get-Service ArgusPrivileged).Status); admin=$adminEnabled; TaskManager=$replacementEnabled"
     $originalGrant = if ($adminEnabled) { Get-Content $grant -Raw | ConvertFrom-Json }
     function Assert-Data {
         if ([IO.File]::ReadAllText("$roaming\margin-test.txt") -cne 'settings retained' -or [IO.File]::ReadAllText("$local\margin-test.txt") -cne 'history retained') { throw 'Data was altered.' }
