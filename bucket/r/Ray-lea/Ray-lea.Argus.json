@@ -4,12 +4,14 @@
     "homepage": "https://argustask.com/",
     "license": "AGPL-3.0-only",
     "notes_cn": [
-        "如需启用特权服务等提权功能，请确保程序所在目录及上级目录不允许普通用户写入。Scoop 更新后可在 Argus 设置中手动更新服务。",
-        "卸载前若已启用系统组件或开机自启，请先在 Argus 设置中清理系统组件，保留应用数据。"
+        "特权服务等系统组件由用户按需启用。Scoop 更新时会刷新已启用的特权服务及当前账户的管理员运行，卸载时会清理 Argus 系统组件；需要时会请求管理员权限。",
+        "如需启用提权功能，请确保 Argus 程序目录及上级目录仅允许管理员和 SYSTEM 等受信任主体写入。",
+        "开启内核传感器会按需安装系统级共享驱动 PawnIO，可供其他硬件监控软件共用。关闭开关或卸载 Argus 不会卸载该驱动。如不再需要，请在 Windows 的“设置 → 应用”中单独卸载。"
     ],
     "notes": [
-        "Before enabling the privileged service or other elevated features, ensure the executable and its parent directories cannot be modified by non-administrators. After updating with Scoop, update the service in Argus settings.",
-        "If system components or sign-in startup are enabled, clean up system components in Argus before uninstalling, keeping application data."
+        "System components remain opt-in. Scoop updates refresh an enabled privileged service and the current account's administrator startup, and uninstall cleans up Argus system components, requesting elevation when needed.",
+        "Before enabling elevated features, ensure the executable and its parent directories are writable only by trusted principals such as Administrators and SYSTEM.",
+        "Kernel sensors install the shared system-level PawnIO driver on demand. Other hardware monitoring software may use it. Disabling sensors or uninstalling Argus does not remove the driver. If no longer needed, uninstall PawnIO separately in Windows Settings > Apps."
     ],
     "architecture": {
         "64bit": {
@@ -41,13 +43,19 @@
     "post_install": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Install"
+        "A-Complete-Install",
+        "if ($cmd -eq 'update') {",
+        "    & \"$bucketsdir\\$bucket\\extra\\$app\\argus-maintenance.ps1\" -Operation Refresh -Executable \"$dir\\app\\argus.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture) -AppRoot (Split-Path -Parent $dir)",
+        "}"
     ],
     "pre_uninstall": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
         "A-Start-Uninstall",
         "A-Stop-Process",
+        "if ($cmd -eq 'uninstall') {",
+        "    & \"$bucketsdir\\$bucket\\extra\\$app\\argus-maintenance.ps1\" -Operation Remove -Executable \"$dir\\app\\argus.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture) -AppRoot (Split-Path -Parent $dir)",
+        "}",
         "A-Remove-Link"
     ],
     "post_uninstall": [
