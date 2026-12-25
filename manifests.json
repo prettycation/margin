@@ -1,5 +1,5 @@
 {
-  "count": 29,
+  "count": 30,
   "manifests": [
     {
       "id": "akiirui.mpv-handler",
@@ -109,6 +109,20 @@
       "description": "命令行词典 | A command-line dictionary",
       "status": "active",
       "tags": []
+    },
+    {
+      "id": "Koimsurai.Arke",
+      "version": "0.15.0",
+      "architectures": [
+        "64bit",
+        "arm64"
+      ],
+      "homepage": "https://github.com/Koimsurai/Arke",
+      "description": "一款基于 Rust 和 GPUI 的快速 Windows 文件管理器 | A fast Windows file explorer built with Rust and GPUI",
+      "status": "active",
+      "tags": [
+        "Link"
+      ]
     },
     {
       "id": "koishijs.koishi-desktop",
