@@ -46,7 +46,7 @@ jobs:
         run: .\my_bucket\script\test-excavator.ps1 -ScoopSource (Convert-Path '.\scoop_core')
       - name: Real Argus system components and PawnIO lifecycle
         if: matrix.shell == 'pwsh'
-        run: .\my_bucket\script\test-argus-maintenance.ps1 -ScoopSource (Convert-Path '.\scoop_core')
+        run: .\my_bucket\extra\Ray-lea.Argus\verify-maintenance.ps1 -ScoopSource (Convert-Path '.\scoop_core')
 
   argus-uac:
     name: Argus UAC (limited token)
@@ -68,4 +68,4 @@ jobs:
       - name: Real Argus non-elevated Scoop update and uninstall
         timeout-minutes: 8
         shell: pwsh
-        run: .\my_bucket\script\test-argus-uac.ps1 -ScoopSource (Convert-Path '.\scoop_core')
+        run: .\my_bucket\extra\Ray-lea.Argus\verify-uac.ps1 -ScoopSource (Convert-Path '.\scoop_core')

@@ -8,7 +8,7 @@ $policy = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Poli
 Write-Host "UAC policy: EnableLUA=$($policy.EnableLUA); ConsentPromptBehaviorAdmin=$($policy.ConsentPromptBehaviorAdmin)"
 if ($policy.EnableLUA -ne 1 -or $policy.ConsentPromptBehaviorAdmin -ne 0) { throw 'Automatic-consent UAC test requires the hosted runner default policy; no policy changes are made.' }
 $root = Join-Path $env:RUNNER_TEMP ('margin-uac-' + [guid]::NewGuid().ToString('N'))
-$repo = Split-Path -Parent $PSScriptRoot
+$repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $app = 'Ray-lea.Argus'
 $bucket = "$root\scoop\buckets\margin"
 $manifestPath = "$bucket\bucket\r\Ray-lea\$app.json"
