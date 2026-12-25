@@ -49,7 +49,16 @@ if ($Operation -eq 'Refresh') {
     $userServer = Get-ServerPath $userClass
     if ((Test-AppServer $userServer) -and $userServer -ine $Executable) {
         # Arke re-registers the already-enabled per-user handler at startup.
-        Start-Process -FilePath $Executable -ArgumentList '--background'
+        try {
+            Start-Process -FilePath $Executable -ArgumentList '--background'
+            $deadline = (Get-Date).AddSeconds(15)
+            do {
+                Start-Sleep -Milliseconds 300
+            } until ((Get-ServerPath $userClass) -ieq $Executable -or (Get-Date) -ge $deadline)
+            if ((Get-ServerPath $userClass) -ine $Executable) { throw 'The user COM registration did not move.' }
+        } catch {
+            Write-Warning "Arke user COM registration could not be refreshed. Open Arke using its Scoop shortcut. $_"
+        }
     }
     return
 }

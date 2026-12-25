@@ -93,12 +93,15 @@ try {
         $p = Start-Process @params
         if (!$p.WaitForExit(45000) -or $p.ExitCode -ne 0) { throw "Arke helper failed: $Flags" }
     }
-    if ($r.Cancel) {
+    if ($r.Cancel -or $r.Mode -eq 'native-failure') {
         $md = [System.Management.Automation.CommandMetadata]::new((Get-Command Microsoft.PowerShell.Management\Start-Process))
         $proxy = [System.Management.Automation.ProxyCommand]::Create($md)
         $begin = [regex]::Match($proxy,'(?im)^\s*begin\s*\{')
         if (!$begin.Success) { throw 'Cannot create cancellation proxy.' }
         $inject = [Environment]::NewLine + 'if ($PSBoundParameters[''Verb''] -eq ''RunAs'') { $global:MarginCanceled = $true; throw [ComponentModel.Win32Exception]::new(1223) }' + [Environment]::NewLine
+        if ($r.Mode -eq 'native-failure') {
+            $inject = [Environment]::NewLine + 'if ($PSBoundParameters[''ArgumentList''] -contains ''--uninstall'') { $native = Microsoft.PowerShell.Management\Start-Process @PSBoundParameters; if ($native.ExitCode -ne 0) { throw "Actual native cleanup failed: $($native.ExitCode)" }; throw "Injected error after actual native cleanup" }' + [Environment]::NewLine
+        }
         Set-Item function:global:Start-Process ([scriptblock]::Create($proxy.Insert($begin.Index + $begin.Length,$inject)))
     }
     switch ($r.Mode) {
@@ -123,7 +126,19 @@ try {
         }
         'legacy' {
             $old = "$env:SCOOP\apps\$($r.App)\0.14.2\arke.exe"
-            Run-Arke $old @('--register-elevated',('"' + $old + '"')) -Elevate
+            $p = Start-Process -FilePath $old -ArgumentList '--background' -PassThru
+            try {
+                $until = (Get-Date).AddSeconds(35)
+                do {
+                    Start-Sleep -Milliseconds 500
+                    $item = Get-Item -LiteralPath $key -ErrorAction SilentlyContinue
+                    if ($item -and ([string]$item.GetValue('')).Trim('"') -ieq $old) { break }
+                    $p.Refresh()
+                    if ($p.HasExited) { throw "Old Arke exited ($($p.ExitCode))." }
+                } while ((Get-Date) -lt $until)
+                if (!$item -or ([string]$item.GetValue('')).Trim('"') -ine $old) { throw 'No native legacy user COM registration.' }
+                Run-Arke $old @('--register-elevated',('"' + $old + '"')) -Elevate
+            } finally { Run-Arke $old @('--quit') }
             $result.exitCode=0
         }
         'remove-machine' {
@@ -173,14 +188,15 @@ try {
     if ($update.userServer -ine $current) { throw 'User COM path changed.' }
     Assert-Data
     Write-Host 'PASS: real update retained stable HKCU/HKLM COM current paths and data.'
-    $null = Invoke-Limited 'legacy'
+    $legacy = Invoke-Limited 'legacy'
+    if ($legacy.userServer -ine $oldExe) { throw 'Legacy user COM was not registered.' }
     Assert-Machine $oldExe
     $update = Invoke-Limited 'scoop' @('update','--force',"margin/$app")
     Assert-Hash $current $new.architecture.'64bit'.hash
     Assert-Machine $current
     if ($update.userServer -ine $current) { throw 'User COM path changed.' }
     Assert-Data
-    Write-Host 'PASS: genuine limited-token RunAs corrected a version-specific machine COM path.'
+    Write-Host 'PASS: version-specific HKCU and HKLM COM paths corrected using native mechanisms.'
     $null = Invoke-Limited 'scoop' @('cleanup',$app)
     if (Test-Path $oldExe) { throw 'Old release still installed after cleanup.' }
     Assert-Machine $current
@@ -192,30 +208,18 @@ try {
     if ($deny.userServer -ine $current -or !(Get-Service $svc -ErrorAction SilentlyContinue)) { throw 'Cancellation changed system components.' }
     Assert-Data
     Write-Host 'PASS: Win32 cancellation aborted real Scoop uninstall, preserving COM, service, app and data.'
-    # Exercise the native search-service prompt itself without COM preflight.
-    # For this temporary standard user, Windows refuses elevation rather than
-    # presenting a credential prompt on the unattended runner.
-    $null = Invoke-Limited 'remove-machine'
-    if (Test-Path $class) { throw 'Machine registration was not removed for service denial fixture.' }
-    $policyPath = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
-    $oldUserPolicy = (Get-ItemProperty $policyPath).ConsentPromptBehaviorUser
-    try {
-        Set-ItemProperty $policyPath ConsentPromptBehaviorUser 0
-        Remove-LocalGroupMember -SID 'S-1-5-32-544' -Member $user
-        $deniedService = Invoke-Limited 'scoop' @('uninstall',$app) $false $true
-        Assert-Hash $current $new.architecture.'64bit'.hash
-        if (!(Get-Service $svc -ErrorAction SilentlyContinue)) { throw 'Service removed despite OS denial.' }
-        Assert-Data
-        Write-Host 'PASS: Windows auto-denial of actual native search-service elevation retained the application, service and accessible persistent data.'
-    } finally {
-        Add-LocalGroupMember -SID 'S-1-5-32-544' -Member $user
-        Set-ItemProperty $policyPath ConsentPromptBehaviorUser $oldUserPolicy
-    }
-    # The app's native uninstaller may restore the user's integration/shortcuts
-    # despite failing on the service; re-enable the integration before final test.
+    # The hosted runner cannot interact with the native service UAC prompt.
+    # Run the real uninstaller, then inject a failure before Scoop removes
+    # the app to exercise restoring its links after partial native cleanup.
+    $failed = Invoke-Limited 'native-failure' @('uninstall',$app) $false $true
+    if ($failed.error -notmatch 'Injected error after actual native cleanup') { throw 'Expected failure after real native cleanup.' }
+    Assert-Hash $current $new.architecture.'64bit'.hash
+    Assert-Data
+    Write-Host 'PASS: failure after actual native cleanup preserved the application and restored its accessible persistent data.'
     $enable = Invoke-Limited 'enable'
     Assert-Machine $current
     if ($enable.userServer -ine $current) { throw 'User COM registration was not restored for retry.' }
+    $null = Invoke-Limited 'service'
     $remove = Invoke-Limited 'scoop' @('uninstall',$app)
     if ((Test-Path $current) -or (Test-Path $class) -or (Test-Path $appId) -or $remove.userServer -or (Get-Service $svc -ErrorAction SilentlyContinue)) { throw 'Authorized uninstall left program or system components.' }
     $shared = "$root\scoop\persist\@abgox.abyss"
