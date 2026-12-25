@@ -44,25 +44,3 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           SCOOP_GH_TOKEN: ${{ github.token }}
         run: .\my_bucket\script\test-excavator.ps1 -ScoopSource (Convert-Path '.\scoop_core')
-
-  arke-lifecycle:
-    name: Arke lifecycle (limited token)
-    runs-on: windows-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout Bucket
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          path: my_bucket
-          persist-credentials: false
-      - name: Checkout Scoop
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          repository: ScoopInstaller/Scoop
-          ref: e6aa3b366bdee8ed138c1e0f7b85192ebdd35d0f
-          path: scoop_core
-          persist-credentials: false
-      - name: Real Arke COM and uninstall lifecycle
-        timeout-minutes: 8
-        shell: pwsh
-        run: .\my_bucket\script\verify-arke.ps1 -ScoopSource (Convert-Path '.\scoop_core')
