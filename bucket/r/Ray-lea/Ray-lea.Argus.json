@@ -4,12 +4,12 @@
     "homepage": "https://argustask.com/",
     "license": "AGPL-3.0-only",
     "notes_cn": [
-        "设置与历史数据保留在原生 AppData 目录中，与官方安装版共享。",
-        "请勿在用户可写的 Scoop 目录中启用特权服务、管理员运行、内核传感器或任务管理器替换。若已启用系统组件或开机自启，请先在 Argus 设置中清理系统组件，再卸载。"
+        "如需启用特权服务等提权功能，请确保程序所在目录及上级目录不允许普通用户写入。Scoop 更新后可在 Argus 设置中手动更新服务。",
+        "卸载前若已启用系统组件或开机自启，请先在 Argus 设置中清理系统组件，保留应用数据。"
     ],
     "notes": [
-        "Settings and history remain in their native AppData directories, shared with the official installed edition.",
-        "Do not enable the privileged service, administrator startup, kernel sensors or Task Manager replacement in a user-writable Scoop directory. If system components or sign-in startup are enabled, clean up system components in Argus before uninstalling."
+        "Before enabling the privileged service or other elevated features, ensure the executable and its parent directories cannot be modified by non-administrators. After updating with Scoop, update the service in Argus settings.",
+        "If system components or sign-in startup are enabled, clean up system components in Argus before uninstalling, keeping application data."
     ],
     "architecture": {
         "64bit": {
@@ -29,6 +29,10 @@
             "Argus"
         ]
     ],
+    "link": [
+        "$env:AppData\\dev.argus.taskmanager",
+        "$env:LocalAppData\\dev.argus.taskmanager"
+    ],
     "pre_install": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
@@ -43,7 +47,8 @@
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
         "A-Start-Uninstall",
-        "A-Stop-Process"
+        "A-Stop-Process",
+        "A-Remove-Link"
     ],
     "post_uninstall": [
         "if (!$bucket) { $bucket = 'margin' }",
