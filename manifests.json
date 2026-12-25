@@ -181,6 +181,7 @@
       "description": "OpenAI 官方 ChatGPT Windows 桌面应用，支持对话、工作和编程 | OpenAI's official ChatGPT desktop app for Windows with Chat, Work and Codex",
       "status": "active",
       "tags": [
+        "Admin",
         "Msix"
       ]
     },
