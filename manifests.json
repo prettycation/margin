@@ -1,5 +1,5 @@
 {
-  "count": 28,
+  "count": 29,
   "manifests": [
     {
       "id": "akiirui.mpv-handler",
@@ -233,6 +233,20 @@
       "description": "集中管理智能体技能并同步到多个命令行工具的桌面应用 | A cross-platform desktop app to manage Agent Skills in one place and sync them to multiple AI coding tools’ global skills directories — “Install once, sync everywhere”.",
       "status": "active",
       "tags": []
+    },
+    {
+      "id": "Ray-lea.Argus",
+      "version": "0.9.2",
+      "architectures": [
+        "64bit",
+        "arm64"
+      ],
+      "homepage": "https://argustask.com/",
+      "description": "一款基于 Rust 和 GPU 渲染的现代 Windows 任务管理器，支持进程、性能和历史记录监控 | A modern Windows task manager built with Rust and GPU rendering, with process, performance and history monitoring",
+      "status": "active",
+      "tags": [
+        "Link"
+      ]
     },
     {
       "id": "rime.librime.MSVC",
