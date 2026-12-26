@@ -14,7 +14,7 @@
     },
     {
       "id": "AmN.yasb.Dev",
-      "version": "2026.12.22.021830",
+      "version": "2026.12.26.155929",
       "architectures": [
         "64bit",
         "arm64"
@@ -78,7 +78,7 @@
     },
     {
       "id": "higashitaniyume.AstralParty.Toys",
-      "version": "3.3.0",
+      "version": "3.4.0",
       "architectures": [
         "64bit"
       ],
