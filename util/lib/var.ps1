@@ -13,13 +13,7 @@
         EnvPath            = "$dir\abgox-abyss-A-Add-Path.json"
         Info               = "$dir\abgox-abyss-Info.json"
     }
-    knownFolders = @(
-        @{ Name = 'Documents'; DefaultPrefix = [System.IO.Path]::Combine($home, 'Documents'); Folder = [Environment]::GetFolderPath('MyDocuments') }
-        @{ Name = 'Desktop'; DefaultPrefix = [System.IO.Path]::Combine($home, 'Desktop'); Folder = [Environment]::GetFolderPath('Desktop') }
-        @{ Name = 'Pictures'; DefaultPrefix = [System.IO.Path]::Combine($home, 'Pictures'); Folder = [Environment]::GetFolderPath('MyPictures') }
-        @{ Name = 'Music'; DefaultPrefix = [System.IO.Path]::Combine($home, 'Music'); Folder = [Environment]::GetFolderPath('MyMusic') }
-        @{ Name = 'Videos'; DefaultPrefix = [System.IO.Path]::Combine($home, 'Videos'); Folder = [Environment]::GetFolderPath('MyVideos') }
-    )
+    knownFolders = @(A-Get-KnownFolders $home)
 }
 
 if ($env:GITHUB_ACTIONS) { $VerbosePreference = 'SilentlyContinue' } else { Microsoft.PowerShell.Utility\Write-Host }
@@ -28,3 +22,4 @@ if ($env:GITHUB_ACTIONS) { $VerbosePreference = 'SilentlyContinue' } else { Micr
 # https://abyss.abgox.com/docs/features/extra-features#abgox-abyss-app-uninstall-action
 $_ = $scoopConfig.'abgox-abyss-app-uninstall-action'
 $abgox_abyss.uninstallActionLevel = if ($_ -match '[123]+') { $_ } else { '123' }
+

@@ -44,6 +44,31 @@ Restores the original [Abyss runtime](util/README.md) from [prettycation/abyss](
 
 The default branch remains `master`. External-fork PRs use read-only CI and schema checks; write-capable verification is limited to trusted same-repository PRs.
 
+## Restore after reinstalling Windows
+
+Keep the original Scoop root (including `apps`, `buckets` and `persist`) and restore its drive letter and user profile path. Run the official `scoop reset '*'` first to rebuild native shims, persist links, shortcuts and variables. Close the affected apps before restoring.
+
+The independent restore tool can be run directly, even without a Scoop alias:
+
+```powershell
+$scoopRoot = 'F:\software\Scoop' # Set your existing Scoop root
+& "$scoopRoot\buckets\margin\bin\scoop-restore.ps1" '*' --dry-run
+& "$scoopRoot\buckets\margin\bin\scoop-restore.ps1" '*'
+```
+
+Or register an optional native Scoop alias once (no proxy or profile changes):
+
+```powershell
+scoop alias add restore '& "$scoopdir\buckets\margin\bin\scoop-restore.ps1" @args' 'Restore Abyss and Margin persistence'
+scoop restore '*' --dry-run
+scoop restore '*'
+scoop restore AmN.yasb.Dev
+```
+
+For missing manifest-declared ProgramData links (such as UUYC), pass `--system-links` from the same user’s elevated shell. Use `--global` separately for global installations (administrator rights required for writes). `--root PATH` overrides the selected Scoop root. The tool reads installed manifests and existing Abyss link snapshots for both buckets, restores missing links only when the persisted target exists, fills missing shared environment variables and appends declared expanded PATH entries. Existing conflicting files, links or variables are reported and never replaced. Run with `--dry-run` first; a nonzero exit code indicates unresolved issues. Existing correct links are skipped. If file symlink creation fails, enable Windows Developer Mode or rerun with the same user's elevated shell.
+
+The tool deliberately does not execute arbitrary hooks, reinstall apps, register drivers/services/COM, or recover data that was never persisted. Other links outside the current profile/current app and snapshots pointing to a different Scoop root are reported for manual review; it does not guess old drive letters or usernames. Font/MSIX/external installations and custom install hooks may need separate recovery. Open a fresh terminal after restoring environment variables.
+
 ## Local development
 
 Python 3.10+ is required for the standalone maintenance scripts.
@@ -64,3 +89,4 @@ See [Scoop App Manifests](https://github.com/ScoopInstaller/Scoop/wiki/App-Manif
 ## License
 
 [MIT](LICENSE).
+

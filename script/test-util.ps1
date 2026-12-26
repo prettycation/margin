@@ -42,3 +42,65 @@ try {
     if (A-Test-SoftLink $link) { A-Remove-LinkItem $link }
     Remove-Item -LiteralPath $root -Recurse -Force
 }
+
+
+# Regression: restore existing Abyss snapshots without touching persisted data.
+$restore = Join-Path $PSScriptRoot '..\bin\scoop-restore.ps1'
+$tokens = $null
+$parseErrors = $null
+$null = [System.Management.Automation.Language.Parser]::ParseFile($restore, [ref]$tokens, [ref]$parseErrors)
+if ($parseErrors) { throw ($parseErrors | Out-String) }
+$fixture = Join-Path $HOME ('margin-restore-' + [guid]::NewGuid().ToString('N'))
+$scoopFixture = Join-Path $fixture 'scoop'
+$appDir = Join-Path $scoopFixture 'apps\Fixture.App'
+$versionDir = Join-Path $appDir '1.0'
+$current = Join-Path $appDir 'current'
+$target = Join-Path $scoopFixture 'persist\@abgox.abyss\.config\fixture'
+$link = Join-Path $fixture 'profile\fixture'
+$conflict = Join-Path $fixture 'profile\conflict'
+$missing = Join-Path $fixture 'profile\missing'
+$privateTarget = Join-Path $scoopFixture 'persist\Fixture.App\data'
+$privateLink = Join-Path $versionDir 'app\data'
+$fileLink = Join-Path $fixture 'profile\settings.ini'
+$fileTarget = Join-Path $target 'settings.ini'
+try {
+    New-Item -ItemType Directory -Path $versionDir, $target, $privateTarget -Force | Out-Null
+    New-Item -ItemType Junction -Path $current -Target $versionDir | Out-Null
+    [IO.File]::WriteAllText("$target\sentinel.txt", 'user-data')
+    [IO.File]::WriteAllText("$privateTarget\sentinel.txt", 'private-data')
+    @{ version = '1.0'; link = @('$home\.config\fixture') } | ConvertTo-Json | Set-Content "$versionDir\manifest.json" -Encoding UTF8
+    @{ bucket = 'abyss'; architecture = '64bit' } | ConvertTo-Json | Set-Content "$versionDir\install.json" -Encoding UTF8
+    $snapshot = Join-Path $versionDir 'abgox-abyss-A-New-LinkDirectory.json'
+    @{ LinkPaths = @($link, "$current\app\data"); LinkTargets = @($target, $privateTarget) } | ConvertTo-Json | Set-Content $snapshot -Encoding UTF8
+
+    . "$PSScriptRoot\..\util\lib\system.ps1"
+    $testFileLink = (A-Test-Admin) -or (A-Test-DeveloperMode)
+    if ($testFileLink) {
+        [IO.File]::WriteAllText($fileTarget, 'file-data')
+        @{ LinkPaths = @($fileLink); LinkTargets = @($fileTarget) } | ConvertTo-Json | Set-Content "$versionDir\abgox-abyss-A-New-LinkFile.json" -Encoding UTF8
+    }
+    & $restore '*' --root $scoopFixture --dry-run
+    if ($LASTEXITCODE -ne 0 -or (Test-Path $link) -or (Test-Path $privateLink) -or (Test-Path $fileLink)) { throw 'Dry-run modified paths or failed' }
+    & $restore 'Fixture.App' --root $scoopFixture
+    if ($LASTEXITCODE -ne 0) { throw 'Restore failed' }
+    if (!(A-Test-LinkPointsTo $link $target) -or !(A-Test-LinkPointsTo $privateLink $privateTarget)) { throw 'Restore created wrong links' }
+    if ((Get-Content "$link\sentinel.txt" -Raw) -ne 'user-data' -or (Get-Content "$privateLink\sentinel.txt" -Raw) -ne 'private-data') { throw 'Persisted data changed' }
+
+    if ($testFileLink -and (!(A-Test-LinkPointsTo $fileLink $fileTarget) -or (Get-Content $fileLink -Raw) -ne 'file-data')) { throw 'File link recovery failed' }
+    & $restore '*' --root $scoopFixture
+    if ($LASTEXITCODE -ne 0) { throw 'Restore not idempotent' }
+
+    [IO.File]::WriteAllText($conflict, 'do-not-touch')
+    @{ LinkPaths = @($conflict, $missing); LinkTargets = @($target, "$privateTarget\absent") } | ConvertTo-Json | Set-Content $snapshot -Encoding UTF8
+    & $restore '*' --root $scoopFixture
+    if ($LASTEXITCODE -ne 1 -or (Get-Content $conflict -Raw) -ne 'do-not-touch' -or (Test-Path $missing)) { throw 'Conflict/missing-target protection failed' }
+    if ((Get-Content "$target\sentinel.txt" -Raw) -ne 'user-data') { throw 'Restore modified persisted data' }
+    $global:LASTEXITCODE = 0
+    Write-Host 'Restore regression passed.'
+} finally {
+    foreach ($path in @($fileLink, $link, $privateLink, $current)) {
+        if (A-Test-SoftLink $path) { A-Remove-LinkItem $path }
+    }
+    if (Test-Path $fixture) { Remove-Item -LiteralPath $fixture -Recurse -Force }
+}
+
