@@ -4,42 +4,47 @@
 [![Check Manifest](https://github.com/prettycation/margin/actions/workflows/check-manifest.yml/badge.svg)](https://github.com/prettycation/margin/actions/workflows/check-manifest.yml)
 [![Excavator](https://github.com/prettycation/margin/actions/workflows/excavator.yml/badge.svg)](https://github.com/prettycation/margin/actions/workflows/excavator.yml)
 
-A personal bucket for [Scoop](https://scoop.sh), compatible with the official Scoop installer.
+A personal [Scoop](https://scoop.sh) bucket that uses the conventions and runtime of [Abyss](https://gitlab.com/abgox/abyss) with official Scoop. No custom Scoop fork is required.
 
 ## Installation
 
 ```powershell
 scoop bucket add margin https://github.com/prettycation/margin
-scoop install margin/<manifest>
+scoop install margin/astral-sh.uv.Portable-CN
 ```
 
-Portable application payloads use the Abyss `app/` layout.
+Browse the [application manifests](bucket/) or the [generated manifest index](https://github.com/prettycation/margin/blob/index/manifests.json) for available package IDs.
+
+## Package conventions
+
+- Manifest IDs follow `Publisher.Product[.Variant]`, with files organized under `bucket/<first-letter>/<Publisher>/`.
+- Portable payloads use the Abyss `app/` layout. Native `persist` manages application-specific data; Abyss `link` manages additional file and directory links, with external shared data under `persist/@abgox.abyss`.
+- Abyss extensions use the four-stage A-* lifecycle. See the [runtime documentation](util/README.md) and [manifest schemas](schema/README.md).
+- Descriptions use `中文 | English`. Include `notes_cn` and `notes` only when meaningful installation or usage guidance is needed.
+- Applications that require administrator rights declare `admin`; optional system integrations may request elevation separately.
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
 | `bucket/` | Application manifests |
-| `deprecated/` | Retired manifests |
+| `extra/` | Application-specific maintenance scripts and resources |
 | `bin/` | Version checking and maintenance command entrypoints |
-| `script/` | Manifest formatting, validation reports, and index generation |
-| `util/` | Original versioned Abyss A-* runtime |
-| `schema/` | Bilingual Abyss-compatible schemas and upstream snapshots |
+| `script/` | Formatting, validation, index generation, and regression tests |
+| `util/` | Versioned Abyss A-* runtime adapted for official Scoop |
+| `schema/` | Bilingual compatibility schemas and upstream snapshots |
 | `.github/workflows/` | CI, automatic updates, and maintenance |
-| [`index` branch](https://github.com/prettycation/margin/tree/index) | Generated `manifests.json` (created by the first maintenance run) |
-
-## Manifest conventions
-
-Packages follow the original Abyss naming convention: `Publisher.Product[.Variant]`, in `bucket/<first-letter>/<Publisher>/<Publisher.Product[.Variant]>.json` (for example, `bucket/a/AmN/AmN.yasb.Dev.json`). Use a bilingual `description` in the form `中文 | English`, and `notes_cn` with `notes` when installation notes are necessary.
+| [`index` branch](https://github.com/prettycation/margin/tree/index) | Generated `manifests.json` |
 
 ## Maintenance
 
-Restores the original [Abyss runtime](util/README.md) from [prettycation/abyss](https://github.com/prettycation/abyss) (original project: abgox/abyss), with compatibility adaptations for official Scoop. Packages use the four-stage A-* lifecycle, native `persist` for private data, and `link` for shared data under `persist/@abgox.abyss`. The original public forks have been recovered from their historical Git objects. The recovered [GithubActions](https://github.com/prettycation/ScoopInstaller-GithubActions/tree/a2ff03fa616d0d534b3af1be1081927fa5ebb0c1) action is the only active recovered dependency; both CI and user installations use official [Scoop](https://github.com/ScoopInstaller/Scoop). The recovered Scoop fork is retained as a historical archive, not a runtime dependency. A small runner-only adapter selects the bucket's Abyss schema and extended `bin/checkver.ps1` for PR validation and scheduled updates, while preserving the official Scoop checkver for traditional syntax and the original official auto-pr commit/push pipeline. Official auto-pr requires `hub`.
+The bucket uses a [recovered Abyss runtime](util/README.md) adapted for official [Scoop](https://github.com/ScoopInstaller/Scoop). The recovered [GithubActions](https://github.com/prettycation/ScoopInstaller-GithubActions/tree/a2ff03fa616d0d534b3af1be1081927fa5ebb0c1) integration retains the official auto-pr pipeline with an Abyss-aware version checker; traditional Scoop checkver syntax remains supported.
 
-- **CI:** real Scoop lifecycle fixtures and runtime checks with Windows PowerShell and PowerShell 7 against official Scoop, including an isolated real-release auto-pr push test.
-- **Check Manifest:** schema validation, formatting feedback, and a GitHub Actions summary; does not execute manifest scripts.
-- **Pull Requests:** Abyss-aware version, hash, and autoupdate checks for trusted same-repository PRs; runs on new commits and supports `/verify` for trusted collaborators.
-- **Excavator:** automatic version updates every four hours through the restored Abyss checkver entrypoint (stock syntax remains supported). Optional TOKEN_POOL secrets enable authenticated GitHub release queries.
+- **CI:** real Scoop install, update and uninstall fixtures on Windows PowerShell and PowerShell 7, with runtime regression and isolated auto-pr tests.
+- **Check Manifest:** validates both compatibility schemas and checks JSON formatting without executing manifest scripts.
+- **Pull Requests:** checks versions, hashes and autoupdate for trusted same-repository PRs; supports `/verify` for trusted collaborators.
+- **Excavator:** checks for updates every four hours on the default branch. Each updated application gets its own commit. Optional `TOKEN_POOL` secrets enable authenticated GitHub release queries.
+- **Abyss overlap:** checks active manifest IDs against upstream Abyss daily. Scheduled checks open at most one review issue per matching ID rather than automatically deleting manifests or migrating users.
 - **Maintenance:** deterministic JSON formatting and the native Abyss index on the separate `index` branch after default-branch changes and successful Excavator runs.
 
 The default branch remains `master`. External-fork PRs use read-only CI and schema checks; write-capable verification is limited to trusted same-repository PRs.
@@ -74,9 +79,9 @@ The tool deliberately does not execute arbitrary hooks, reinstall apps, register
 Python 3.10+ is required for the standalone maintenance scripts.
 
 ```powershell
+python -m pip install jsonschema==4.25.1
 python script/manifest.py sort
 python script/manifest.py sort --check
-python -m pip install jsonschema==4.25.1
 python script/manifest.py check
 python -m unittest discover -s script -p 'test_*.py'
 ./script/update-content.ps1 -IndexDir .
@@ -84,7 +89,7 @@ python -m unittest discover -s script -p 'test_*.py'
 .\bin\checkver.ps1
 ```
 
-See [Scoop App Manifests](https://github.com/ScoopInstaller/Scoop/wiki/App-Manifests). The local schema snapshot is documented in [schema/README.md](schema/README.md).
+See [Scoop App Manifests](https://github.com/ScoopInstaller/Scoop/wiki/App-Manifests).
 
 ## License
 
