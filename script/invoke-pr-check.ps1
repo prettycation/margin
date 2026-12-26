@@ -39,6 +39,54 @@ if ([regex]::Matches($prSource, [regex]::Escape($oldOpened)).Count -ne 1) {
     throw 'Recovered PR event handler changed; review the adapter'
 }
 [IO.File]::WriteAllText($prModule, $prSource.Replace($oldOpened, $newOpened), [Text.UTF8Encoding]::new($false))
+# checkurls only opens the response; it does not read and hash the package.
+# Keep inconclusive download reports open and request the actual Scoop error.
+$issueModule = Join-Path $actionRoot 'src\Action\Issue.psm1'
+$issueSource = Get-Content -LiteralPath $issueModule -Raw
+$downloadPattern = '(?ms)^function Test-Downloading \{.*?(?=^function Initialize-Issue \{)'
+$downloadMatches = [regex]::Matches($issueSource, $downloadPattern)
+if ($downloadMatches.Count -ne 1) { throw 'Recovered download issue handler changed; review the adapter' }
+$downloadHandler = @'
+function Test-Downloading {
+    param (
+        [Parameter(Mandatory = $true)]
+        [String] $Manifest,
+        [Int] $IssueID
+    )
+
+    $gci, $man = Get-Manifest $Manifest
+    try {
+        $outputH = @(& (Join-Path $BINARIES_FOLDER 'checkurls.ps1') -App $gci.BaseName -Dir $MANIFESTS_LOCATION *>&1)
+    } catch {
+        $outputH = @("URL check failed: $($_.Exception.Message)")
+    }
+    Write-LogInfo 'URL check output' $outputH
+    $broken_urls = $outputH -match '^\s*>' -replace '^\s*>', '-'
+
+    if ($broken_urls) {
+        Write-LogInfo 'Broken URLs' $broken_urls
+        Add-Comment -ID $IssueID -AppendLogLink -Message (@(
+            'The runner could not access these URLs:',
+            ''
+        ) + $broken_urls)
+        Add-Label -ID $IssueID -Label 'manifest-fix-needed', 'verified', 'help wanted'
+        return
+    }
+
+    Add-Comment -ID $IssueID -AppendLogLink -Message @(
+        'The URL probe did not report a broken URL. This is not a complete file download or hash verification.',
+        '',
+        'Please paste the exact Scoop command and complete error output (including HTTP status or aria2 error, if available), your architecture, and whether you use a proxy or aria2. Redact credentials and tokens.',
+        '',
+        'If aria2 is enabled, you can retry with it disabled using "scoop config aria2-enabled false", then restore your previous setting.',
+        '',
+        'This issue remains open for further investigation.'
+    )
+}
+
+'@
+$issueSource = $issueSource.Remove($downloadMatches[0].Index, $downloadMatches[0].Length).Insert($downloadMatches[0].Index, $downloadHandler + [Environment]::NewLine)
+[IO.File]::WriteAllText($issueModule, $issueSource, [Text.UTF8Encoding]::new($false))
 $schema = Join-Path $env:GITHUB_WORKSPACE 'schema\scoop-manifest.en-US.json'
 if (!(Test-Path -LiteralPath $schema -PathType Leaf)) { throw "Missing Abyss schema: $schema" }
 Write-Host "Using Abyss-compatible manifest schema: $schema"
