@@ -44,10 +44,11 @@ function A-Get-AppCurrentDir {
         此时按官方 Get-InstalledVersion 逻辑取最新版本目录，找不到则回退到 current。
     #>
     param(
-        [string]$AppDir
+        [string]$AppDir,
+        [bool]$NoJunction = (get_config NO_JUNCTION)
     )
     $current = [System.IO.Path]::Combine($AppDir, 'current')
-    if (!(get_config NO_JUNCTION)) { return $current }
+    if (!$NoJunction) { return $current }
     $latest = Get-ChildItem "$AppDir\*\scoop-install.json", "$AppDir\*\install.json" -ErrorAction SilentlyContinue |
     Where-Object { ($_.Directory.Name -ne 'current') -and ($_.Directory.Name -notlike '_*.old*') } |
     Sort-Object -Property LastWriteTimeUtc | Select-Object -Last 1
@@ -1093,3 +1094,4 @@ function A-Remove-TempData {
         }
     }
 }
+

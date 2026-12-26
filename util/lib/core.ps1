@@ -121,15 +121,30 @@ function A-Get-AbsolutePath {
     return [System.IO.Path]::Combine($dir, $newPath)
 }
 
-function A-Resolve-SpecialPath {
-    param([string]$Path)
-    $result = $ExecutionContext.InvokeCommand.ExpandString($Path)
+function A-Get-KnownFolders {
+    param([string]$ProfileRoot = $HOME)
+    @(
+        @{ Name = 'Documents'; DefaultPrefix = [System.IO.Path]::Combine($ProfileRoot, 'Documents'); Folder = [Environment]::GetFolderPath('MyDocuments') }
+        @{ Name = 'Desktop'; DefaultPrefix = [System.IO.Path]::Combine($ProfileRoot, 'Desktop'); Folder = [Environment]::GetFolderPath('Desktop') }
+        @{ Name = 'Pictures'; DefaultPrefix = [System.IO.Path]::Combine($ProfileRoot, 'Pictures'); Folder = [Environment]::GetFolderPath('MyPictures') }
+        @{ Name = 'Music'; DefaultPrefix = [System.IO.Path]::Combine($ProfileRoot, 'Music'); Folder = [Environment]::GetFolderPath('MyMusic') }
+        @{ Name = 'Videos'; DefaultPrefix = [System.IO.Path]::Combine($ProfileRoot, 'Videos'); Folder = [Environment]::GetFolderPath('MyVideos') }
+    )
+}
+
+function A-Resolve-KnownFolderPath {
+    param([string]$result)
     foreach ($entry in $abgox_abyss.knownFolders ) {
-        if ($result.StartsWith($entry.DefaultPrefix + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
+        if ($entry.Folder -and $result.StartsWith($entry.DefaultPrefix + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
             return $entry.Folder + $result.Substring($entry.DefaultPrefix.Length)
         }
     }
     return $result
+}
+
+function A-Resolve-SpecialPath {
+    param([string]$Path)
+    A-Resolve-KnownFolderPath ($ExecutionContext.InvokeCommand.ExpandString($Path))
 }
 
 function A-Replace-SpecialFolderPrefix {
@@ -193,3 +208,4 @@ function A-Show-IssueCreationPrompt {
     Write-Host 'Something went wrong here.' -ForegroundColor DarkRed -NoNewline
     Write-Host "`nPlease try again or create a new issue by using the following link and paste your console output:`nhttps://github.com/prettycation/margin/issues/new" -ForegroundColor DarkRed
 }
+
