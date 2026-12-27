@@ -152,7 +152,7 @@
     },
     {
       "id": "LuckyLilliaDev.LuckyLilliaBot.Desktop",
-      "version": "9.2.1",
+      "version": "9.2.2",
       "architectures": [
         "64bit"
       ],
@@ -174,7 +174,7 @@
     },
     {
       "id": "NetEase.UUYC",
-      "version": "4.52.3.8071",
+      "version": "4.53.0.8416",
       "architectures": [],
       "homepage": "https://uuyc.163.com/",
       "description": "网易 UU 远程，支持低延迟远程连接和云游戏 | NetEase UU Remote for low-latency remote access and cloud gaming",
@@ -276,7 +276,7 @@
     },
     {
       "id": "router-for-me.CLIProxyAPI",
-      "version": "8.1.38",
+      "version": "8.1.39",
       "architectures": [
         "64bit"
       ],
@@ -321,7 +321,7 @@
     },
     {
       "id": "trycua.cua-driver",
-      "version": "0.86.0",
+      "version": "0.87.0",
       "architectures": [
         "64bit",
         "arm64"
