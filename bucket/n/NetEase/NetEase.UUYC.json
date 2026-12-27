@@ -1,5 +1,5 @@
 {
-    "version": "4.52.3.8071",
+    "version": "4.53.0.8416",
     "description": "网易 UU 远程，支持低延迟远程连接和云游戏 | NetEase UU Remote for low-latency remote access and cloud gaming",
     "homepage": "https://uuyc.163.com/",
     "license": {
@@ -14,8 +14,8 @@
         "Requires an elevated PowerShell session.",
         "Close remote sessions before updating or uninstalling."
     ],
-    "url": "https://a56.gdl.netease.com/UURemote_Setup_4.52.3.8071_1222131549_gwqd.exe#/uuyc.exe",
-    "hash": "3aa31b7429a67e1cb382772aee1dbe5c004e96c6d6c72b8ef0cad6103af64ee6",
+    "url": "https://a56.gdl.netease.com/UURemote_Setup_4.53.0.8416_1225141324_gwqd.exe#/uuyc.exe",
+    "hash": "b0b793768a512d1c4f0dcf5179099834903129494e2553b52ade8350ac69a81d",
     "bin": "app\\GameViewer\\GameViewer.exe",
     "shortcuts": [
         [
