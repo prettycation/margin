@@ -1,0 +1,78 @@
+{
+    "version": "0.3.1",
+    "description": "一款受 niri 启发的 Windows 可滚动平铺窗口管理器 | A niri-inspired scrollable tiling window manager for Windows",
+    "homepage": "https://github.com/jolionlands/wiri",
+    "license": "MIT",
+    "notes_cn": "通过 Margin 卸载时会请求 Wiri 正常退出。若 Scoop 因 Wiri 正在运行而跳过更新，请退出 Wiri 后重试。",
+    "notes": "Margin requests a graceful Wiri shutdown on uninstall. If Scoop skips an update because Wiri is running, exit Wiri and retry.",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/jolionlands/wiri/releases/download/v0.3.1/wiri-v0.3.1-x86_64-pc-windows-msvc.zip",
+            "hash": "000406dcb54583943e550f8aeb28627cb29d86b2f7cc70032e42b8e5fc2b07bd"
+        },
+        "arm64": {
+            "url": "https://github.com/jolionlands/wiri/releases/download/v0.3.1/wiri-v0.3.1-aarch64-pc-windows-msvc.zip",
+            "hash": "254fbfdcf6177a4a67432a4ced1ed3e6f98a0f3d55115b191d2422cc262c5450"
+        }
+    },
+    "extract_to": "app",
+    "bin": [
+        "app\\wiri.exe",
+        "app\\wiri-ctl.exe",
+        "app\\wiri-settings.exe"
+    ],
+    "shortcuts": [
+        [
+            "app\\wiri.exe",
+            "Wiri"
+        ],
+        [
+            "app\\wiri-settings.exe",
+            "Wiri Settings"
+        ]
+    ],
+    "link": "$env:AppData\\wiri",
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "& \"$bucketsdir\\$bucket\\extra\\$app\\stop-wiri.ps1\" -InstallDir $dir",
+        "A-Start-Uninstall",
+        "A-Stop-Process -ExcludeProcessName wiri",
+        "A-Remove-Link"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": {
+        "github": "https://github.com/jolionlands/wiri"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/jolionlands/wiri/releases/download/v$version/wiri-v$version-x86_64-pc-windows-msvc.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/jolionlands/wiri/releases/download/v$version/wiri-v$version-aarch64-pc-windows-msvc.zip"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS"
+        }
+    },
+    "conflicts": [
+        "wiri",
+        "jolionlands.wiri"
+    ]
+}

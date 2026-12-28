@@ -29,6 +29,9 @@ function A-Stop-Process {
     .PARAMETER Extra
         要搜索运行中可执行文件的额外目录路径(绝对路径)或进程名称。
 
+    .PARAMETER ExcludeProcessName
+        在停止进程与等待退出时排除指定进程名
+
     .PARAMETER TimeoutMs
         等待所有进程退出的总超时（毫秒），默认 5000。
 
@@ -37,7 +40,8 @@ function A-Stop-Process {
     #>
     param(
         [string[]]$Extra,
-        [int]$TimeoutMs = 5000
+        [int]$TimeoutMs = 5000,
+        [string[]]$ExcludeProcessName
     )
     $ExtraPaths = @()
     $ExtraProcessNames = @()
@@ -78,6 +82,7 @@ function A-Stop-Process {
     $getProcessesFromPaths = {
         param($dirs)
         (Get-Process).Where({
+                if ($_.ProcessName -in $ExcludeProcessName) { return $false }
                 $procPath = $null
                 try { $procPath = $_.Path } catch { $procPath = $null }
                 if (!$procPath) { return $false }
@@ -110,7 +115,7 @@ function A-Stop-Process {
     }
 
     # 杀掉按名称指定的进程
-    foreach ($processName in $ExtraProcessNames) {
+    foreach ($processName in $ExtraProcessNames | Where-Object { $_ -notin $ExcludeProcessName }) {
         $process = Get-Process -Name $processName -ErrorAction SilentlyContinue
         foreach ($p in $process) {
             try {
