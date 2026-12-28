@@ -3,14 +3,8 @@
     "description": "一款受 niri 启发的 Windows 可滚动平铺窗口管理器 | A niri-inspired scrollable tiling window manager for Windows",
     "homepage": "https://github.com/jolionlands/wiri",
     "license": "MIT",
-    "notes_cn": [
-        "更新或卸载前，请在托盘菜单选择 Quit Wiri，或运行 wiri-ctl quit。",
-        "如果启用了开机启动，请先在 Wiri Settings 的主页关闭 Start with Windows，更新后可重新开启。"
-    ],
-    "notes": [
-        "Before updating or uninstalling, choose Quit Wiri from the tray menu or run wiri-ctl quit.",
-        "If Start with Windows is enabled, turn it off on the Wiri Settings Home page before updating or uninstalling. You can turn it back on after updating."
-    ],
+    "notes_cn": "Wiri 是 Windows 窗口管理器，强制结束进程可能让部分窗口保持隐藏或留在屏幕外。通过 Margin 更新或卸载前，请手动退出 Wiri。",
+    "notes": "Wiri is a Windows window manager. Forcibly stopping it can leave windows hidden or off-screen. Exit Wiri manually before updating or uninstalling through Margin.",
     "architecture": {
         "64bit": {
             "url": "https://github.com/jolionlands/wiri/releases/download/v0.3.1/wiri-v0.3.1-x86_64-pc-windows-msvc.zip",
