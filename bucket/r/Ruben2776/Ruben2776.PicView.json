@@ -1,0 +1,79 @@
+{
+    "version": "5.3.1",
+    "description": "一款快速、免费且高度可定制的图片查看器，支持多种图像格式 | A fast, free and highly customizable image viewer with broad image format support",
+    "homepage": "https://picview.org/",
+    "license": "GPL-3.0-only",
+    "notes_cn": "在 Windows 的“设置 → 应用 → 默认应用”中选择 PicView；卸载前如需更换默认查看器，请在此处选择其他应用。",
+    "notes": "Choose PicView in Windows Settings > Apps > Default apps; select another viewer there before uninstalling if needed.",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Ruben2776/PicView/releases/download/5.3.1/PicView-v5.3.1-win-x64.zip",
+            "hash": "41d40fb6ba2b7ad79e3e4f8b23b1b9a73997631e9d33ffc1f9c0d3d2f12ef240",
+            "extract_dir": "PicView-v5.3.1-win-x64"
+        },
+        "arm64": {
+            "url": "https://github.com/Ruben2776/PicView/releases/download/5.3.1/PicView-v5.3.1-win-arm64.zip",
+            "hash": "c0d94e5b33e89a0eafe3dca03970fa1f2013ed1bbc2d031260064db8df454689",
+            "extract_dir": "PicView-v5.3.1-win-arm64"
+        }
+    },
+    "extract_to": "app",
+    "bin": "app\\PicView.exe",
+    "shortcuts": [
+        [
+            "app\\PicView.exe",
+            "PicView"
+        ]
+    ],
+    "link": "$env:AppData\\Ruben2776\\PicView\\Config",
+    "persist": [
+        [
+            "app\\Config",
+            "Config"
+        ]
+    ],
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install",
+        "if (Test-Path -LiteralPath \"$dir\\app\\Config.original\\Languages\") {",
+        "    Get-ChildItem -LiteralPath \"$dir\\app\\Config.original\\Languages\" -File | Copy-Item -Destination \"$dir\\app\\Config\\Languages\" -Force",
+        "}",
+        "& \"$bucketsdir\\$bucket\\extra\\$app\\picview-maintenance.ps1\" -Operation Register -Executable \"$dir\\app\\PicView.exe\" -AppRoot (Split-Path -Parent $dir)"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall",
+        "A-Stop-Process",
+        "if ($cmd -eq 'uninstall') {",
+        "    & \"$bucketsdir\\$bucket\\extra\\$app\\picview-maintenance.ps1\" -Operation Remove -Executable \"$dir\\app\\PicView.exe\" -AppRoot (Split-Path -Parent $dir)",
+        "}",
+        "A-Remove-Link"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": {
+        "github": "https://github.com/Ruben2776/PicView"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Ruben2776/PicView/releases/download/$version/PicView-v$version-win-x64.zip",
+                "extract_dir": "PicView-v$version-win-x64"
+            },
+            "arm64": {
+                "url": "https://github.com/Ruben2776/PicView/releases/download/$version/PicView-v$version-win-arm64.zip",
+                "extract_dir": "PicView-v$version-win-arm64"
+            }
+        }
+    }
+}
