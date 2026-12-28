@@ -37,6 +37,29 @@ try {
     A-Remove-LinkItem $link
     if ((Get-Content -LiteralPath "$target\sentinel.txt" -Raw) -ne 'user-data') { throw 'Unlink removed data' }
     if (Test-Path -LiteralPath $link) { throw 'Junction not removed' }
+    # An unset Scoop configuration may be returned as an empty string.
+    # Shared-link ownership must still be found, including after a no_junction install.
+    & {
+        $scoopdir = Join-Path $root 'scoop'
+        $globaldir = $null
+        $dir = Join-Path $scoopdir 'apps\Self\1.0'
+        $appDir = Join-Path $scoopdir 'apps\Other'
+        $current = Join-Path $appDir 'current'
+        $version = Join-Path $appDir '1.0'
+        $shared = Join-Path $root 'shared'
+        $abgox_abyss = @{ path = @{ LinkFile = 'file.json'; LinkDirectory = 'directory.json' } }
+        New-Item -ItemType Directory -Path $dir, $current, $version -Force | Out-Null
+        '{}' | Set-Content -LiteralPath "$version\install.json"
+        foreach ($path in @($current, $version)) {
+            @{ LinkPaths = @($shared) } | ConvertTo-Json | Set-Content -LiteralPath "$path\directory.json"
+        }
+        function get_config($name, $default) { return $noJunctionConfig }
+        foreach ($noJunctionConfig in @($null, '', $false, $true)) {
+            $expected = if ($noJunctionConfig) { $version } else { $current }
+            if ((A-Get-AppCurrentDir $appDir) -ne $expected) { throw 'Wrong active app directory' }
+            if (!(A-Test-LinkInUse $shared)) { throw 'Shared link ownership was lost' }
+        }
+    }
     Write-Host 'Native utility smoke test passed.'
 } finally {
     if (A-Test-SoftLink $link) { A-Remove-LinkItem $link }
