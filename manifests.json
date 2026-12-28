@@ -1,5 +1,5 @@
 {
-  "count": 31,
+  "count": 30,
   "manifests": [
     {
       "id": "akiirui.mpv-handler",
@@ -285,21 +285,6 @@
       "status": "active",
       "tags": [
         "Persist"
-      ]
-    },
-    {
-      "id": "Ruben2776.PicView",
-      "version": "5.3.1",
-      "architectures": [
-        "64bit",
-        "arm64"
-      ],
-      "homepage": "https://picview.org/",
-      "description": "一款快速、免费且高度可定制的图片查看器，支持多种图像格式 | A fast, free and highly customizable image viewer with broad image format support",
-      "status": "active",
-      "tags": [
-        "Persist",
-        "Link"
       ]
     },
     {
