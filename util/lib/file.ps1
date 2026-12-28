@@ -45,7 +45,7 @@ function A-Get-AppCurrentDir {
     #>
     param(
         [string]$AppDir,
-        [bool]$NoJunction = (get_config NO_JUNCTION)
+        [bool]$NoJunction = [bool](get_config NO_JUNCTION $false)
     )
     $current = [System.IO.Path]::Combine($AppDir, 'current')
     if (!$NoJunction) { return $current }
