@@ -112,7 +112,7 @@
     },
     {
       "id": "Koimsurai.Arke",
-      "version": "0.15.1",
+      "version": "0.15.2",
       "architectures": [
         "64bit",
         "arm64"
@@ -239,7 +239,7 @@
     },
     {
       "id": "qufei1993.Skills-Hub",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "architectures": [
         "64bit"
       ],
@@ -250,7 +250,7 @@
     },
     {
       "id": "Ray-lea.Argus",
-      "version": "0.9.2",
+      "version": "0.10.0",
       "architectures": [
         "64bit",
         "arm64"
