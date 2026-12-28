@@ -123,13 +123,27 @@ try {
         if ($grant.source -ne $source -or $launch.source -ne $source) {
             throw 'Existing Argus authorization does not point at this Scoop current path. Leaving it unchanged.'
         }
-        # Argus recognizes the legacy GUID-shaped image as an account copy
-        # (admin::is_copy). Its official per-account repair then preserves
-        # the previous grant source instead of recording the temporary path.
-        # The global --argus-admin-refresh would touch other accounts too.
-        # CreateNew + explicit DACL prevents inherited user writes, even
-        # transiently. Never overwrite the actual protected admin image.
-        $copy = Join-Path $accountDir ("argus-admin-" + [guid]::NewGuid().ToString() + ".exe")
+        # The per-account repair preserves the original source only when
+        # Argus recognizes the running image as one of its account copies.
+        $newDir = "$root\Argus Privileged\runtime\$id\$($r.Sid)"
+        $versionInfo = [Diagnostics.FileVersionInfo]::GetVersionInfo($verifiedExe)
+        if ($versionInfo.FileMajorPart -eq 0 -and $versionInfo.FileMinorPart -lt 10) {
+            $copy = Join-Path $accountDir ("argus-admin-" + [guid]::NewGuid().ToString() + ".exe")
+        } else {
+            # Argus 0.10.0 replaced GUID names with numbered .old names
+            # and uses only the current protected runtime directory.
+            if ($accountDir -ne $newDir) { throw 'Legacy Argus authorization requires repair in Argus settings.' }
+            $copy = $null
+            foreach ($name in @('argus-admin.old.exe') + @(2..9 | ForEach-Object { "argus-admin.old-$_.exe" })) {
+                $candidate = Join-Path $accountDir $name
+                if (!(Test-Path -LiteralPath $candidate)) {
+                    $copy = $candidate
+                    break
+                }
+            }
+            if (!$copy) { throw 'No available protected Argus administrator staging filename.' }
+        }
+        # CreateNew and an explicit DACL protect the staged image.
         $acl = New-Object Security.AccessControl.FileSecurity
         $acl.SetAccessRuleProtection($true, $false)
         foreach ($trustedSid in @('S-1-5-18','S-1-5-32-544')) {
@@ -151,7 +165,6 @@ try {
             if ($process.ExitCode -ne 0) { throw "Argus administrator refresh returned $($process.ExitCode)." }
             # Confirm both records still name the original source and the
             # official transaction wrote the new release, not our stage.
-            $newDir = "$root\Argus Privileged\runtime\$id\$($r.Sid)"
             foreach ($record in @('grant.json','launch.json')) {
                 $data = Get-Content -LiteralPath (Join-Path $newDir $record) -Raw | ConvertFrom-Json
                 if ($data.source -ne $source -or $data.image -ne 'argus-admin.exe') { throw "Unexpected Argus $record after refresh." }
@@ -200,7 +213,7 @@ try {
     }
     exit $code
 } catch {
-    Write-Error $_ -ErrorAction Continue
+    [Console]::Error.WriteLine($_.Exception.Message)
     exit 1
 }
 '@
