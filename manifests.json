@@ -14,7 +14,7 @@
     },
     {
       "id": "AmN.yasb.Dev",
-      "version": "2026.12.26.155929",
+      "version": "2026.12.28.133418",
       "architectures": [
         "64bit",
         "arm64"
@@ -78,7 +78,7 @@
     },
     {
       "id": "higashitaniyume.AstralParty.Toys",
-      "version": "3.4.0",
+      "version": "3.4.1",
       "architectures": [
         "64bit"
       ],
@@ -290,7 +290,7 @@
     },
     {
       "id": "router-for-me.CLIProxyAPI",
-      "version": "8.1.39",
+      "version": "8.1.40",
       "architectures": [
         "64bit"
       ],
