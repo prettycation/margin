@@ -1,6 +1,6 @@
 {
     "version": "0.2.1",
-    "description": "按住 CapsLock 使用 Vim 风格的导航键和多层快捷键，保留空格键原有功能 | Hold CapsLock for Vim-style navigation and layered shortcuts while keeping Space free for typing",
+    "description": "我的 Windows 快捷键合集 | My personal collection of Windows keyboard shortcuts",
     "homepage": "https://github.com/prettycation/CapsLayer",
     "license": "MIT",
     "notes_cn": [
