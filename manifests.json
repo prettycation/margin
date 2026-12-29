@@ -1,5 +1,5 @@
 {
-  "count": 31,
+  "count": 32,
   "manifests": [
     {
       "id": "akiirui.mpv-handler",
@@ -96,6 +96,20 @@
       "status": "active",
       "tags": [
         "Persist",
+        "Link"
+      ]
+    },
+    {
+      "id": "jcardama.LeopardWM",
+      "version": "0.4.7",
+      "architectures": [
+        "64bit",
+        "arm64"
+      ],
+      "homepage": "https://github.com/jcardama/LeopardWM",
+      "description": "受 niri 启发的 Windows 可滚动平铺窗口管理器 | A scrollable tiling window manager for Windows inspired by niri",
+      "status": "active",
+      "tags": [
         "Link"
       ]
     },
