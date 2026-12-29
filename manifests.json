@@ -1,5 +1,5 @@
 {
-  "count": 32,
+  "count": 33,
   "manifests": [
     {
       "id": "akiirui.mpv-handler",
@@ -226,6 +226,15 @@
         "Admin",
         "Msix"
       ]
+    },
+    {
+      "id": "prettycation.CapsLayer",
+      "version": "0.2.1",
+      "architectures": [],
+      "homepage": "https://github.com/prettycation/CapsLayer",
+      "description": "我的 Windows 快捷键合集 | My personal collection of Windows keyboard shortcuts",
+      "status": "active",
+      "tags": []
     },
     {
       "id": "prettycation.hmcl-steam-bridge",
