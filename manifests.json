@@ -200,7 +200,7 @@
     },
     {
       "id": "OpenAI.ChatGPT",
-      "version": "26.1218.6710.0",
+      "version": "26.1218.14179.0",
       "architectures": [
         "64bit",
         "arm64"
@@ -324,7 +324,7 @@
     },
     {
       "id": "TomBadash.Mouser",
-      "version": "3.7.4",
+      "version": "3.7.5",
       "architectures": [
         "64bit"
       ],
