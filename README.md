@@ -23,6 +23,8 @@ Browse the [application manifests](bucket/) or the [generated manifest index](ht
 - Descriptions use `中文 | English`. Include `notes_cn` and `notes` only when meaningful installation or usage guidance is needed.
 - Applications that require administrator rights declare `admin`; optional system integrations may request elevation separately.
 
+See the [contribution guide](CONTRIBUTING.md) for example manifests, local checks and what to include in a pull request.
+
 ## Repository layout
 
 | Path | Purpose |
