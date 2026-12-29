@@ -5,11 +5,11 @@
     "license": "MIT AND GPL-2.0-or-later",
     "notes_cn": [
         "运行 'capslayer' 打开快捷键面板。关闭面板后程序会留在托盘。",
-        "更新或卸载前，请右键单击托盘图标并选择“退出”。"
+        "更新前请从托盘退出 CapsLayer。卸载前如已启用“登录时启动”，请先在托盘菜单中关闭。"
     ],
     "notes": [
         "Run 'capslayer' to open the shortcut panel. Closing the panel keeps CapsLayer in the tray.",
-        "Before updating or uninstalling, right-click the tray icon and select Exit (退出)."
+        "Exit CapsLayer from the tray before updating. If you enabled launch at sign-in, turn it off in the tray menu before uninstalling."
     ],
     "url": "https://github.com/prettycation/CapsLayer/archive/f434ed74245852f38097aa9be91be78aded0192a.zip",
     "hash": "0f266954caeb0f8b4bea44b939e487248b38ee88c55fcccee7ea76398f603d7c",
@@ -37,26 +37,8 @@
     "pre_uninstall": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "$packageRoot = Split-Path $dir -Parent",
-        "$running = Get-Process | Where-Object { A-Test-PathPrefix $_.Path $packageRoot }",
-        "if ($running) { throw 'Exit CapsLayer from the tray before updating or uninstalling.' }",
         "A-Start-Uninstall",
-        "if ($cmd -eq 'uninstall' -and $packageRoot -match '^(.+)\\\\apps\\\\prettycation\\.CapsLayer$') {",
-        "    $shim = \"$($Matches[1])\\shims\\CapsLayer.cmd\"",
-        "    $startup = [Environment]::GetFolderPath('Startup')",
-        "    if (!$startup) { return }",
-        "    $linkPath = Join-Path $startup 'CapsLayer.lnk'",
-        "    if ([IO.File]::Exists($linkPath)) {",
-        "        try {",
-        "            $link = (New-Object -ComObject WScript.Shell -ErrorAction Stop).CreateShortcut($linkPath)",
-        "            if ([string]::Equals($link.TargetPath, $shim, [StringComparison]::OrdinalIgnoreCase) -and $link.Arguments -ceq '--tray' -and $link.Description -ceq 'CapsLayer - Start in tray') {",
-        "                Remove-Item -LiteralPath $linkPath -ErrorAction Stop",
-        "            }",
-        "        } catch {",
-        "            Write-Warning \"Could not clean up '$linkPath'. $_\"",
-        "        }",
-        "    }",
-        "}"
+        "A-Stop-Process"
     ],
     "post_uninstall": [
         "if (!$bucket) { $bucket = 'margin' }",
