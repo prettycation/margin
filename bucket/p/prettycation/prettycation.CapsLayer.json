@@ -1,0 +1,56 @@
+{
+    "version": "0.2.1",
+    "description": "按住 CapsLock 使用 Vim 风格的导航键和多层快捷键，保留空格键原有功能 | Hold CapsLock for Vim-style navigation and layered shortcuts while keeping Space free for typing",
+    "homepage": "https://github.com/prettycation/CapsLayer",
+    "license": "MIT",
+    "notes_cn": [
+        "运行 'capslayer' 启动。更新或卸载前，请从托盘菜单退出 CapsLayer。",
+        "如果 Scoop 启用了 no_junction 且启动器找不到 AutoHotkey，请用 AutoHotkey v2 运行 '$dir\\app\\CapsLayer.ahk'。"
+    ],
+    "notes": [
+        "Run 'capslayer' to start. Exit CapsLayer from the tray before updating or uninstalling.",
+        "If Scoop's no_junction setting prevents the launcher from finding AutoHotkey, run '$dir\\app\\CapsLayer.ahk' with AutoHotkey v2."
+    ],
+    "depends": "extras/autohotkey",
+    "url": "https://github.com/prettycation/CapsLayer/releases/download/v0.2.1/CapsLayer-v0.2.1.zip",
+    "hash": "8ce5e9fa5addf243fcf26ecb585b94576ddc9e1bf50ca6490b2509262abb815a",
+    "extract_to": "app",
+    "bin": "app\\CapsLayer.cmd",
+    "shortcuts": [
+        [
+            "app\\CapsLayer.cmd",
+            "CapsLayer"
+        ]
+    ],
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "url": "https://github.com/prettycation/CapsLayer/releases/download/v$version/CapsLayer-v$version.zip",
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    },
+    "conflicts": [
+        "capslayer",
+        "prettycation.CapsLayer"
+    ]
+}
