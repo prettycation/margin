@@ -1,25 +1,27 @@
 {
-    "version": "0.2.1",
+    "version": "2026.12.29.191957",
     "description": "我的 Windows 快捷键合集 | My personal collection of Windows keyboard shortcuts",
     "homepage": "https://github.com/prettycation/CapsLayer",
-    "license": "MIT",
+    "license": "MIT AND GPL-2.0-or-later",
     "notes_cn": [
-        "运行 'capslayer' 启动。更新或卸载前，请从托盘菜单退出 CapsLayer。",
-        "如果 Scoop 启用了 no_junction 且启动器找不到 AutoHotkey，请用 AutoHotkey v2 运行 '$dir\\app\\CapsLayer.ahk'。"
+        "运行 'capslayer' 打开快捷键面板。关闭面板后程序会留在托盘。",
+        "更新或卸载前，请右键单击托盘图标并选择“退出”。"
     ],
     "notes": [
-        "Run 'capslayer' to start. Exit CapsLayer from the tray before updating or uninstalling.",
-        "If Scoop's no_junction setting prevents the launcher from finding AutoHotkey, run '$dir\\app\\CapsLayer.ahk' with AutoHotkey v2."
+        "Run 'capslayer' to open the shortcut panel. Closing the panel keeps CapsLayer in the tray.",
+        "Before updating or uninstalling, right-click the tray icon and select Exit (退出)."
     ],
-    "depends": "extras/autohotkey",
-    "url": "https://github.com/prettycation/CapsLayer/releases/download/v0.2.1/CapsLayer-v0.2.1.zip",
-    "hash": "8ce5e9fa5addf243fcf26ecb585b94576ddc9e1bf50ca6490b2509262abb815a",
+    "url": "https://github.com/prettycation/CapsLayer/archive/1d740db2308590d1198eb50ae2e9c65f024ae88f.zip",
+    "hash": "650854567958f4e7016831233cc3f81697a258239877525804c594931510c6e2",
+    "extract_dir": "CapsLayer-1d740db2308590d1198eb50ae2e9c65f024ae88f",
     "extract_to": "app",
     "bin": "app\\CapsLayer.cmd",
     "shortcuts": [
         [
             "app\\CapsLayer.cmd",
-            "CapsLayer"
+            "CapsLayer",
+            "",
+            "app\\assets\\active.ico"
         ]
     ],
     "pre_install": [
@@ -35,19 +37,41 @@
     "pre_uninstall": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Uninstall"
+        "$packageRoot = Split-Path $dir -Parent",
+        "$running = Get-Process | Where-Object { A-Test-PathPrefix $_.Path $packageRoot }",
+        "if ($running) { throw 'Exit CapsLayer from the tray before updating or uninstalling.' }",
+        "A-Start-Uninstall",
+        "if ($cmd -eq 'uninstall' -and $packageRoot -match '^(.+)\\\\apps\\\\prettycation\\.CapsLayer$') {",
+        "    $shim = \"$($Matches[1])\\shims\\CapsLayer.cmd\"",
+        "    $startup = [Environment]::GetFolderPath('Startup')",
+        "    if (!$startup) { return }",
+        "    $linkPath = Join-Path $startup 'CapsLayer.lnk'",
+        "    if ([IO.File]::Exists($linkPath)) {",
+        "        try {",
+        "            $link = (New-Object -ComObject WScript.Shell -ErrorAction Stop).CreateShortcut($linkPath)",
+        "            if ([string]::Equals($link.TargetPath, $shim, [StringComparison]::OrdinalIgnoreCase) -and $link.Arguments -ceq '--tray' -and $link.Description -ceq 'CapsLayer - Start in tray') {",
+        "                Remove-Item -LiteralPath $linkPath -ErrorAction Stop",
+        "            }",
+        "        } catch {",
+        "            Write-Warning \"Could not clean up '$linkPath'. $_\"",
+        "        }",
+        "    }",
+        "}"
     ],
     "post_uninstall": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
         "A-Complete-Uninstall"
     ],
-    "checkver": "github",
-    "autoupdate": {
-        "url": "https://github.com/prettycation/CapsLayer/releases/download/v$version/CapsLayer-v$version.zip",
-        "hash": {
-            "url": "$baseurl/SHA256SUMS.txt"
+    "checkver": {
+        "commit": {
+            "branch": "main",
+            "format": "date"
         }
+    },
+    "autoupdate": {
+        "url": "https://github.com/prettycation/CapsLayer/archive/$matchSha.zip",
+        "extract_dir": "CapsLayer-$matchSha"
     },
     "conflicts": [
         "capslayer",
