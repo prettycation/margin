@@ -78,7 +78,7 @@
     },
     {
       "id": "higashitaniyume.AstralParty.Toys",
-      "version": "3.4.2",
+      "version": "3.4.3",
       "architectures": [
         "64bit"
       ],
@@ -301,7 +301,7 @@
     },
     {
       "id": "rime.librime.MSVC",
-      "version": "1.19.0",
+      "version": "1.19.1",
       "architectures": [
         "64bit",
         "32bit"
@@ -358,7 +358,7 @@
     },
     {
       "id": "trycua.cua-driver",
-      "version": "0.88.2",
+      "version": "0.89.0",
       "architectures": [
         "64bit",
         "arm64"
