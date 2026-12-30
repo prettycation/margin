@@ -229,7 +229,7 @@
     },
     {
       "id": "prettycation.CapsLayer",
-      "version": "2026.12.29.192652",
+      "version": "2026.12.30.033940",
       "architectures": [],
       "homepage": "https://github.com/prettycation/CapsLayer",
       "description": "我的 Windows 快捷键合集 | My personal collection of Windows keyboard shortcuts",
@@ -313,7 +313,7 @@
     },
     {
       "id": "router-for-me.CLIProxyAPI",
-      "version": "8.1.40",
+      "version": "8.1.41",
       "architectures": [
         "64bit"
       ],
