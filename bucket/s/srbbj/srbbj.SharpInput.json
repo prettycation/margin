@@ -59,13 +59,6 @@
     "post_install": [
         "if (!$bucket) { $bucket = 'margin' }",
         ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "$appRoot = Split-Path -Path $dir -Parent",
-        "$currentDir = Join-Path $appRoot \"current\"",
-        "$target = Join-Path $currentDir \"app\\速录宝.exe\"",
-        "$startup = [Environment]::GetFolderPath(\"Startup\")",
-        "$linkPath = Join-Path $startup \"SharpInput (Scoop).lnk\"",
-        "A-Load-UnicodeShortcut",
-        "[Margin.UnicodeShortcut]::Save($linkPath, $target, \"\", \"\", \"速录宝 (Scoop)\")",
         "A-Complete-Install"
     ],
     "pre_uninstall": [
