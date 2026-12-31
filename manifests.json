@@ -202,7 +202,7 @@
     },
     {
       "id": "NetEase.UUYC",
-      "version": "4.53.0.8416",
+      "version": "4.54.0.8918",
       "architectures": [],
       "homepage": "https://uuyc.163.com/",
       "description": "网易 UU 远程，支持低延迟远程连接和云游戏 | NetEase UU Remote for low-latency remote access and cloud gaming",
@@ -229,7 +229,7 @@
     },
     {
       "id": "prettycation.CapsLayer",
-      "version": "2026.12.30.033940",
+      "version": "2026.12.31.150656",
       "architectures": [],
       "homepage": "https://github.com/prettycation/CapsLayer",
       "description": "我的 Windows 快捷键合集 | My personal collection of Windows keyboard shortcuts",
@@ -313,7 +313,7 @@
     },
     {
       "id": "router-for-me.CLIProxyAPI",
-      "version": "8.1.41",
+      "version": "8.1.43",
       "architectures": [
         "64bit"
       ],
@@ -358,7 +358,7 @@
     },
     {
       "id": "trycua.cua-driver",
-      "version": "0.90.0",
+      "version": "0.91.0",
       "architectures": [
         "64bit",
         "arm64"
