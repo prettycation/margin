@@ -326,7 +326,7 @@
     },
     {
       "id": "router-for-me.CLIProxyAPI",
-      "version": "8.1.44",
+      "version": "8.2.0",
       "architectures": [
         "64bit"
       ],
