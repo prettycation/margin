@@ -101,7 +101,7 @@
     },
     {
       "id": "jcardama.LeopardWM",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "architectures": [
         "64bit",
         "arm64"
@@ -180,7 +180,7 @@
     },
     {
       "id": "LuckyLilliaDev.LuckyLilliaBot.Desktop",
-      "version": "9.2.2",
+      "version": "9.2.3",
       "architectures": [
         "64bit"
       ],
@@ -229,7 +229,7 @@
     },
     {
       "id": "prettycation.CapsLayer",
-      "version": "2026.12.31.150656",
+      "version": "2026.12.31.185819",
       "architectures": [],
       "homepage": "https://github.com/prettycation/CapsLayer",
       "description": "我的 Windows 快捷键合集 | My personal collection of Windows keyboard shortcuts",
@@ -301,7 +301,7 @@
     },
     {
       "id": "rime.librime.MSVC",
-      "version": "1.19.1",
+      "version": "1.19.2",
       "architectures": [
         "64bit",
         "32bit"
@@ -313,7 +313,7 @@
     },
     {
       "id": "router-for-me.CLIProxyAPI",
-      "version": "8.1.43",
+      "version": "8.1.44",
       "architectures": [
         "64bit"
       ],
@@ -358,7 +358,7 @@
     },
     {
       "id": "trycua.cua-driver",
-      "version": "0.91.0",
+      "version": "0.91.1",
       "architectures": [
         "64bit",
         "arm64"
