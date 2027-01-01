@@ -903,15 +903,16 @@ function A-Remove-Link {
             if ($LinkPaths.Count -gt 0) { $order = 0..($LinkPaths.Count - 1) | Sort-Object { A-Get-LinkDepth $LinkPaths[$_] } -Descending }
             foreach ($i in $order) {
                 $p = $LinkPaths[$i]
-                $overlap = $false
+                # Consult both legacy snapshots and unified link state.
+                if ($null -eq $linksInUse) { $linksInUse = A-Get-LinksInUse }
                 if (!(A-Test-PathPrefix $p $dir)) {
-                    if ($null -eq $linksInUse) { $linksInUse = A-Get-LinksInUse }
                     if ($linksInUse -and $linksInUse.Contains($p)) { continue } # 他家正用：链和数据都留
-                    $overlap = A-Test-LinkOverlap $p $linksInUse
+                    if (A-Test-LinkOverlap $p $linksInUse) { continue }
                 }
                 $t = if ($LinkTargets -and $i -lt $LinkTargets.Count) { $LinkTargets[$i] } else { $null }
                 if (A-Test-SoftLink $p) {
                     try {
+                        if (!$t -or !(A-Test-LinkPointsTo $p $t)) { continue }
                         Write-Host "Unlinking $p"
                         A-Remove-LinkItem $p
                         A-Remove-EmptyDirectory $p ([System.IO.Path]::GetPathRoot($p))
@@ -920,7 +921,8 @@ function A-Remove-Link {
                         error $_.Exception.Message
                     }
                 }
-                if (!$t -or $overlap -or !(A-Test-Path $t)) { continue }
+                if (!$t -or !(A-Test-Path $t)) { continue }
+                if ($linksInUse -and ($linksInUse.Contains($t) -or (A-Test-LinkOverlap $t $linksInUse))) { continue }
                 if ($purge) {
                     try {
                         Write-Host "Removing $t"
@@ -957,12 +959,17 @@ function A-Get-LinksInUse {
         foreach ($appDir in $appDirs) {
             if ([System.String]::Equals($appDir, $selfDir, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
             $currentDir = A-Get-AppCurrentDir $appDir
+            $state = A-Read-V2AlignJson ([IO.Path]::Combine($currentDir, '@abgox.abyss.json'))
+            foreach ($entry in @($state.links.files) + @($state.links.directories)) {
+                if ($entry.path) { [void]$inUse.Add($entry.path) }
+                if ($entry.target) { [void]$inUse.Add($entry.target) }
+            }
             foreach ($snap in $snapNames) {
                 $snapFile = [System.IO.Path]::Combine($currentDir, $snap)
                 if (![System.IO.File]::Exists($snapFile)) { continue }
                 try { $json = [System.IO.File]::ReadAllText($snapFile) } catch { continue }
                 try { $data = $json | ConvertFrom-Json -ErrorAction Stop } catch { continue }
-                foreach ($p in @($data.LinkPaths)) {
+                foreach ($p in @($data.LinkPaths) + @($data.LinkTargets)) {
                     if ($p) { $null = $inUse.Add($p) }
                 }
             }
@@ -1176,6 +1183,7 @@ function A-Migrate-V2AlignRoot {
         if (!$activeDir) { continue }
 
         $isCurrentApp = $CurrentAppDir -and [string]::Equals($appDir.TrimEnd('\', '/'), $CurrentAppDir.TrimEnd('\', '/'), [System.StringComparison]::OrdinalIgnoreCase)
+        if (!$isCurrentApp) { continue }
         $statePath = [System.IO.Path]::Combine($activeDir, '@abgox.abyss.json')
         if (A-Test-File $statePath) {
             $existingState = A-Read-V2AlignJson $statePath
@@ -1337,11 +1345,25 @@ function A-Complete-V2Migration {
     $replacements = @{}
     $snapshotPaths = @{}
 
+    $inUse = A-Get-LinksInUse
     foreach ($move in @($plan.moves)) {
         if (!$move) { continue }
         $source = [string]$move.source
         $destination = [string]$move.destination
         if (!$source -or !$destination) { continue }
+        $linkPath = [string]$move.linkPath
+        if ($linkPath -and (A-Test-SoftLink $linkPath) -and !(A-Test-LinkPointsTo $linkPath $source)) {
+            Write-Warning "Skipping migration of redirected link: $linkPath"
+            continue
+        }
+        $shared = $false
+        foreach ($path in @($source, $destination, $linkPath)) {
+            if ($path -and ($inUse.Contains($path) -or (A-Test-LinkOverlap $path $inUse))) { $shared = $true }
+        }
+        if ($shared) {
+            Write-Warning "Skipping migration of shared data: $source"
+            continue
+        }
         if ($move.snapshotPath) { $snapshotPaths[[string]$move.snapshotPath] = $true }
         if (A-Test-Path $source) {
             try {
@@ -1355,7 +1377,6 @@ function A-Complete-V2Migration {
         if (!(A-Test-Path $destination)) { continue }
 
         $replacements[$source] = $destination
-        $linkPath = [string]$move.linkPath
         if ($linkPath -and (A-Test-SoftLink $linkPath)) {
             A-Repoint-V2AlignLink -LinkPath $linkPath -NewTarget $destination
         }

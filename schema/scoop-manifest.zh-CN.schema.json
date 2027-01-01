@@ -1,7 +1,7 @@
 {
   "$comment": "包含 vscode 的 json schema 扩展语法",
   "$schema": "http://json-schema.org/draft-07/schema",
-  "$id": "https://github.com/abgox/abyss/blob/main/schema/scoop-manifest.zh-CN.schema.json",
+  "$id": "https://github.com/prettycation/margin/blob/master/schema/scoop-manifest.zh-CN.schema.json",
   "title": "Scoop 软件包清单(manifest) 的 JSON Schema",
   "type": "object",
   "required": [
@@ -2076,11 +2076,11 @@
           "$ref": "#/definitions/str_or_arr_no_all_space"
         },
         {
-          "pattern": "^abyss/.+\\..+",
-          "errorMessage": "只能依赖 abyss 中的应用清单，如 abyss/xxx.yyy",
+          "pattern": "^(?:margin|abyss)/.+\\..+",
+          "errorMessage": "只能依赖 margin 或 abyss 中的应用清单，如 abyss/xxx.yyy",
           "items": {
-            "pattern": "^abyss/.+\\..+",
-            "errorMessage": "只能依赖 abyss 中的应用清单，如 abyss/xxx.yyy"
+            "pattern": "^(?:margin|abyss)/.+\\..+",
+            "errorMessage": "只能依赖 margin 或 abyss 中的应用清单，如 abyss/xxx.yyy"
           }
         }
       ],
@@ -2113,10 +2113,10 @@
                   "$ref": "#/definitions/str_or_arr_no_all_space"
                 },
                 {
-                  "pattern": "^(?=abyss/|[^/\\\\]+$).+$",
+                  "pattern": "^(?=(?:margin|abyss|extras)/|[^/\\\\]+$).+$",
                   "errorMessage": "只能建议 abyss 或 main 中的应用清单，如 abyss/xxx.yyy 或 xxx",
                   "items": {
-                    "pattern": "^(?=abyss/|[^/\\\\]+$).+$",
+                    "pattern": "^(?=(?:margin|abyss|extras)/|[^/\\\\]+$).+$",
                     "errorMessage": "只能建议 abyss 或 main 中的应用清单，如 abyss/xxx.yyy 或 xxx"
                   }
                 }
@@ -2193,7 +2193,7 @@
     },
     "architecture": {
       "title": "架构信息",
-      "markdownDescription": "按架构分别声明下载与安装配置，支持 `64bit`、`arm64`；abyss 不允许 `32bit`。\n\n- 声明 `architecture` 后，其中的属性会覆盖顶层的同名属性\n- 未声明的架构不会生成对应的安装目标\n\n### 示例\n\n```json\n\"architecture\": {\n  \"64bit\": {\n    \"url\": \"https://example.com/app-1.0.0-x64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  },\n  \"arm64\": {\n    \"url\": \"https://example.com/app-1.0.0-arm64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  }\n}\n```",
+      "markdownDescription": "按架构分别声明下载与安装配置，支持 `64bit`、`32bit` 和 `arm64`。\n\n- 声明 `architecture` 后，其中的属性会覆盖顶层的同名属性\n- 未声明的架构不会生成对应的安装目标\n\n### 示例\n\n```json\n\"architecture\": {\n  \"64bit\": {\n    \"url\": \"https://example.com/app-1.0.0-x64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  },\n  \"arm64\": {\n    \"url\": \"https://example.com/app-1.0.0-arm64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  }\n}\n```",
       "type": "object",
       "minProperties": 1,
       "additionalProperties": false,
@@ -2209,13 +2209,9 @@
           "type": "object"
         },
         "32bit": {
-          "title": "32 位（不支持）",
-          "markdownDescription": "abyss 不允许使用 `32bit` 架构，请只使用 `64bit` 或 `arm64`。",
+          "title": "32-bit",
+          "markdownDescription": "x86",
           "allOf": [
-            {
-              "not": true,
-              "errorMessage": "abyss 不允许使用 `32bit` 架构，请改用 `64bit` 或 `arm64`"
-            },
             {
               "$ref": "#/definitions/architecture_property"
             }
@@ -2617,19 +2613,13 @@
           ]
         ],
         "items": {
-          "allOf": [
-            {
-              "type": "string"
-            },
-            {
-              "$ref": "#/definitions/str_no_all_space"
-            }
-          ]
+          "type": "string"
         },
         "allOf": [
           {
             "items": [
               {
+                "pattern": "\\S",
                 "markdownDescription": "目标文件路径（必须以 `app\\` 开头）",
                 "examples": [
                   "app\\xxx.exe",
@@ -2641,12 +2631,13 @@
                     "errorMessage": "必须使用 app 作为父目录，如 app\\\\xxx.exe"
                   },
                   {
-                    "pattern": "\\.(exe|ps1|bat|cmd)$",
+                    "pattern": "\\.(exe|ps1|bat|cmd|wsb)$",
                     "errorMessage": "abyss 允许的扩展名：.exe | .ps1 | .bat | .cmd"
                   }
                 ]
               },
               {
+                "pattern": "\\S",
                 "markdownDescription": "快捷方式名称，支持子目录，如 `aaa\\bbb`",
                 "examples": [
                   "xxx",
@@ -2656,6 +2647,7 @@
               },
               {
                 "markdownDescription": "启动参数，可选",
+                "pattern": "^$|\\S",
                 "examples": [
                   "-c xxx",
                   "--config xxx"
@@ -2767,14 +2759,14 @@
       "minItems": 3,
       "examples": [
         [
-          "if (!$bucket) { $bucket = 'abyss' }",
+          "if (!$bucket) { $bucket = 'margin' }",
           ". $bucketsdir\\$bucket\\util\\_.ps1",
           "A-Start-Install"
         ]
       ],
       "items": [
         {
-          "const": "if (!$bucket) { $bucket = 'abyss' }",
+          "const": "if (!$bucket) { $bucket = 'margin' }",
           "markdownDescription": "设置 `$bucket` 变量"
         },
         {
@@ -2794,7 +2786,7 @@
             "type": "string",
             "anyOf": [
               {
-                "const": "if (!$bucket) { $bucket = 'abyss' }",
+                "const": "if (!$bucket) { $bucket = 'margin' }",
                 "markdownDescription": "设置 `$bucket` 变量"
               },
               {
@@ -2921,14 +2913,14 @@
       "minItems": 3,
       "examples": [
         [
-          "if (!$bucket) { $bucket = 'abyss' }",
+          "if (!$bucket) { $bucket = 'margin' }",
           ". $bucketsdir\\$bucket\\util\\_.ps1",
           "A-Complete-Install"
         ]
       ],
       "items": [
         {
-          "const": "if (!$bucket) { $bucket = 'abyss' }",
+          "const": "if (!$bucket) { $bucket = 'margin' }",
           "markdownDescription": "设置 `$bucket` 变量"
         },
         {
@@ -2988,14 +2980,14 @@
       "minItems": 3,
       "examples": [
         [
-          "if (!$bucket) { $bucket = 'abyss' }",
+          "if (!$bucket) { $bucket = 'margin' }",
           ". $bucketsdir\\$bucket\\util\\_.ps1",
           "A-Start-Uninstall"
         ]
       ],
       "items": [
         {
-          "const": "if (!$bucket) { $bucket = 'abyss' }",
+          "const": "if (!$bucket) { $bucket = 'margin' }",
           "markdownDescription": "设置 `$bucket` 变量"
         },
         {
@@ -3014,7 +3006,7 @@
           "items": {
             "anyOf": [
               {
-                "const": "if (!$bucket) { $bucket = 'abyss' }",
+                "const": "if (!$bucket) { $bucket = 'margin' }",
                 "markdownDescription": "设置 `$bucket` 变量"
               },
               {
@@ -3129,14 +3121,14 @@
       "minItems": 3,
       "examples": [
         [
-          "if (!$bucket) { $bucket = 'abyss' }",
+          "if (!$bucket) { $bucket = 'margin' }",
           ". $bucketsdir\\$bucket\\util\\_.ps1",
           "A-Complete-Uninstall"
         ]
       ],
       "items": [
         {
-          "const": "if (!$bucket) { $bucket = 'abyss' }",
+          "const": "if (!$bucket) { $bucket = 'margin' }",
           "markdownDescription": "设置 `$bucket` 变量"
         },
         {
@@ -6459,6 +6451,9 @@
     "psmodule": {
       "$ref": "#/definitions/psmodule"
     },
+    "innosetup": {
+      "type": "boolean"
+    },
     "persist": {
       "$ref": "#/definitions/persist"
     },
@@ -6511,10 +6506,7 @@
               "$ref": "#/definitions/autoupdate_architecture_patch"
             },
             "32bit": {
-              "title": "32 位（不支持）",
-              "markdownDescription": "abyss 不允许使用 `32bit` 架构，请只使用 `64bit` 或 `arm64`。",
-              "not": true,
-              "errorMessage": "`autoupdate.architecture` 不允许使用 `32bit`，请只使用 `64bit` 或 `arm64`"
+              "$ref": "#/definitions/autoupdate_architecture_patch"
             }
           },
           "defaultSnippets": [
@@ -7298,7 +7290,7 @@
         "properties": {
           "url": {
             "not": {
-              "pattern": "(?i:\\.(exe|msi_?|(msix|appx)(bundle)?)$|(x|x86_|amd|arm|aarch)64|(x|i3|i6)86|win(64|32))"
+              "pattern": "(?i:\\.(msi_?|(msix|appx)(bundle)?)$|(x|x86_|amd|arm|aarch)64|(x|i3|i6)86|win(64|32))"
             },
             "errorMessage": "请改用 architecture",
             "doNotSuggest": true
@@ -8205,17 +8197,17 @@
     {
       "label": "Scoop Manifest - Base",
       "markdownDescription": "Scoop Manifest - Base",
-      "bodyText": "{\n  \"version\": \"0.0.0\",\n  \"description\": \"描述 | Description\",\n  \"homepage\": \"https://www.rfc-editor.org\",\n  \"license\": {\n    \"identifier\": \"license\"\n  },\n  \"architecture\": {\n    \"64bit\": {\n      \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n      \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n    },\n    \"arm64\": {\n      \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n      \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n    }\n  },\n  \"shortcuts\": [\n    [\n      \"app\\\\\\\\${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/${1:/downcase}/}.exe\",\n      \"${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}\"\n    ]\n  ],\n  \"pre_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Install\"\n  ],\n  \"post_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Install\"\n  ],\n  \"pre_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Uninstall\"\n  ],\n  \"post_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Uninstall\"\n  ],\n  \"checkver\": {\n    \"source\": {\n      \"type\": \"git\",\n      \"host\": \"github\",\n      \"repo\": \"${TM_FILENAME_BASE/^([^.]+)\\.([^.]+).*/$1\\/$2/}$0\",\n      \"mode\": \"release\",\n      \"channel\": \"latest\"\n    }\n  },\n  \"autoupdate\": {\n    \"architecture\": {\n      \"64bit\": {\n        \"url\": \"{{ git.releaseBase }}/${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}_{{ version }}_x64-setup.exe\"\n      },\n      \"arm64\": {\n        \"url\": \"{{ git.releaseBase }}/${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}_{{ version }}_arm64-setup.exe\"\n      }\n    }\n  }\n}\n"
+      "bodyText": "{\n  \"version\": \"0.0.0\",\n  \"description\": \"描述 | Description\",\n  \"homepage\": \"https://www.rfc-editor.org\",\n  \"license\": {\n    \"identifier\": \"license\"\n  },\n  \"architecture\": {\n    \"64bit\": {\n      \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n      \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n    },\n    \"arm64\": {\n      \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n      \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n    }\n  },\n  \"shortcuts\": [\n    [\n      \"app\\\\\\\\${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/${1:/downcase}/}.exe\",\n      \"${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}\"\n    ]\n  ],\n  \"pre_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Install\"\n  ],\n  \"post_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Install\"\n  ],\n  \"pre_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Uninstall\"\n  ],\n  \"post_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Uninstall\"\n  ],\n  \"checkver\": {\n    \"source\": {\n      \"type\": \"git\",\n      \"host\": \"github\",\n      \"repo\": \"${TM_FILENAME_BASE/^([^.]+)\\.([^.]+).*/$1\\/$2/}$0\",\n      \"mode\": \"release\",\n      \"channel\": \"latest\"\n    }\n  },\n  \"autoupdate\": {\n    \"architecture\": {\n      \"64bit\": {\n        \"url\": \"{{ git.releaseBase }}/${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}_{{ version }}_x64-setup.exe\"\n      },\n      \"arm64\": {\n        \"url\": \"{{ git.releaseBase }}/${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}_{{ version }}_arm64-setup.exe\"\n      }\n    }\n  }\n}\n"
     },
     {
       "label": "Scoop Manifest - Font",
       "markdownDescription": "Scoop Manifest - Font",
-      "bodyText": "{\n  \"version\": \"0.0.0\",\n  \"description\": \"描述 | Description\",\n  \"homepage\": \"https://www.rfc-editor.org\",\n  \"license\": {\n    \"identifier\": \"license\"\n  },\n  \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n  \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\",\n  \"abyss\": {\n    \"install\": {\n      \"method\": \"font\"\n    }\n  },\n  \"pre_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Install\"\n  ],\n  \"post_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Install\"\n  ],\n  \"pre_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Uninstall\"\n  ],\n  \"post_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Uninstall\"\n  ],\n  \"checkver\": {\n    \"source\": {\n      \"type\": \"git\",\n      \"host\": \"github\",\n      \"repo\": \"${TM_FILENAME_BASE/^([^.]+)\\.([^.]+).*/$1\\/$2/}$0\",\n      \"mode\": \"release\",\n      \"channel\": \"latest\"\n    }\n  },\n  \"autoupdate\": {\n    \"url\": \"{{ git.releaseBase }}/xxx-{{ version }}.zip\"\n  }\n}\n"
+      "bodyText": "{\n  \"version\": \"0.0.0\",\n  \"description\": \"描述 | Description\",\n  \"homepage\": \"https://www.rfc-editor.org\",\n  \"license\": {\n    \"identifier\": \"license\"\n  },\n  \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n  \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\",\n  \"abyss\": {\n    \"install\": {\n      \"method\": \"font\"\n    }\n  },\n  \"pre_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Install\"\n  ],\n  \"post_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Install\"\n  ],\n  \"pre_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Uninstall\"\n  ],\n  \"post_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Uninstall\"\n  ],\n  \"checkver\": {\n    \"source\": {\n      \"type\": \"git\",\n      \"host\": \"github\",\n      \"repo\": \"${TM_FILENAME_BASE/^([^.]+)\\.([^.]+).*/$1\\/$2/}$0\",\n      \"mode\": \"release\",\n      \"channel\": \"latest\"\n    }\n  },\n  \"autoupdate\": {\n    \"url\": \"{{ git.releaseBase }}/xxx-{{ version }}.zip\"\n  }\n}\n"
     },
     {
       "label": "Scoop Manifest - PowerShell Module",
       "markdownDescription": "Scoop Manifest - PowerShell Module",
-      "bodyText": "{\n  \"version\": \"0.0.0\",\n  \"description\": \"描述 | Description\",\n  \"homepage\": \"https://www.rfc-editor.org\",\n  \"license\": {\n    \"identifier\": \"license\"\n  },\n  \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n  \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\",\n  \"psmodule\": {\n    \"name\": \"$0\"\n  },\n  \"pre_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Install\"\n  ],\n  \"post_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Install\"\n  ],\n  \"pre_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Uninstall\"\n  ],\n  \"post_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Uninstall\"\n  ],\n  \"checkver\": {\n    \"source\": {\n      \"type\": \"psgallery\",\n      \"channel\": \"stable\"\n    }\n  },\n  \"autoupdate\": {\n    \"url\": \"{{ psgallery.url }}\"\n  }\n}\n"
+      "bodyText": "{\n  \"version\": \"0.0.0\",\n  \"description\": \"描述 | Description\",\n  \"homepage\": \"https://www.rfc-editor.org\",\n  \"license\": {\n    \"identifier\": \"license\"\n  },\n  \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n  \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\",\n  \"psmodule\": {\n    \"name\": \"$0\"\n  },\n  \"pre_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Install\"\n  ],\n  \"post_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Install\"\n  ],\n  \"pre_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Uninstall\"\n  ],\n  \"post_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Uninstall\"\n  ],\n  \"checkver\": {\n    \"source\": {\n      \"type\": \"psgallery\",\n      \"channel\": \"stable\"\n    }\n  },\n  \"autoupdate\": {\n    \"url\": \"{{ psgallery.url }}\"\n  }\n}\n"
     }
   ]
 }

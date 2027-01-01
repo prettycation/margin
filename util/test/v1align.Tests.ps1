@@ -152,7 +152,7 @@ try {
         Assert-False (Test-AbyssPath -Path $newTarget) 'Migrated target should be deleted by purge'
     }
 
-    Test-Case 'V1 uninstall lifecycle migrates only metadata for other legacy apps and tolerates locked data' {
+    Test-Case 'V1 uninstall lifecycle leaves other legacy apps untouched and tolerates locked data' {
         $root = Join-Path $tempRoot 'other-app-locked'
         $utilRoot = Split-Path $PSScriptRoot -Parent
         $harness = Join-Path $PSScriptRoot 'fixtures\v1-align-harness.ps1'
@@ -200,9 +200,7 @@ try {
         Assert-True (Test-AbyssLinkPointsTo -Path $privateLink -Target $otherPersistTarget) 'Other app private link should stay unchanged'
         Assert-True (Test-AbyssLinkPointsTo -Path $sharedLink -Target $sharedTarget) 'Other app shared link should stay unchanged'
         $state = Read-AbyssState -Path (Join-Path $otherVersionDir '@abgox.abyss.json')
-        Assert-Equal 1 $state['version'] 'Other app marker state should be aligned without moving data'
-        Assert-True (@($state['links']['directories'] | ForEach-Object { [string]$_['target'] }) -contains $otherPersistTarget) 'Other app marker state should keep old private target path'
-        Assert-True (@($state['links']['directories'] | ForEach-Object { [string]$_['target'] }) -contains $sharedTarget) 'Other app marker state should keep old shared target path'
+        Assert-Null $state 'Other apps must not be rewritten'
         $inUse = Get-AbyssLinksInUse -SearchRoots @($root) -SelfDir (Join-Path $root 'apps\Self.App\current')
         Assert-True $inUse.TargetPaths.Contains($otherPersistTarget) 'V2 in-use scan should see other app old private target'
         Assert-True $inUse.TargetPaths.Contains($sharedTarget) 'V2 in-use scan should see other app old shared target'

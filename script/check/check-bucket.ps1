@@ -155,6 +155,15 @@ foreach ($file in $manifestFiles) {
 $manifestNames = [string[]]@($manifests.Keys)
 [Array]::Sort($manifestNames, [System.StringComparer]::OrdinalIgnoreCase)
 
+# Explicit legacy conflicts provided by other buckets. Local IDs still require symmetry.
+$external = @{
+    'AmN.yasb.Dev' = @('yasb', 'yasb2', 'yasb-dev', 'yasb-preview', 'AmN.yasb', 'AmN.yasb.Preview')
+    'HMCL-dev.HMCL' = @('hmcl')
+    'jcardama.LeopardWM' = @('leopardwm')
+    'jolionlands.wiri' = @('wiri')
+    'prettycation.CapsLayer' = @('capslayer')
+}
+
 # Conflict rules
 foreach ($app in $manifestNames) {
     $manifest = $manifests[$app]
@@ -180,6 +189,7 @@ foreach ($app in $manifestNames) {
         $targetName = [string]$name
         if ([string]::IsNullOrWhiteSpace($targetName)) { continue }
         if (!$manifests.ContainsKey($targetName)) {
+            if ($targetName -in $external[$app]) { continue }
             Add-ValidationError "[conflict] $app references missing manifest '$targetName'"
             continue
         }

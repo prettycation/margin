@@ -474,6 +474,16 @@ function Get-AbyssLinksInUse {
             if ($selfAppDir -and [string]::Equals($appDir.TrimEnd('\', '/'), $selfAppDir.TrimEnd('\', '/'), [System.StringComparison]::OrdinalIgnoreCase)) {
                 continue
             }
+            # Unmodified v1 installations only have split snapshots.
+            $active = Get-AbyssAppCurrentDir -AppDir $appDir
+            if ($active) {
+                foreach ($kind in 'File', 'Directory') {
+                    $legacy = Read-AbyssJsonFile -Path ([IO.Path]::Combine($active, "abgox-abyss-A-New-Link$kind.json"))
+                    if (!$legacy) { continue }
+                    foreach ($p in @($legacy.LinkPaths)) { if ($p) { [void]$linkPaths.Add($p) } }
+                    foreach ($t in @($legacy.LinkTargets)) { if ($t) { [void]$targetPaths.Add($t) } }
+                }
+            }
             $stateFile = Get-AbyssAppStateFilePath -AppDir $appDir
             if (!$stateFile) { continue }
             try {
@@ -551,11 +561,16 @@ function Remove-AbyssLinks {
         $isPrivate = Test-AbyssPathPrefix -Path $p -Prefix $Dir
         if (!$isPrivate) {
             if (Test-AbyssPathInSet -Path $p -Set $inUse.LinkPaths) {
+                if ($t) { [void]$inUse.TargetPaths.Add($t) }
                 continue
             }
         }
 
         if (Test-AbyssSoftLink -Path $p) {
+            if (!$t -or !(Test-AbyssLinkPointsTo -Path $p -Target $t)) {
+                if ($t) { [void]$inUse.TargetPaths.Add($t) }
+                continue
+            }
             Microsoft.PowerShell.Utility\Write-Host (Get-AbyssMessage -Name 'link.unlinking' -Arguments @{ path = $p })
             Remove-AbyssLinkItem -Path $p
             Remove-AbyssEmptyParentDirectories -Path $p -StopAt ([System.IO.Path]::GetPathRoot($p))

@@ -2069,10 +2069,10 @@
           "$ref": "#/definitions/str_or_arr_no_all_space"
         },
         {
-          "pattern": "^abyss/.+\\..+",
+          "pattern": "^(?:margin|abyss)/.+\\..+",
           "errorMessage": "$i18n",
           "items": {
-            "pattern": "^abyss/.+\\..+",
+            "pattern": "^(?:margin|abyss)/.+\\..+",
             "errorMessage": "$i18n"
           }
         }
@@ -2106,10 +2106,10 @@
                   "$ref": "#/definitions/str_or_arr_no_all_space"
                 },
                 {
-                  "pattern": "^(?=abyss/|[^/\\\\]+$).+$",
+                  "pattern": "^(?=(?:margin|abyss|extras)/|[^/\\\\]+$).+$",
                   "errorMessage": "$i18n",
                   "items": {
-                    "pattern": "^(?=abyss/|[^/\\\\]+$).+$",
+                    "pattern": "^(?=(?:margin|abyss|extras)/|[^/\\\\]+$).+$",
                     "errorMessage": "$i18n"
                   }
                 }
@@ -2205,10 +2205,6 @@
           "title": "$i18n",
           "markdownDescription": "$i18n",
           "allOf": [
-            {
-              "not": true,
-              "errorMessage": "$i18n"
-            },
             {
               "$ref": "#/definitions/architecture_property"
             }
@@ -2609,20 +2605,12 @@
             "xxx"
           ]
         ],
-        "items": {
-          "allOf": [
-            {
-              "type": "string"
-            },
-            {
-              "$ref": "#/definitions/str_no_all_space"
-            }
-          ]
-        },
+        "items": { "type": "string" },
         "allOf": [
           {
             "items": [
               {
+                "pattern": "\\S",
                 "markdownDescription": "$i18n",
                 "examples": [
                   "app\\xxx.exe",
@@ -2634,12 +2622,13 @@
                     "errorMessage": "$i18n"
                   },
                   {
-                    "pattern": "\\.(exe|ps1|bat|cmd)$",
+                    "pattern": "\\.(exe|ps1|bat|cmd|wsb)$",
                     "errorMessage": "$i18n"
                   }
                 ]
               },
               {
+                "pattern": "\\S",
                 "markdownDescription": "$i18n",
                 "examples": [
                   "xxx",
@@ -2649,6 +2638,7 @@
               },
               {
                 "markdownDescription": "$i18n",
+                "pattern": "^$|\\S",
                 "examples": [
                   "-c xxx",
                   "--config xxx"
@@ -6400,6 +6390,7 @@
     "psmodule": {
       "$ref": "#/definitions/psmodule"
     },
+    "innosetup": { "type": "boolean" },
     "persist": {
       "$ref": "#/definitions/persist"
     },
@@ -6452,10 +6443,7 @@
               "$ref": "#/definitions/autoupdate_architecture_patch"
             },
             "32bit": {
-              "title": "$i18n",
-              "markdownDescription": "$i18n",
-              "not": true,
-              "errorMessage": "$i18n"
+              "$ref": "#/definitions/autoupdate_architecture_patch"
             }
           },
           "defaultSnippets": [
@@ -7239,7 +7227,7 @@
         "properties": {
           "url": {
             "not": {
-              "pattern": "(?i:\\.(exe|msi_?|(msix|appx)(bundle)?)$|(x|x86_|amd|arm|aarch)64|(x|i3|i6)86|win(64|32))"
+              "pattern": "(?i:\\.(msi_?|(msix|appx)(bundle)?)$|(x|x86_|amd|arm|aarch)64|(x|i3|i6)86|win(64|32))"
             },
             "errorMessage": "$i18n",
             "doNotSuggest": true

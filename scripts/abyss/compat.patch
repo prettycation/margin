@@ -1,0 +1,432 @@
+diff --git a/schema/locale/en-US.json b/schema/locale/en-US.json
+index 82b2040..0f68870 100644
+--- a/schema/locale/en-US.json
++++ b/schema/locale/en-US.json
+@@ -71,8 +71,8 @@
+   "/definitions/notes/defaultSnippets/1/markdownDescription": "Insert a bilingual note template explaining a rename caused by Scoop naming restrictions",
+   "/definitions/depends/title": "Dependencies",
+   "/definitions/depends/markdownDescription": "Required dependencies of the software.\n\n- Dependencies that are not installed are installed automatically before installation\n- Use `suggest` for optional dependencies",
+-  "/definitions/depends/allOf/1/errorMessage": "May only depend on app manifests in abyss, such as abyss/xxx.yyy",
+-  "/definitions/depends/allOf/1/items/errorMessage": "May only depend on app manifests in abyss, such as abyss/xxx.yyy",
++  "/definitions/depends/allOf/1/errorMessage": "May only depend on app manifests in margin or abyss, such as abyss/xxx.yyy",
++  "/definitions/depends/allOf/1/items/errorMessage": "May only depend on app manifests in margin or abyss, such as abyss/xxx.yyy",
+   "/definitions/suggest/title": "Suggested Dependencies",
+   "/definitions/suggest/markdownDescription": "Show optional feature suggestions to prompt users to install related software.\n\n- Each key is a feature name; the value is the software that provides it (string or array of strings). Installing any one of them satisfies the feature\n- If the software is already installed, the user will not see the suggestion",
+   "/definitions/suggest/allOf/0/errorMessage": "Empty string is not allowed for property names",
+@@ -82,12 +82,11 @@
+   "/definitions/architecture_property/defaultSnippets/0/label": "Architecture download configuration",
+   "/definitions/architecture_property/defaultSnippets/0/markdownDescription": "url and hash configuration template",
+   "/definitions/architecture/title": "Architecture Info",
+-  "/definitions/architecture/markdownDescription": "Declare download and install configuration per architecture; supports `64bit` and `arm64`; abyss does not allow `32bit`.\n\n- After declaring `architecture`, its properties override top-level properties of the same name\n- Architectures not declared do not generate corresponding install targets\n\n### Example\n\n```json\n\"architecture\": {\n  \"64bit\": {\n    \"url\": \"https://example.com/app-1.0.0-x64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  },\n  \"arm64\": {\n    \"url\": \"https://example.com/app-1.0.0-arm64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  }\n}\n```",
++  "/definitions/architecture/markdownDescription": "Declare download and install configuration per architecture; supports `64bit`, `32bit` and `arm64`.\n\n- After declaring `architecture`, its properties override top-level properties of the same name\n- Architectures not declared do not generate corresponding install targets\n\n### Example\n\n```json\n\"architecture\": {\n  \"64bit\": {\n    \"url\": \"https://example.com/app-1.0.0-x64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  },\n  \"arm64\": {\n    \"url\": \"https://example.com/app-1.0.0-arm64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  }\n}\n```",
+   "/definitions/architecture/properties/64bit/title": "64-bit",
+   "/definitions/architecture/properties/64bit/markdownDescription": "Installation configuration for 64-bit architecture.\n\n- Common architecture identifiers in URLs: `x64`, `x86_64`, `amd64`, `win64`",
+-  "/definitions/architecture/properties/32bit/title": "32-bit (unsupported)",
+-  "/definitions/architecture/properties/32bit/markdownDescription": "abyss does not allow the `32bit` architecture; use only `64bit` or `arm64`.",
+-  "/definitions/architecture/properties/32bit/allOf/0/errorMessage": "abyss does not allow the `32bit` architecture; use `64bit` or `arm64` instead",
++  "/definitions/architecture/properties/32bit/title": "32-bit",
++  "/definitions/architecture/properties/32bit/markdownDescription": "x86",
+   "/definitions/architecture/properties/arm64/title": "ARM 64-bit",
+   "/definitions/architecture/properties/arm64/markdownDescription": "Installation configuration for ARM64 architecture.\n\n- Common architecture identifiers in URLs: `arm64`, `aarch64`",
+   "/definitions/architecture/defaultSnippets/0/label": "64-bit only",
+@@ -667,9 +666,6 @@
+   "/properties/autoupdate/propertyNames/errorMessage": "Reserved fields are not allowed in autoupdate: version, hash, checkver, autoupdate; these fields are maintained by the engine or at the top level",
+   "/properties/autoupdate/properties/architecture/title": "Update by architecture",
+   "/properties/autoupdate/properties/architecture/markdownDescription": "Override install configuration by architecture.",
+-  "/properties/autoupdate/properties/architecture/properties/32bit/title": "32-bit (unsupported)",
+-  "/properties/autoupdate/properties/architecture/properties/32bit/markdownDescription": "abyss does not allow the `32bit` architecture; use only `64bit` or `arm64`.",
+-  "/properties/autoupdate/properties/architecture/properties/32bit/errorMessage": "`autoupdate.architecture` cannot use `32bit`; use only `64bit` or `arm64`",
+   "/properties/autoupdate/properties/architecture/defaultSnippets/0/label": "64bit only (GitHub Release)",
+   "/properties/autoupdate/properties/architecture/defaultSnippets/0/markdownDescription": "Configure the GitHub Release download URL for the 64bit architecture only",
+   "/properties/autoupdate/properties/architecture/defaultSnippets/1/label": "64bit + arm64 (GitHub Release)",
+diff --git a/schema/locale/zh-CN.json b/schema/locale/zh-CN.json
+index 96b7f3c..e7f985f 100644
+--- a/schema/locale/zh-CN.json
++++ b/schema/locale/zh-CN.json
+@@ -71,8 +71,8 @@
+   "/definitions/notes/defaultSnippets/1/markdownDescription": "插入由于 Scoop 命名限制而产生改名的双语说明模板",
+   "/definitions/depends/title": "依赖项",
+   "/definitions/depends/markdownDescription": "软件的必需依赖项。\n\n- 未安装的依赖会在安装前自动安装\n- 可选依赖请使用 `suggest`",
+-  "/definitions/depends/allOf/1/errorMessage": "只能依赖 abyss 中的应用清单，如 abyss/xxx.yyy",
+-  "/definitions/depends/allOf/1/items/errorMessage": "只能依赖 abyss 中的应用清单，如 abyss/xxx.yyy",
++  "/definitions/depends/allOf/1/errorMessage": "只能依赖 margin 或 abyss 中的应用清单，如 abyss/xxx.yyy",
++  "/definitions/depends/allOf/1/items/errorMessage": "只能依赖 margin 或 abyss 中的应用清单，如 abyss/xxx.yyy",
+   "/definitions/suggest/title": "建议的依赖项",
+   "/definitions/suggest/markdownDescription": "显示可选功能建议，提示用户安装相关软件。\n\n- 每个键是功能名称，值是实现该功能的软件（字符串或字符串数组）；安装任意一个即可视为功能已实现\n- 如果对应软件已安装，用户不会看到该建议",
+   "/definitions/suggest/allOf/0/errorMessage": "不允许属性名为空字符串",
+@@ -82,12 +82,11 @@
+   "/definitions/architecture_property/defaultSnippets/0/label": "架构下载配置",
+   "/definitions/architecture_property/defaultSnippets/0/markdownDescription": "url 与 hash 配置模板",
+   "/definitions/architecture/title": "架构信息",
+-  "/definitions/architecture/markdownDescription": "按架构分别声明下载与安装配置，支持 `64bit`、`arm64`；abyss 不允许 `32bit`。\n\n- 声明 `architecture` 后，其中的属性会覆盖顶层的同名属性\n- 未声明的架构不会生成对应的安装目标\n\n### 示例\n\n```json\n\"architecture\": {\n  \"64bit\": {\n    \"url\": \"https://example.com/app-1.0.0-x64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  },\n  \"arm64\": {\n    \"url\": \"https://example.com/app-1.0.0-arm64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  }\n}\n```",
++  "/definitions/architecture/markdownDescription": "按架构分别声明下载与安装配置，支持 `64bit`、`32bit` 和 `arm64`。\n\n- 声明 `architecture` 后，其中的属性会覆盖顶层的同名属性\n- 未声明的架构不会生成对应的安装目标\n\n### 示例\n\n```json\n\"architecture\": {\n  \"64bit\": {\n    \"url\": \"https://example.com/app-1.0.0-x64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  },\n  \"arm64\": {\n    \"url\": \"https://example.com/app-1.0.0-arm64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  }\n}\n```",
+   "/definitions/architecture/properties/64bit/title": "64 位",
+   "/definitions/architecture/properties/64bit/markdownDescription": "64 位架构下的安装配置。\n\n- URL 中常见的架构标识：`x64`、`x86_64`、`amd64`、`win64`",
+-  "/definitions/architecture/properties/32bit/title": "32 位（不支持）",
+-  "/definitions/architecture/properties/32bit/markdownDescription": "abyss 不允许使用 `32bit` 架构，请只使用 `64bit` 或 `arm64`。",
+-  "/definitions/architecture/properties/32bit/allOf/0/errorMessage": "abyss 不允许使用 `32bit` 架构，请改用 `64bit` 或 `arm64`",
++  "/definitions/architecture/properties/32bit/title": "32-bit",
++  "/definitions/architecture/properties/32bit/markdownDescription": "x86",
+   "/definitions/architecture/properties/arm64/title": "ARM 64 位",
+   "/definitions/architecture/properties/arm64/markdownDescription": "ARM64 架构下的安装配置。\n\n- URL 中常见的架构标识：`arm64`、`aarch64`",
+   "/definitions/architecture/defaultSnippets/0/label": "仅 64 位",
+@@ -667,9 +666,6 @@
+   "/properties/autoupdate/propertyNames/errorMessage": "autoupdate 中不允许声明保留字段：version、hash、checkver、autoupdate；这些字段由引擎或顶层维护",
+   "/properties/autoupdate/properties/architecture/title": "按架构更新",
+   "/properties/autoupdate/properties/architecture/markdownDescription": "按架构覆盖安装配置。",
+-  "/properties/autoupdate/properties/architecture/properties/32bit/title": "32 位（不支持）",
+-  "/properties/autoupdate/properties/architecture/properties/32bit/markdownDescription": "abyss 不允许使用 `32bit` 架构，请只使用 `64bit` 或 `arm64`。",
+-  "/properties/autoupdate/properties/architecture/properties/32bit/errorMessage": "`autoupdate.architecture` 不允许使用 `32bit`，请只使用 `64bit` 或 `arm64`",
+   "/properties/autoupdate/properties/architecture/defaultSnippets/0/label": "仅 64bit（GitHub Release）",
+   "/properties/autoupdate/properties/architecture/defaultSnippets/0/markdownDescription": "只配置 64bit 架构的 GitHub Release 下载地址",
+   "/properties/autoupdate/properties/architecture/defaultSnippets/1/label": "64bit + arm64（GitHub Release）",
+diff --git a/schema/src/scoop-manifest.schema.json b/schema/src/scoop-manifest.schema.json
+index 46928a0..162dd0a 100644
+--- a/schema/src/scoop-manifest.schema.json
++++ b/schema/src/scoop-manifest.schema.json
+@@ -2069,10 +2069,10 @@
+           "$ref": "#/definitions/str_or_arr_no_all_space"
+         },
+         {
+-          "pattern": "^abyss/.+\\..+",
++          "pattern": "^(?:margin|abyss)/.+\\..+",
+           "errorMessage": "$i18n",
+           "items": {
+-            "pattern": "^abyss/.+\\..+",
++            "pattern": "^(?:margin|abyss)/.+\\..+",
+             "errorMessage": "$i18n"
+           }
+         }
+@@ -2106,10 +2106,10 @@
+                   "$ref": "#/definitions/str_or_arr_no_all_space"
+                 },
+                 {
+-                  "pattern": "^(?=abyss/|[^/\\\\]+$).+$",
++                  "pattern": "^(?=(?:margin|abyss|extras)/|[^/\\\\]+$).+$",
+                   "errorMessage": "$i18n",
+                   "items": {
+-                    "pattern": "^(?=abyss/|[^/\\\\]+$).+$",
++                    "pattern": "^(?=(?:margin|abyss|extras)/|[^/\\\\]+$).+$",
+                     "errorMessage": "$i18n"
+                   }
+                 }
+@@ -2205,10 +2205,6 @@
+           "title": "$i18n",
+           "markdownDescription": "$i18n",
+           "allOf": [
+-            {
+-              "not": true,
+-              "errorMessage": "$i18n"
+-            },
+             {
+               "$ref": "#/definitions/architecture_property"
+             }
+@@ -2609,20 +2605,12 @@
+             "xxx"
+           ]
+         ],
+-        "items": {
+-          "allOf": [
+-            {
+-              "type": "string"
+-            },
+-            {
+-              "$ref": "#/definitions/str_no_all_space"
+-            }
+-          ]
+-        },
++        "items": { "type": "string" },
+         "allOf": [
+           {
+             "items": [
+               {
++                "pattern": "\\S",
+                 "markdownDescription": "$i18n",
+                 "examples": [
+                   "app\\xxx.exe",
+@@ -2634,12 +2622,13 @@
+                     "errorMessage": "$i18n"
+                   },
+                   {
+-                    "pattern": "\\.(exe|ps1|bat|cmd)$",
++                    "pattern": "\\.(exe|ps1|bat|cmd|wsb)$",
+                     "errorMessage": "$i18n"
+                   }
+                 ]
+               },
+               {
++                "pattern": "\\S",
+                 "markdownDescription": "$i18n",
+                 "examples": [
+                   "xxx",
+@@ -2649,6 +2638,7 @@
+               },
+               {
+                 "markdownDescription": "$i18n",
++                "pattern": "^$|\\S",
+                 "examples": [
+                   "-c xxx",
+                   "--config xxx"
+@@ -6400,6 +6390,7 @@
+     "psmodule": {
+       "$ref": "#/definitions/psmodule"
+     },
++    "innosetup": { "type": "boolean" },
+     "persist": {
+       "$ref": "#/definitions/persist"
+     },
+@@ -6452,10 +6443,7 @@
+               "$ref": "#/definitions/autoupdate_architecture_patch"
+             },
+             "32bit": {
+-              "title": "$i18n",
+-              "markdownDescription": "$i18n",
+-              "not": true,
+-              "errorMessage": "$i18n"
++              "$ref": "#/definitions/autoupdate_architecture_patch"
+             }
+           },
+           "defaultSnippets": [
+@@ -7239,7 +7227,7 @@
+         "properties": {
+           "url": {
+             "not": {
+-              "pattern": "(?i:\\.(exe|msi_?|(msix|appx)(bundle)?)$|(x|x86_|amd|arm|aarch)64|(x|i3|i6)86|win(64|32))"
++              "pattern": "(?i:\\.(msi_?|(msix|appx)(bundle)?)$|(x|x86_|amd|arm|aarch)64|(x|i3|i6)86|win(64|32))"
+             },
+             "errorMessage": "$i18n",
+             "doNotSuggest": true
+diff --git a/script/check/check-bucket.ps1 b/script/check/check-bucket.ps1
+index 647352a..07c1250 100644
+--- a/script/check/check-bucket.ps1
++++ b/script/check/check-bucket.ps1
+@@ -155,6 +155,15 @@ foreach ($file in $manifestFiles) {
+ $manifestNames = [string[]]@($manifests.Keys)
+ [Array]::Sort($manifestNames, [System.StringComparer]::OrdinalIgnoreCase)
+ 
++# Explicit legacy conflicts provided by other buckets. Local IDs still require symmetry.
++$external = @{
++    'AmN.yasb.Dev' = @('yasb', 'yasb2', 'yasb-dev', 'yasb-preview', 'AmN.yasb', 'AmN.yasb.Preview')
++    'HMCL-dev.HMCL' = @('hmcl')
++    'jcardama.LeopardWM' = @('leopardwm')
++    'jolionlands.wiri' = @('wiri')
++    'prettycation.CapsLayer' = @('capslayer')
++}
++
+ # Conflict rules
+ foreach ($app in $manifestNames) {
+     $manifest = $manifests[$app]
+@@ -180,6 +189,7 @@ foreach ($app in $manifestNames) {
+         $targetName = [string]$name
+         if ([string]::IsNullOrWhiteSpace($targetName)) { continue }
+         if (!$manifests.ContainsKey($targetName)) {
++            if ($targetName -in $external[$app]) { continue }
+             Add-ValidationError "[conflict] $app references missing manifest '$targetName'"
+             continue
+         }
+diff --git a/util/1.ps1 b/util/1.ps1
+index 640d316..3219a8c 100644
+--- a/util/1.ps1
++++ b/util/1.ps1
+@@ -1,17 +1 @@
+ . $PSScriptRoot\version\1\load.ps1
+-
+-$roots = @($scoopdir)
+-if ($globaldir -and $globaldir -ne $scoopdir) { $roots += $globaldir }
+-$old = '. $bucketsdir\\$bucket\\script\\utils.ps1', '. $bucketsdir\\$bucket\\bin\\utils.ps1', '. $bucketsdir\\$bucket\\util\\1.ps1'
+-foreach ($root in $roots) {
+-    Get-ChildItem -LiteralPath "$root\apps" -Depth 2 -File -Filter 'manifest.json' -ErrorAction SilentlyContinue |
+-    ForEach-Object {
+-        $filePath = $_.FullName
+-        $text = [System.IO.File]::ReadAllText($filePath)
+-        $has = $old | Where-Object { $text -like "*$_*" }
+-        if ($has) {
+-            $old | ForEach-Object { $text = $text.Replace($_, '. $bucketsdir\\$bucket\\util\\_.ps1') }
+-            [System.IO.File]::WriteAllText($filePath, $text)
+-        }
+-    }
+-}
+diff --git a/util/test/v1align.Tests.ps1 b/util/test/v1align.Tests.ps1
+index 3ab263a..542c0e9 100644
+--- a/util/test/v1align.Tests.ps1
++++ b/util/test/v1align.Tests.ps1
+@@ -152,7 +152,7 @@ try {
+         Assert-False (Test-AbyssPath -Path $newTarget) 'Migrated target should be deleted by purge'
+     }
+ 
+-    Test-Case 'V1 uninstall lifecycle migrates only metadata for other legacy apps and tolerates locked data' {
++    Test-Case 'V1 uninstall lifecycle leaves other legacy apps untouched and tolerates locked data' {
+         $root = Join-Path $tempRoot 'other-app-locked'
+         $utilRoot = Split-Path $PSScriptRoot -Parent
+         $harness = Join-Path $PSScriptRoot 'fixtures\v1-align-harness.ps1'
+@@ -200,9 +200,7 @@ try {
+         Assert-True (Test-AbyssLinkPointsTo -Path $privateLink -Target $otherPersistTarget) 'Other app private link should stay unchanged'
+         Assert-True (Test-AbyssLinkPointsTo -Path $sharedLink -Target $sharedTarget) 'Other app shared link should stay unchanged'
+         $state = Read-AbyssState -Path (Join-Path $otherVersionDir '@abgox.abyss.json')
+-        Assert-Equal 1 $state['version'] 'Other app marker state should be aligned without moving data'
+-        Assert-True (@($state['links']['directories'] | ForEach-Object { [string]$_['target'] }) -contains $otherPersistTarget) 'Other app marker state should keep old private target path'
+-        Assert-True (@($state['links']['directories'] | ForEach-Object { [string]$_['target'] }) -contains $sharedTarget) 'Other app marker state should keep old shared target path'
++        Assert-Null $state 'Other apps must not be rewritten'
+         $inUse = Get-AbyssLinksInUse -SearchRoots @($root) -SelfDir (Join-Path $root 'apps\Self.App\current')
+         Assert-True $inUse.TargetPaths.Contains($otherPersistTarget) 'V2 in-use scan should see other app old private target'
+         Assert-True $inUse.TargetPaths.Contains($sharedTarget) 'V2 in-use scan should see other app old shared target'
+diff --git a/util/version/1/file.ps1 b/util/version/1/file.ps1
+index a85fd5d..b6964e8 100644
+--- a/util/version/1/file.ps1
++++ b/util/version/1/file.ps1
+@@ -903,15 +903,16 @@ function A-Remove-Link {
+             if ($LinkPaths.Count -gt 0) { $order = 0..($LinkPaths.Count - 1) | Sort-Object { A-Get-LinkDepth $LinkPaths[$_] } -Descending }
+             foreach ($i in $order) {
+                 $p = $LinkPaths[$i]
+-                $overlap = $false
++                # Consult both legacy snapshots and unified link state.
++                if ($null -eq $linksInUse) { $linksInUse = A-Get-LinksInUse }
+                 if (!(A-Test-PathPrefix $p $dir)) {
+-                    if ($null -eq $linksInUse) { $linksInUse = A-Get-LinksInUse }
+                     if ($linksInUse -and $linksInUse.Contains($p)) { continue } # 他家正用：链和数据都留
+-                    $overlap = A-Test-LinkOverlap $p $linksInUse
++                    if (A-Test-LinkOverlap $p $linksInUse) { continue }
+                 }
+                 $t = if ($LinkTargets -and $i -lt $LinkTargets.Count) { $LinkTargets[$i] } else { $null }
+                 if (A-Test-SoftLink $p) {
+                     try {
++                        if (!$t -or !(A-Test-LinkPointsTo $p $t)) { continue }
+                         Write-Host "Unlinking $p"
+                         A-Remove-LinkItem $p
+                         A-Remove-EmptyDirectory $p ([System.IO.Path]::GetPathRoot($p))
+@@ -920,7 +921,8 @@ function A-Remove-Link {
+                         error $_.Exception.Message
+                     }
+                 }
+-                if (!$t -or $overlap -or !(A-Test-Path $t)) { continue }
++                if (!$t -or !(A-Test-Path $t)) { continue }
++                if ($linksInUse -and ($linksInUse.Contains($t) -or (A-Test-LinkOverlap $t $linksInUse))) { continue }
+                 if ($purge) {
+                     try {
+                         Write-Host "Removing $t"
+@@ -957,12 +959,17 @@ function A-Get-LinksInUse {
+         foreach ($appDir in $appDirs) {
+             if ([System.String]::Equals($appDir, $selfDir, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+             $currentDir = A-Get-AppCurrentDir $appDir
++            $state = A-Read-V2AlignJson ([IO.Path]::Combine($currentDir, '@abgox.abyss.json'))
++            foreach ($entry in @($state.links.files) + @($state.links.directories)) {
++                if ($entry.path) { [void]$inUse.Add($entry.path) }
++                if ($entry.target) { [void]$inUse.Add($entry.target) }
++            }
+             foreach ($snap in $snapNames) {
+                 $snapFile = [System.IO.Path]::Combine($currentDir, $snap)
+                 if (![System.IO.File]::Exists($snapFile)) { continue }
+                 try { $json = [System.IO.File]::ReadAllText($snapFile) } catch { continue }
+                 try { $data = $json | ConvertFrom-Json -ErrorAction Stop } catch { continue }
+-                foreach ($p in @($data.LinkPaths)) {
++                foreach ($p in @($data.LinkPaths) + @($data.LinkTargets)) {
+                     if ($p) { $null = $inUse.Add($p) }
+                 }
+             }
+@@ -1176,6 +1183,7 @@ function A-Migrate-V2AlignRoot {
+         if (!$activeDir) { continue }
+ 
+         $isCurrentApp = $CurrentAppDir -and [string]::Equals($appDir.TrimEnd('\', '/'), $CurrentAppDir.TrimEnd('\', '/'), [System.StringComparison]::OrdinalIgnoreCase)
++        if (!$isCurrentApp) { continue }
+         $statePath = [System.IO.Path]::Combine($activeDir, '@abgox.abyss.json')
+         if (A-Test-File $statePath) {
+             $existingState = A-Read-V2AlignJson $statePath
+@@ -1337,11 +1345,25 @@ function A-Complete-V2Migration {
+     $replacements = @{}
+     $snapshotPaths = @{}
+ 
++    $inUse = A-Get-LinksInUse
+     foreach ($move in @($plan.moves)) {
+         if (!$move) { continue }
+         $source = [string]$move.source
+         $destination = [string]$move.destination
+         if (!$source -or !$destination) { continue }
++        $linkPath = [string]$move.linkPath
++        if ($linkPath -and (A-Test-SoftLink $linkPath) -and !(A-Test-LinkPointsTo $linkPath $source)) {
++            Write-Warning "Skipping migration of redirected link: $linkPath"
++            continue
++        }
++        $shared = $false
++        foreach ($path in @($source, $destination, $linkPath)) {
++            if ($path -and ($inUse.Contains($path) -or (A-Test-LinkOverlap $path $inUse))) { $shared = $true }
++        }
++        if ($shared) {
++            Write-Warning "Skipping migration of shared data: $source"
++            continue
++        }
+         if ($move.snapshotPath) { $snapshotPaths[[string]$move.snapshotPath] = $true }
+         if (A-Test-Path $source) {
+             try {
+@@ -1355,7 +1377,6 @@ function A-Complete-V2Migration {
+         if (!(A-Test-Path $destination)) { continue }
+ 
+         $replacements[$source] = $destination
+-        $linkPath = [string]$move.linkPath
+         if ($linkPath -and (A-Test-SoftLink $linkPath)) {
+             A-Repoint-V2AlignLink -LinkPath $linkPath -NewTarget $destination
+         }
+diff --git a/util/version/1/load.ps1 b/util/version/1/load.ps1
+index 071df23..a23df7d 100644
+--- a/util/version/1/load.ps1
++++ b/util/version/1/load.ps1
+@@ -1 +1,7 @@
+ foreach ($_ in 'core', 'file', 'installer', 'lifecycle', 'scoop', 'system', 'var') { . $PSScriptRoot\$_.ps1 }
++
++function script:A-Load-UnicodeShortcut {
++    if (-not ('Margin.UnicodeShortcut' -as [type])) {
++        Add-Type -Path "$PSScriptRoot\..\..\..\extra\srbbj.SharpInput\UnicodeShortcut.cs" -ErrorAction Stop
++    }
++}
+diff --git a/util/version/1/var.ps1 b/util/version/1/var.ps1
+index bbdac29..f8c5ebf 100644
+--- a/util/version/1/var.ps1
++++ b/util/version/1/var.ps1
+@@ -23,10 +23,6 @@
+ }
+ 
+ if ($env:GITHUB_ACTIONS) { $VerbosePreference = 'SilentlyContinue' } else { Microsoft.PowerShell.Utility\Write-Host }
+-if ($bucket) {
+-    if ($scoopdir -and $scoopdir -ne $scoopConfig.root_path) { scoop config root_path $scoopdir }
+-    if ($global -and $globaldir -and $globaldir -ne $scoopConfig.global_path) { scoop config global_path $globaldir }
+-}
+ 
+ # https://abyss.abgox.com/docs/features/extras#abgox-abyss-app-uninstall-action
+ $_ = $scoopConfig.'abgox-abyss-app-uninstall-action'
+diff --git a/util/version/2/internal/link.ps1 b/util/version/2/internal/link.ps1
+index 098eb43..431d36c 100644
+--- a/util/version/2/internal/link.ps1
++++ b/util/version/2/internal/link.ps1
+@@ -474,6 +474,16 @@ function Get-AbyssLinksInUse {
+             if ($selfAppDir -and [string]::Equals($appDir.TrimEnd('\', '/'), $selfAppDir.TrimEnd('\', '/'), [System.StringComparison]::OrdinalIgnoreCase)) {
+                 continue
+             }
++            # Unmodified v1 installations only have split snapshots.
++            $active = Get-AbyssAppCurrentDir -AppDir $appDir
++            if ($active) {
++                foreach ($kind in 'File', 'Directory') {
++                    $legacy = Read-AbyssJsonFile -Path ([IO.Path]::Combine($active, "abgox-abyss-A-New-Link$kind.json"))
++                    if (!$legacy) { continue }
++                    foreach ($p in @($legacy.LinkPaths)) { if ($p) { [void]$linkPaths.Add($p) } }
++                    foreach ($t in @($legacy.LinkTargets)) { if ($t) { [void]$targetPaths.Add($t) } }
++                }
++            }
+             $stateFile = Get-AbyssAppStateFilePath -AppDir $appDir
+             if (!$stateFile) { continue }
+             try {
+@@ -551,11 +561,16 @@ function Remove-AbyssLinks {
+         $isPrivate = Test-AbyssPathPrefix -Path $p -Prefix $Dir
+         if (!$isPrivate) {
+             if (Test-AbyssPathInSet -Path $p -Set $inUse.LinkPaths) {
++                if ($t) { [void]$inUse.TargetPaths.Add($t) }
+                 continue
+             }
+         }
+ 
+         if (Test-AbyssSoftLink -Path $p) {
++            if (!$t -or !(Test-AbyssLinkPointsTo -Path $p -Target $t)) {
++                if ($t) { [void]$inUse.TargetPaths.Add($t) }
++                continue
++            }
+             Microsoft.PowerShell.Utility\Write-Host (Get-AbyssMessage -Name 'link.unlinking' -Arguments @{ path = $p })
+             Remove-AbyssLinkItem -Path $p
+             Remove-AbyssEmptyParentDirectories -Path $p -StopAt ([System.IO.Path]::GetPathRoot($p))
