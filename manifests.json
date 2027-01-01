@@ -1,5 +1,5 @@
 {
-  "count": 34,
+  "count": 35,
   "manifests": [
     {
       "id": "akiirui.mpv-handler",
@@ -49,6 +49,15 @@
       "status": "active",
       "tags": [
         "Persist"
+      ]
+    },
+    {
+      "id": "harry0703.MangoDisk",
+      "homepage": "https://mangodisk.app",
+      "description": "磁盘清理与存储空间分析工具，包含桌面应用和命令行工具 | Disk cleanup and storage analysis for the desktop and command line",
+      "status": "active",
+      "tags": [
+        "Link"
       ]
     },
     {
