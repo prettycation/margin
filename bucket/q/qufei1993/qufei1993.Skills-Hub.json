@@ -1,59 +1,68 @@
 {
-    "version": "1.2.2",
-    "description": "集中管理智能体技能并同步到多个命令行工具的桌面应用 | A cross-platform desktop app to manage Agent Skills in one place and sync them to multiple AI coding tools’ global skills directories — “Install once, sync everywhere”.",
-    "homepage": "https://github.com/qufei1993/skills-hub",
-    "license": "MIT",
-    "architecture": {
-        "64bit": {
-            "url": "https://github.com/qufei1993/skills-hub/releases/download/v1.2.2/Skills-Hub-v1.2.2-Windows-x64.exe#/dl.7z",
-            "hash": "4eb4940048cc095fbe14101dcd031acc2f4971f4263eab0050e46176b6ac2d7d"
-        }
-    },
-    "extract_to": "app",
-    "bin": [
-        [
-            "app\\app.exe",
-            "skillshub"
-        ]
-    ],
-    "shortcuts": [
-        [
-            "app\\app.exe",
-            "Skills Hub"
-        ]
-    ],
-    "pre_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Install"
-    ],
-    "post_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "$pluginDir = Join-Path $dir 'app\\$PLUGINSDIR'",
-        "if (Test-Path -LiteralPath $pluginDir) { Remove-Item -LiteralPath $pluginDir -Force -Recurse }",
-        "A-Complete-Install"
-    ],
-    "pre_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Uninstall"
-    ],
-    "post_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Uninstall"
-    ],
-    "checkver": {
-        "url": "https://api.github.com/repos/qufei1993/skills-hub/releases/latest",
-        "jsonpath": "$.tag_name",
-        "regex": "^v([\\d.]+)$"
-    },
-    "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://github.com/qufei1993/skills-hub/releases/download/v$version/Skills-Hub-v$version-Windows-x64.exe#/dl.7z"
-            }
-        }
+  "version": "1.2.2",
+  "description": "集中管理智能体技能并同步到多个命令行工具的桌面应用 | A cross-platform desktop app to manage Agent Skills in one place and sync them to multiple AI coding tools’ global skills directories — “Install once, sync everywhere”",
+  "homepage": "https://github.com/qufei1993/skills-hub",
+  "license": {
+    "identifier": "MIT"
+  },
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/qufei1993/skills-hub/releases/download/v1.2.2/Skills-Hub-v1.2.2-Windows-x64.exe#/dl.7z",
+      "hash": "4eb4940048cc095fbe14101dcd031acc2f4971f4263eab0050e46176b6ac2d7d"
     }
+  },
+  "extract_to": "app",
+  "bin": [
+    [
+      "app\\app.exe",
+      "skillshub"
+    ]
+  ],
+  "shortcuts": [
+    [
+      "app\\app.exe",
+      "Skills Hub"
+    ]
+  ],
+  "pre_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Install"
+  ],
+  "post_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "$pluginDir = Join-Path $dir 'app\\$PLUGINSDIR'",
+    "if (Test-Path -LiteralPath $pluginDir) { Remove-Item -LiteralPath $pluginDir -Force -Recurse }",
+    "A-Complete-Install"
+  ],
+  "pre_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Uninstall"
+  ],
+  "post_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Uninstall"
+  ],
+  "checkver": {
+    "source": {
+      "type": "git",
+      "host": "github",
+      "repo": "qufei1993/skills-hub",
+      "mode": "release",
+      "channel": "latest"
+    },
+    "extract": {
+      "regex": "^v([\\d.]+)$"
+    }
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "{{ git.releaseBase }}/Skills-Hub-v{{ version }}-Windows-x64.exe#/dl.7z"
+      }
+    }
+  }
 }

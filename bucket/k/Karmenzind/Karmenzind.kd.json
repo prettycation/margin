@@ -1,42 +1,52 @@
 {
-    "version": "0.1.0",
-    "description": "命令行词典 | A command-line dictionary",
-    "homepage": "https://github.com/Karmenzind/kd",
-    "license": "MIT",
-    "architecture": {
-        "64bit": {
-            "url": "https://github.com/Karmenzind/kd/releases/download/v0.1.0/kd_windows_amd64.exe#/kd.exe",
-            "hash": "07da5fe509ff21719af20ba70e9acc4d7e3f38333daf4163a9c1f933c73aae3a"
-        }
-    },
-    "extract_to": "app",
-    "bin": "app\\kd.exe",
-    "pre_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Install"
-    ],
-    "post_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Install"
-    ],
-    "pre_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Uninstall"
-    ],
-    "post_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Uninstall"
-    ],
-    "checkver": "github",
-    "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://github.com/Karmenzind/kd/releases/download/v$version/kd_windows_amd64.exe#/kd.exe"
-            }
-        }
+  "version": "0.1.0",
+  "description": "命令行词典 | A command-line dictionary",
+  "homepage": "https://github.com/Karmenzind/kd",
+  "license": {
+    "identifier": "MIT"
+  },
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/Karmenzind/kd/releases/download/v0.1.0/kd_windows_amd64.exe#/kd.exe",
+      "hash": "07da5fe509ff21719af20ba70e9acc4d7e3f38333daf4163a9c1f933c73aae3a"
     }
+  },
+  "extract_to": "app",
+  "bin": "app\\kd.exe",
+  "pre_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Install"
+  ],
+  "post_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Install"
+  ],
+  "pre_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Uninstall"
+  ],
+  "post_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Uninstall"
+  ],
+  "checkver": {
+    "source": {
+      "type": "git",
+      "host": "github",
+      "repo": "Karmenzind/kd",
+      "mode": "release",
+      "channel": "latest"
+    }
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "{{ git.releaseBase }}/kd_windows_amd64.exe#/kd.exe"
+      }
+    }
+  }
 }

@@ -1,77 +1,85 @@
 {
-    "version": "0.15.2",
-    "description": "一款基于 Rust 和 GPUI 的快速 Windows 文件管理器 | A fast Windows file explorer built with Rust and GPUI",
-    "homepage": "https://github.com/Koimsurai/Arke",
-    "license": "AGPL-3.0-only",
-    "notes_cn": "卸载时若需清理系统组件，请允许管理员授权；取消授权会中止卸载。",
-    "notes": "If uninstalling requires administrator approval to remove system components, allow it; declining aborts uninstall.",
-    "architecture": {
-        "64bit": {
-            "url": "https://github.com/Koimsurai/Arke/releases/download/v0.15.2/arke-0.15.2.exe#/arke.exe",
-            "hash": "76e37c4e9deba407470cc51fe8dad23609e622340f9c1f2379cfb150fdb2aa03"
-        },
-        "arm64": {
-            "url": "https://github.com/Koimsurai/Arke/releases/download/v0.15.2/arke-0.15.2-arm64.exe#/arke.exe",
-            "hash": "577bd34571bd21c3ddc859735e8c3a189f9e92cfbe694412ec66d9d012580a91"
-        }
+  "version": "0.15.2",
+  "description": "一款基于 Rust 和 GPUI 的快速 Windows 文件管理器 | A fast Windows file explorer built with Rust and GPUI",
+  "homepage": "https://github.com/Koimsurai/Arke",
+  "license": {
+    "identifier": "AGPL-3.0"
+  },
+  "notes": [
+    "<!-- abyss:zh -->",
+    "卸载时若需清理系统组件，请允许管理员授权；取消授权会中止卸载。",
+    "<!-- abyss:en -->",
+    "If uninstalling requires administrator approval to remove system components, allow it; declining aborts uninstall."
+  ],
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/Koimsurai/Arke/releases/download/v0.15.2/arke-0.15.2.exe#/arke.exe",
+      "hash": "76e37c4e9deba407470cc51fe8dad23609e622340f9c1f2379cfb150fdb2aa03"
     },
-    "bin": "arke.exe",
-    "shortcuts": [
-        [
-            "arke.exe",
-            "Arke"
-        ]
-    ],
-    "link": [
-        "$env:AppData\\Arke",
-        "$env:LocalAppData\\Arke"
-    ],
-    "pre_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Install"
-    ],
-    "post_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Install",
-        "if ($cmd -eq 'update') {",
-        "    & \"$bucketsdir\\$bucket\\extra\\$app\\arke-maintenance.ps1\" -Operation Refresh -Executable \"$dir\\arke.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture)",
-        "}"
-    ],
-    "pre_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Uninstall",
-        "if ($cmd -eq 'uninstall') {",
-        "    & \"$bucketsdir\\$bucket\\extra\\$app\\arke-maintenance.ps1\" -Operation Remove -Executable \"$dir\\arke.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture)",
-        "} else {",
-        "    A-Stop-Process",
-        "}",
-        "A-Remove-Link"
-    ],
-    "post_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Uninstall"
-    ],
-    "checkver": {
-        "github": "https://github.com/Koimsurai/Arke"
-    },
-    "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version.exe#/arke.exe",
-                "hash": {
-                    "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version.exe.sha256"
-                }
-            },
-            "arm64": {
-                "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version-arm64.exe#/arke.exe",
-                "hash": {
-                    "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version-arm64.exe.sha256"
-                }
-            }
-        }
+    "arm64": {
+      "url": "https://github.com/Koimsurai/Arke/releases/download/v0.15.2/arke-0.15.2-arm64.exe#/arke.exe",
+      "hash": "577bd34571bd21c3ddc859735e8c3a189f9e92cfbe694412ec66d9d012580a91"
     }
+  },
+  "extract_to": "app",
+  "bin": "app\\arke.exe",
+  "shortcuts": [
+    [
+      "app\\arke.exe",
+      "Arke"
+    ]
+  ],
+  "abyss": {
+    "link": [
+      "$env:APPDATA\\Arke",
+      "$env:LOCALAPPDATA\\Arke"
+    ]
+  },
+  "pre_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Install"
+  ],
+  "post_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Install",
+    "if ($cmd -eq 'update') {",
+    "    & \"$bucketsdir\\$bucket\\extra\\$app\\arke-maintenance.ps1\" -Operation Refresh -Executable \"$dir\\app\\arke.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture)",
+    "}"
+  ],
+  "pre_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "if ($cmd -eq 'uninstall') {",
+    "    & \"$bucketsdir\\$bucket\\extra\\$app\\arke-maintenance.ps1\" -Operation Remove -Executable \"$dir\\app\\arke.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture)",
+    "} else {",
+    "    A-Stop-Process",
+    "}",
+    "A-Start-Uninstall"
+  ],
+  "post_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Uninstall"
+  ],
+  "checkver": {
+    "source": {
+      "type": "git",
+      "host": "github",
+      "repo": "Koimsurai/Arke",
+      "mode": "release",
+      "channel": "latest"
+    }
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "{{ git.releaseBase }}/arke-{{ version }}.exe#/arke.exe"
+      },
+      "arm64": {
+        "url": "{{ git.releaseBase }}/arke-{{ version }}-arm64.exe#/arke.exe"
+      }
+    }
+  }
 }

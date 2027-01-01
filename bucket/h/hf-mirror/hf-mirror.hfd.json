@@ -1,50 +1,42 @@
 {
-    "version": "nightly",
-    "description": "Hugging Face 模型下载工具 | Huggingface Model Downloader",
-    "homepage": "https://hf-mirror.com/",
-    "license": "Freeware",
-    "architecture": {
-        "64bit": {
-            "url": "https://hf-mirror.com/hfd/hfd.sh"
-        }
-    },
-    "extract_to": "app",
-    "env_set": {
-        "HF_ENDPOINT": "https://hf-mirror.com"
-    },
-    "bin": [
-        [
-            "sh",
-            "hfd",
-            "$dir\\app\\hfd.sh"
-        ]
-    ],
-    "pre_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Ensure-Directory \"$dir\\app\"",
-        "Move-Item -LiteralPath \"$dir\\hfd.sh\" -Destination \"$dir\\app\\hfd.sh\" -ErrorAction Stop",
-        "A-Start-Install"
-    ],
-    "post_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Install"
-    ],
-    "pre_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Uninstall"
-    ],
-    "post_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Uninstall"
-    ],
-    "autoupdate": {
-        "url": "https://hf-mirror.com/hfd/hfd.sh",
-        "hash": {
-            "mode": "download"
-        }
+  "version": "nightly",
+  "description": "Hugging Face 模型下载工具 | Huggingface Model Downloader",
+  "homepage": "https://hf-mirror.com",
+  "license": {
+    "identifier": "Freeware"
+  },
+  "architecture": {
+    "64bit": {
+      "url": "https://hf-mirror.com/hfd/hfd.sh",
+      "hash": "b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0"
     }
+  },
+  "extract_to": "app",
+  "env_set": {
+    "HF_ENDPOINT": "https://hf-mirror.com"
+  },
+  "bin": "app\\hfd.cmd",
+  "pre_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Ensure-Directory \"$dir\\app\"",
+    "Move-Item -LiteralPath \"$dir\\hfd.sh\" -Destination \"$dir\\app\\hfd.sh\" -ErrorAction Stop",
+    "@('@echo off', 'sh \"%~dp0hfd.sh\" %*', 'exit /b %errorlevel%') | Set-Content -LiteralPath \"$dir\\app\\hfd.cmd\" -Encoding Ascii",
+    "A-Start-Install"
+  ],
+  "post_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Install"
+  ],
+  "pre_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Uninstall"
+  ],
+  "post_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Uninstall"
+  ]
 }

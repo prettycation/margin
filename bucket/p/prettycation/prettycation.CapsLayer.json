@@ -1,62 +1,71 @@
 {
-    "version": "2026.12.31.185819",
-    "description": "我的 Windows 快捷键合集 | My personal collection of Windows keyboard shortcuts",
-    "homepage": "https://github.com/prettycation/CapsLayer",
-    "license": "MIT AND GPL-2.0-or-later",
-    "notes_cn": [
-        "运行 'capslayer' 打开快捷键面板。关闭面板后程序会留在托盘。",
-        "更新前请从托盘退出 CapsLayer。卸载前如已启用“登录时启动”，请先在托盘菜单中关闭。"
-    ],
-    "notes": [
-        "Run 'capslayer' to open the shortcut panel. Closing the panel keeps CapsLayer in the tray.",
-        "Exit CapsLayer from the tray before updating. If you enabled launch at sign-in, turn it off in the tray menu before uninstalling."
-    ],
-    "url": "https://github.com/prettycation/CapsLayer/archive/152ef4ed596e744e17235f72848f3bee5fc9447f.zip",
-    "hash": "dac39776ac9b68b3725f48ecb31d28763836ff12382af8b1d4e4b95e65e840d3",
-    "extract_dir": "CapsLayer-152ef4ed596e744e17235f72848f3bee5fc9447f",
-    "extract_to": "app",
-    "bin": "app\\CapsLayer.cmd",
-    "shortcuts": [
-        [
-            "app\\CapsLayer.cmd",
-            "CapsLayer",
-            "",
-            "app\\assets\\active.ico"
-        ]
-    ],
-    "pre_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Install"
-    ],
-    "post_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Install"
-    ],
-    "pre_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Uninstall",
-        "A-Stop-Process"
-    ],
-    "post_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Uninstall"
-    ],
-    "checkver": {
-        "commit": {
-            "branch": "main",
-            "format": "date"
-        }
-    },
-    "autoupdate": {
-        "url": "https://github.com/prettycation/CapsLayer/archive/$matchSha.zip",
-        "extract_dir": "CapsLayer-$matchSha"
-    },
-    "conflicts": [
-        "capslayer",
-        "prettycation.CapsLayer"
+  "version": "2026.12.31.185819",
+  "description": "我的 Windows 快捷键合集 | My personal collection of Windows keyboard shortcuts",
+  "homepage": "https://github.com/prettycation/CapsLayer",
+  "license": {
+    "identifier": "MIT AND GPL-2.0-or-later"
+  },
+  "notes": [
+    "<!-- abyss:zh -->",
+    "运行 'capslayer' 打开快捷键面板。关闭面板后程序会留在托盘。",
+    "更新前请从托盘退出 CapsLayer。卸载前如已启用“登录时启动”，请先在托盘菜单中关闭。",
+    "<!-- abyss:en -->",
+    "Run 'capslayer' to open the shortcut panel. Closing the panel keeps CapsLayer in the tray.",
+    "Exit CapsLayer from the tray before updating. If you enabled launch at sign-in, turn it off in the tray menu before uninstalling."
+  ],
+  "url": "https://github.com/prettycation/CapsLayer/archive/152ef4ed596e744e17235f72848f3bee5fc9447f.zip",
+  "hash": "dac39776ac9b68b3725f48ecb31d28763836ff12382af8b1d4e4b95e65e840d3",
+  "extract_dir": "CapsLayer-152ef4ed596e744e17235f72848f3bee5fc9447f",
+  "extract_to": "app",
+  "bin": "app\\CapsLayer.cmd",
+  "shortcuts": [
+    [
+      "app\\CapsLayer.cmd",
+      "CapsLayer",
+      "",
+      "app\\assets\\active.ico"
     ]
+  ],
+  "abyss": {
+    "conflict": [
+      "capslayer",
+      "prettycation.CapsLayer"
+    ],
+    "uninstall": {
+      "stop_process": true
+    }
+  },
+  "pre_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Install"
+  ],
+  "post_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Install"
+  ],
+  "pre_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Uninstall"
+  ],
+  "post_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Uninstall"
+  ],
+  "checkver": {
+    "source": {
+      "type": "git",
+      "host": "github",
+      "repo": "prettycation/CapsLayer",
+      "mode": "commit",
+      "branch": "main"
+    }
+  },
+  "autoupdate": {
+    "url": "https://github.com/prettycation/CapsLayer/archive/{{ git.sha }}.zip",
+    "extract_dir": "CapsLayer-{{ git.sha }}"
+  }
 }

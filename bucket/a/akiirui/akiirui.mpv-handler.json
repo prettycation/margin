@@ -1,53 +1,60 @@
 {
-    "version": "0.4.3",
-    "description": "使用 mpv 播放网页中的音视频 | Play videos and songs on the website with mpv player without any background service",
-    "homepage": "https://github.com/akiirui/mpv-handler",
-    "license": "MIT",
-    "notes_cn": [
-        "以管理员身份运行 $dir\\app\\handler-install.bat 注册协议。",
-        "以管理员身份运行 $dir\\app\\handler-uninstall.bat 注销协议。"
-    ],
-    "notes": [
-        "Run '$dir\\app\\handler-install.bat' as Administrator to register the protocol of mpv-handler.",
-        "Run '$dir\\app\\handler-uninstall.bat' as Administrator to Unregister the protocol of mpv-handler."
-    ],
-    "architecture": {
-        "64bit": {
-            "url": "https://github.com/akiirui/mpv-handler/releases/download/v0.4.3/mpv-handler-windows-amd64.zip",
-            "hash": "sha512:7bb50cc85e8b987c5ccd1c892a4adef0f5531a311c5daacea7a6884ab19b32a4802087791855e58d496bd7b69fe1c855578582ca68cd33f183bc60304124005e"
-        }
-    },
-    "extract_to": "app",
-    "bin": "app\\mpv-handler.exe",
-    "pre_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Install"
-    ],
-    "post_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Install"
-    ],
-    "pre_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Uninstall"
-    ],
-    "post_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Uninstall"
-    ],
-    "checkver": "github",
-    "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://github.com/akiirui/mpv-handler/releases/download/v$version/mpv-handler-windows-amd64.zip"
-            }
-        },
-        "hash": {
-            "url": "$baseurl/sha512sum"
-        }
+  "version": "0.4.3",
+  "description": "使用 mpv 播放网页中的音视频 | Play videos and songs on the website with mpv player without any background service",
+  "homepage": "https://github.com/akiirui/mpv-handler",
+  "license": {
+    "identifier": "MIT"
+  },
+  "notes": [
+    "<!-- abyss:zh -->",
+    "以管理员身份运行 $dir\\app\\handler-install.bat 注册协议。",
+    "以管理员身份运行 $dir\\app\\handler-uninstall.bat 注销协议。",
+    "<!-- abyss:en -->",
+    "Run '$dir\\app\\handler-install.bat' as Administrator to register the protocol of mpv-handler.",
+    "Run '$dir\\app\\handler-uninstall.bat' as Administrator to Unregister the protocol of mpv-handler."
+  ],
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/akiirui/mpv-handler/releases/download/v0.4.3/mpv-handler-windows-amd64.zip",
+      "hash": "sha512:7bb50cc85e8b987c5ccd1c892a4adef0f5531a311c5daacea7a6884ab19b32a4802087791855e58d496bd7b69fe1c855578582ca68cd33f183bc60304124005e"
     }
+  },
+  "extract_to": "app",
+  "bin": "app\\mpv-handler.exe",
+  "pre_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Install"
+  ],
+  "post_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Install"
+  ],
+  "pre_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Uninstall"
+  ],
+  "post_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Uninstall"
+  ],
+  "checkver": {
+    "source": {
+      "type": "git",
+      "host": "github",
+      "repo": "akiirui/mpv-handler",
+      "mode": "release",
+      "channel": "latest"
+    }
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "{{ git.releaseBase }}/mpv-handler-windows-amd64.zip"
+      }
+    }
+  }
 }
