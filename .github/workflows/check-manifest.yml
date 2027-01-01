@@ -3,7 +3,7 @@ name: Check Manifest
 on:
   pull_request:
   push:
-    branches: [master, main, refactor/abyss-native]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -15,17 +15,19 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - name: Install schema validator
-        run: |
-          python3 -m venv "$RUNNER_TEMP/margin-venv"
-          "$RUNNER_TEMP/margin-venv/bin/python" -m pip install jsonschema==4.25.1
-      - name: Test maintenance and both schemas
-        run: '"$RUNNER_TEMP/margin-venv/bin/python" -m unittest discover -s script -p "test_*.py"'
-      - name: Validate manifests and report
-        run: |
-          "$RUNNER_TEMP/margin-venv/bin/python" script/manifest.py check --summary "$GITHUB_STEP_SUMMARY"
+      - uses: ./.github/actions/pwsh-7-7
+      - name: Verify schemas
+        run: pwsh -NoProfile -File schema/build.ps1 -Check
+      - name: Check every manifest
+        run: pwsh -NoProfile -File script/check/check-schema.ps1 -All
+      - name: Check bucket policy
+        run: pwsh -NoProfile -File script/check/check-bucket.ps1
+      - name: Test update engine
+        run: pwsh -NoProfile -File script/update/tests/run-tests.ps1
+      - name: Generate a temporary index
+        run: pwsh -NoProfile -File script/manifest/update-content.ps1 -IndexDir $env:RUNNER_TEMP
