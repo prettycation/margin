@@ -1,0 +1,92 @@
+{
+  "version": "3.0.3",
+  "description": "磁盘清理与存储空间分析工具，包含桌面应用和命令行工具 | Disk cleanup and storage analysis for the desktop and command line",
+  "homepage": "https://mangodisk.app",
+  "license": {
+    "identifier": "GPL-3.0"
+  },
+  "notes": [
+    "<!-- abyss:zh -->",
+    "桌面版需要 Windows 10 或更高版本及 Microsoft Edge WebView2 运行时 111.0.1661.62 或更高版本。使用开始菜单启动 MangoDisk，或在终端运行 mangodisk --help。",
+    "请通过 Scoop 更新。卸载前请在应用中关闭已启用的资源管理器右键菜单和开机自启。",
+    "<!-- abyss:en -->",
+    "The desktop app requires Windows 10 or later and Microsoft Edge WebView2 Runtime 111.0.1661.62 or later. Launch MangoDisk from the Start menu or run mangodisk --help in a terminal.",
+    "Use Scoop for updates. Before uninstalling, disable any Explorer context menu and autostart options you enabled in the app."
+  ],
+  "architecture": {
+    "64bit": {
+      "url": [
+        "https://github.com/harry0703/MangoDisk/releases/download/v3.0.3/MangoDisk-3.0.3-windows-portable.exe#/MangoDisk.exe",
+        "https://github.com/harry0703/MangoDisk/releases/download/v3.0.3/MangoDisk-3.0.3-windows-cli.exe#/mangodisk-cli.exe"
+      ],
+      "hash": [
+        "4d1d15352213961424e4cde0109c351afec301312e15140cee7cf3b8bcd8c429",
+        "b9ea982c5cd4982b823bba525b443799c3408a649159849797d706ca33127ddf"
+      ]
+    }
+  },
+  "extract_to": "app",
+  "bin": [
+    [
+      "app\\mangodisk-cli.exe",
+      "mangodisk"
+    ]
+  ],
+  "shortcuts": [
+    [
+      "app\\MangoDisk.exe",
+      "MangoDisk"
+    ]
+  ],
+  "abyss": {
+    "link": [
+      "$env:APPDATA\\app.mangodisk.desktop",
+      "$env:LOCALAPPDATA\\app.mangodisk.desktop\\data"
+    ],
+    "uninstall": {
+      "stop_process": true
+    }
+  },
+  "pre_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Install"
+  ],
+  "post_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Install"
+  ],
+  "pre_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Uninstall"
+  ],
+  "post_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Uninstall"
+  ],
+  "checkver": {
+    "source": {
+      "type": "git",
+      "host": "github",
+      "repo": "harry0703/MangoDisk",
+      "mode": "release",
+      "channel": "latest"
+    },
+    "extract": {
+      "regex": "^v(\\d+\\.\\d+\\.\\d+)$"
+    }
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": [
+          "{{ git.releaseBase }}/MangoDisk-{{ version }}-windows-portable.exe#/MangoDisk.exe",
+          "{{ git.releaseBase }}/MangoDisk-{{ version }}-windows-cli.exe#/mangodisk-cli.exe"
+        ]
+      }
+    }
+  }
+}
