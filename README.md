@@ -18,10 +18,10 @@ Browse the [application manifests](bucket/) or the [generated manifest index](ht
 ## Package conventions
 
 - Manifest IDs follow `Publisher.Product[.Variant]`, with files organized under `bucket/<first-letter>/<Publisher>/`.
-- Portable payloads use the Abyss `app/` layout. Native `persist` manages application-specific data; Abyss `link` manages additional file and directory links, with external shared data under `persist/@abgox.abyss`.
-- Abyss extensions use the four-stage A-* lifecycle. See the [runtime documentation](util/README.md) and [manifest schemas](schema/README.md).
-- Descriptions use `中文 | English`. Include `notes_cn` and `notes` only when meaningful installation or usage guidance is needed.
-- Applications that require administrator rights declare `admin`; optional system integrations may request elevation separately.
+- Portable apps use the `app/` layout. Scoop's `persist` manages private application data. The Abyss v2 runtime uses `abyss.link` for additional paths and stores shared external data under `persist/@abgox.abyss`.
+- Each manifest loads `util/_.ps1` in all four installation and uninstallation hooks. See the [runtime entry point](util/_.ps1) and [manifest schemas](schema/).
+- Descriptions use `中文 | English`. Bilingual `notes` arrays mark each language with `<!-- abyss:zh -->` or `<!-- abyss:en -->`.
+- Packages that require administrator rights declare `abyss.admin`. Optional system integrations may request elevation separately.
 
 See the [contribution guide](CONTRIBUTING.md) for example manifests, local checks and what to include in a pull request.
 
@@ -31,25 +31,34 @@ See the [contribution guide](CONTRIBUTING.md) for example manifests, local check
 | --- | --- |
 | `bucket/` | Application manifests |
 | `extra/` | Application-specific maintenance scripts and resources |
-| `bin/` | Version checking and maintenance command entrypoints |
-| `script/` | Formatting, validation, index generation, and regression tests |
-| `util/` | Versioned Abyss A-* runtime adapted for official Scoop |
-| `schema/` | Bilingual compatibility schemas and upstream snapshots |
+| `bin/` | Scoop helpers and the restore command |
+| `script/` | Version checks, updates, validation, index generation and regression tests |
+| `util/` | Versioned Abyss A-* runtime for official Scoop |
+| `scripts/abyss/` | Upstream pin, bucket adaptation and compatibility patch |
+| `scripts/migration/` | Validation and tests for existing link records |
+| `schema/` | Schema source, translations and generated bilingual schemas |
 | `.github/workflows/` | CI, automatic updates, and maintenance |
 | [`index` branch](https://github.com/prettycation/margin/tree/index) | Generated `manifests.json` |
 
+## Upgrading an existing installation
+
+Update the bucket normally with `scoop update`. Keep your existing Scoop root and back up important app data before upgrading packages. The bucket update leaves installed manifests, links and settings alone. On a subsequent app upgrade Scoop runs the installed v1 uninstall hooks, then installs the new v2 manifest. Apps with no new release can stay on v1. Both generations share the same storage paths.
+
+If a tool such as chezmoi needs the unified link record now, close the affected app and preview the optional [metadata migration](scripts/migration/README.md) from this bucket's root.
+
+```powershell
+& .\bin\scoop-restore.ps1 ecstra.win-kitty --align-v1 --dry-run
+```
+
+If the preview lists only the expected files and reports zero issues, repeat without `--dry-run`. This adds missing metadata for verified links, including `@abgox.abyss.json` with `version: 1`. The installed hooks keep their original version. Review missing links and conflicting paths before proceeding. Use [ordinary restore](#restore-after-reinstalling-windows) to preview missing links.
+
 ## Maintenance
 
-The bucket uses a [recovered Abyss runtime](util/README.md) adapted for official [Scoop](https://github.com/ScoopInstaller/Scoop). The recovered [GithubActions](https://github.com/prettycation/ScoopInstaller-GithubActions/tree/a2ff03fa616d0d534b3af1be1081927fa5ebb0c1) integration retains the official auto-pr pipeline with an Abyss-aware version checker; traditional Scoop checkver syntax remains supported.
-
-- **CI:** real Scoop install, update and uninstall fixtures on Windows PowerShell and PowerShell 7, with runtime regression and isolated auto-pr tests.
-- **Check Manifest:** validates both compatibility schemas and checks JSON formatting without executing manifest scripts.
-- **Pull Requests:** checks versions, hashes and autoupdate for trusted same-repository PRs; supports `/verify` for trusted collaborators.
-- **Excavator:** checks for updates every four hours on the default branch. Each updated application gets its own commit. Optional `TOKEN_POOL` secrets enable authenticated GitHub release queries.
-- **Abyss overlap:** checks active manifest IDs against upstream Abyss daily. Scheduled checks open at most one review issue per matching ID rather than automatically deleting manifests or migrating users.
-- **Maintenance:** deterministic JSON formatting and the native Abyss index on the separate `index` branch after default-branch changes and successful Excavator runs.
-
-The default branch remains `master`. External-fork PRs use read-only CI and schema checks; write-capable verification is limited to trusted same-repository PRs.
+- [Sync Abyss](.github/workflows/sync-abyss.yml) checks GitLab main daily and on request. It proposes changes to the [pinned runtime and tools](scripts/abyss/README.md) for review. Margin owns its manifests, app resources, restore command and workflows.
+- [CI](.github/workflows/ci.yml) exercises official Scoop install, upgrade and uninstall fixtures in Windows PowerShell and PowerShell 7. [Check Manifest](.github/workflows/check-manifest.yml) tests the schemas, bucket rules, update engine and index generation.
+- [PR verification](.github/workflows/issue_comment.yml) uses v2 tools from the default branch for trusted same-repository PRs and collaborator `/verify` requests. Script and browser sources require manual review. The initial migration PR skips online checks until the default branch has v2.
+- [Excavator](.github/workflows/excavator.yml) checks releases every four hours with the built-in GitHub token. It publishes one commit per updated app. [Maintenance](.github/workflows/maintenance.yml) formats manifests and publishes the `index` branch.
+- [Abyss overlap](.github/workflows/abyss-overlap.yml) reports matching package IDs for review. Removing a package or changing its bucket requires a separate decision.
 
 ## Restore after reinstalling Windows
 
@@ -78,22 +87,25 @@ The tool deliberately does not execute arbitrary hooks, reinstall apps, register
 
 ## Local development
 
-Python 3.10+ is required for the standalone maintenance scripts.
+Run these checks from the repository root with PowerShell 7.7 or later. The updater tests use simulated HTTP responses.
 
 ```powershell
-python -m pip install jsonschema==4.25.1
-python script/manifest.py sort
-python script/manifest.py sort --check
-python script/manifest.py check
-python -m unittest discover -s script -p 'test_*.py'
-./script/update-content.ps1 -IndexDir .
-./script/check-schema.ps1 -All
-.\bin\checkver.ps1
+pwsh -NoProfile -File schema/build.ps1 -Check
+pwsh -NoProfile -File script/check/check-schema.ps1 -All
+pwsh -NoProfile -File script/check/check-bucket.ps1
+pwsh -NoProfile -File script/update/tests/run-tests.ps1
+pwsh -NoProfile -File util/test/run.ps1
 ```
 
-See [Scoop App Manifests](https://github.com/ScoopInstaller/Scoop/wiki/App-Manifests).
+For the Windows upgrade test, use local checkouts of [official Scoop](https://github.com/ScoopInstaller/Scoop) and [margin before migration](https://github.com/prettycation/margin/tree/bcd0f505534fdc62a7573aabfa7663d8209455f4). Replace the example paths with those checkout directories. The test creates an isolated Scoop tree with directory junctions and file symlinks. The test uses `RUNNER_TEMP` or the system temporary directory. On non-elevated Windows PowerShell 5.1 the legacy external file symlink test is skipped locally. CI requires it.
+
+```powershell
+pwsh -NoProfile -File script/test-upgrade.ps1 -ScoopSource C:\src\Scoop -LegacyBucketSource C:\src\margin-v1
+```
+
+See [Downloads and updates](CONTRIBUTING.md#downloads-and-updates) for a live release check and [Scoop App Manifests](https://github.com/ScoopInstaller/Scoop/wiki/App-Manifests) for native fields.
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). The imported code retains the [Abyss copyright notice](scripts/abyss/LICENSE) and [legacy schema notice](scripts/abyss/legacy-schema.LICENSE).
 
