@@ -6,7 +6,8 @@ function Set-Text([string]$File, [string]$Before, [string]$After) {
     $path = Join-Path $Root $File
     $text = [IO.File]::ReadAllText($path)
     if (!$text.Contains($Before)) { throw "Upstream changed the anchor in $File ($Before)" }
-    [IO.File]::WriteAllText($path, $text.Replace($Before, $After))
+    $bom = [IO.File]::ReadAllBytes($path)[0] -eq 239
+    [IO.File]::WriteAllText($path, $text.Replace($Before, $After), [Text.UTF8Encoding]::new($bom))
 }
 
 foreach ($file in @(
