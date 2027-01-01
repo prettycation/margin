@@ -31,10 +31,6 @@
     ]
   ],
   "abyss": {
-    "conflict": [
-      "capslayer",
-      "prettycation.CapsLayer"
-    ],
     "uninstall": {
       "stop_process": true
     }

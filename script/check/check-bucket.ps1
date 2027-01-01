@@ -161,7 +161,6 @@ $external = @{
     'HMCL-dev.HMCL' = @('hmcl')
     'jcardama.LeopardWM' = @('leopardwm')
     'jolionlands.wiri' = @('wiri')
-    'prettycation.CapsLayer' = @('capslayer')
 }
 
 # Conflict rules

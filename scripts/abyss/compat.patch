@@ -1,8 +1,8 @@
 diff --git a/script/check/check-bucket.ps1 b/script/check/check-bucket.ps1
-index 647352a..07c1250 100644
+index 647352a..bfd1716 100644
 --- a/script/check/check-bucket.ps1
 +++ b/script/check/check-bucket.ps1
-@@ -155,6 +155,15 @@ foreach ($file in $manifestFiles) {
+@@ -155,6 +155,14 @@ foreach ($file in $manifestFiles) {
  $manifestNames = [string[]]@($manifests.Keys)
  [Array]::Sort($manifestNames, [System.StringComparer]::OrdinalIgnoreCase)
  
@@ -12,13 +12,12 @@ index 647352a..07c1250 100644
 +    'HMCL-dev.HMCL' = @('hmcl')
 +    'jcardama.LeopardWM' = @('leopardwm')
 +    'jolionlands.wiri' = @('wiri')
-+    'prettycation.CapsLayer' = @('capslayer')
 +}
 +
  # Conflict rules
  foreach ($app in $manifestNames) {
      $manifest = $manifests[$app]
-@@ -180,6 +189,7 @@ foreach ($app in $manifestNames) {
+@@ -180,6 +188,7 @@ foreach ($app in $manifestNames) {
          $targetName = [string]$name
          if ([string]::IsNullOrWhiteSpace($targetName)) { continue }
          if (!$manifests.ContainsKey($targetName)) {
@@ -99,28 +98,6 @@ index fbaec40..82a17e2 100644
 +
  $add_labels = [System.Collections.Generic.List[string]]::new()
  $rm_labels = [System.Collections.Generic.List[string]]::new()
-diff --git a/util/1.ps1 b/util/1.ps1
-index 640d316..3219a8c 100644
---- a/util/1.ps1
-+++ b/util/1.ps1
-@@ -1,17 +1 @@
- . $PSScriptRoot\version\1\load.ps1
--
--$roots = @($scoopdir)
--if ($globaldir -and $globaldir -ne $scoopdir) { $roots += $globaldir }
--$old = '. $bucketsdir\\$bucket\\script\\utils.ps1', '. $bucketsdir\\$bucket\\bin\\utils.ps1', '. $bucketsdir\\$bucket\\util\\1.ps1'
--foreach ($root in $roots) {
--    Get-ChildItem -LiteralPath "$root\apps" -Depth 2 -File -Filter 'manifest.json' -ErrorAction SilentlyContinue |
--    ForEach-Object {
--        $filePath = $_.FullName
--        $text = [System.IO.File]::ReadAllText($filePath)
--        $has = $old | Where-Object { $text -like "*$_*" }
--        if ($has) {
--            $old | ForEach-Object { $text = $text.Replace($_, '. $bucketsdir\\$bucket\\util\\_.ps1') }
--            [System.IO.File]::WriteAllText($filePath, $text)
--        }
--    }
--}
 diff --git a/util/test/v1align.Tests.ps1 b/util/test/v1align.Tests.ps1
 index 3ab263a..542c0e9 100644
 --- a/util/test/v1align.Tests.ps1
