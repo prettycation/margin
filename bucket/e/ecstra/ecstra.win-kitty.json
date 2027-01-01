@@ -1,0 +1,68 @@
+{
+    "version": "0.51.1-win.4",
+    "description": "GPU 加速终端 kitty 的非官方 Windows 11 原生移植版 | An unofficial native Windows 11 port of the GPU-accelerated kitty terminal",
+    "homepage": "https://github.com/ecstra/win-kitty",
+    "license": "GPL-3.0-only",
+    "notes_cn": [
+        "需要 Windows 11。更新或卸载前请先保存工作并关闭所有 kitty 窗口。",
+        "默认配置目录 %USERPROFILE%\\.config\\kitty 由 Abyss 共享管理。自定义配置路径不受此清单管理。"
+    ],
+    "notes": [
+        "Requires Windows 11. Save your work and close all kitty windows before updating or uninstalling.",
+        "Abyss manages the shared configuration directory at %USERPROFILE%\\.config\\kitty. Custom configuration paths remain unmanaged."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/ecstra/win-kitty/releases/download/v0.51.1-win.4/kitty-setup.exe",
+            "hash": "c6f65995e94d513d17fc2e7fc05df10a0e5e5a72f753f2f1f5517799dce60ced"
+        }
+    },
+    "extract_to": "app",
+    "innosetup": true,
+    "bin": [
+        "app\\bin\\kitty.exe",
+        "app\\bin\\kitten.exe"
+    ],
+    "shortcuts": [
+        [
+            "app\\kitty\\launcher\\kitty.exe",
+            "kitty",
+            "--directory ~"
+        ]
+    ],
+    "link": "$home\\.config\\kitty",
+    "pre_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Install"
+    ],
+    "post_install": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Install"
+    ],
+    "pre_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Start-Uninstall",
+        "A-Stop-Process",
+        "A-Remove-Link"
+    ],
+    "post_uninstall": [
+        "if (!$bucket) { $bucket = 'margin' }",
+        ". $bucketsdir\\$bucket\\util\\_.ps1",
+        "A-Complete-Uninstall"
+    ],
+    "checkver": {
+        "url": "https://api.github.com/repos/ecstra/win-kitty/releases/latest",
+        "jsonpath": "$.tag_name",
+        "regex": "^v(\\d+\\.\\d+\\.\\d+-win\\.\\d+)$"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/ecstra/win-kitty/releases/download/v$version/kitty-setup.exe"
+            }
+        }
+    }
+}
