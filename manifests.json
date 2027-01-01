@@ -1,5 +1,5 @@
 {
-  "count": 33,
+  "count": 34,
   "manifests": [
     {
       "id": "akiirui.mpv-handler",
@@ -36,6 +36,19 @@
       ],
       "homepage": "https://docs.astral.sh/uv/",
       "description": "用 Rust 编写的高速 Python 包安装和解析工具 | An extremely fast Python package installer and resolver, written in Rust.",
+      "status": "active",
+      "tags": [
+        "Link"
+      ]
+    },
+    {
+      "id": "ecstra.win-kitty",
+      "version": "0.51.1-win.4",
+      "architectures": [
+        "64bit"
+      ],
+      "homepage": "https://github.com/ecstra/win-kitty",
+      "description": "GPU 加速终端 kitty 的非官方 Windows 11 原生移植版 | An unofficial native Windows 11 port of the GPU-accelerated kitty terminal",
       "status": "active",
       "tags": [
         "Link"
