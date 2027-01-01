@@ -3,10 +3,6 @@
   "manifests": [
     {
       "id": "akiirui.mpv-handler",
-      "version": "0.4.3",
-      "architectures": [
-        "64bit"
-      ],
       "homepage": "https://github.com/akiirui/mpv-handler",
       "description": "使用 mpv 播放网页中的音视频 | Play videos and songs on the website with mpv player without any background service",
       "status": "active",
@@ -14,11 +10,6 @@
     },
     {
       "id": "AmN.yasb.Dev",
-      "version": "2026.12.28.133418",
-      "architectures": [
-        "64bit",
-        "arm64"
-      ],
       "homepage": "https://github.com/amnweb/yasb",
       "description": "(Dev 版本) 一款使用 Python 和 QML 编写的高度可配置的 Windows 状态栏 | (Dev version) A highly configurable Windows status bar written in Python and QML",
       "status": "active",
@@ -28,14 +19,8 @@
     },
     {
       "id": "astral-sh.uv.Portable-CN",
-      "version": "0.14.0",
-      "architectures": [
-        "64bit",
-        "32bit",
-        "arm64"
-      ],
-      "homepage": "https://docs.astral.sh/uv/",
-      "description": "用 Rust 编写的高速 Python 包安装和解析工具 | An extremely fast Python package installer and resolver, written in Rust.",
+      "homepage": "https://docs.astral.sh/uv",
+      "description": "用 Rust 编写的高速 Python 包安装和解析工具 | An extremely fast Python package installer and resolver, written in Rust",
       "status": "active",
       "tags": [
         "Link"
@@ -43,10 +28,6 @@
     },
     {
       "id": "ecstra.win-kitty",
-      "version": "0.51.1-win.4",
-      "architectures": [
-        "64bit"
-      ],
       "homepage": "https://github.com/ecstra/win-kitty",
       "description": "GPU 加速终端 kitty 的非官方 Windows 11 原生移植版 | An unofficial native Windows 11 port of the GPU-accelerated kitty terminal",
       "status": "active",
@@ -56,21 +37,13 @@
     },
     {
       "id": "EmmyLuaLs.emmylua-ls",
-      "version": "0.25.1",
-      "architectures": [
-        "64bit",
-        "32bit",
-        "arm64"
-      ],
       "homepage": "https://github.com/EmmyLuaLs/emmylua-analyzer-rust",
-      "description": "EmmyLua 语言服务器 | A language server for emmylua.",
+      "description": "EmmyLua 语言服务器 | A language server for emmylua",
       "status": "active",
       "tags": []
     },
     {
       "id": "empty-233.tencent-sandbox",
-      "version": "1.2.2",
-      "architectures": [],
       "homepage": "https://github.com/empty-233/tencent-sandbox",
       "description": "适用于 QQ、微信和腾讯会议等应用的 Windows 沙盒配置 | Windows Sandbox configuration for Tencent applications (QQ, WeChat, WeMeet, etc.)",
       "status": "active",
@@ -80,21 +53,13 @@
     },
     {
       "id": "hf-mirror.hfd",
-      "version": "nightly",
-      "architectures": [
-        "64bit"
-      ],
-      "homepage": "https://hf-mirror.com/",
+      "homepage": "https://hf-mirror.com",
       "description": "Hugging Face 模型下载工具 | Huggingface Model Downloader",
       "status": "active",
       "tags": []
     },
     {
       "id": "higashitaniyume.AstralParty.Toys",
-      "version": "3.4.4",
-      "architectures": [
-        "64bit"
-      ],
       "homepage": "https://github.com/higashitaniyume/AstralParty.Toys",
       "description": "Astral Party 回放、皮肤制作与模组管理工具 | Toolkit for Astral Party replays, skin creation, mod management, and game speed control",
       "status": "active",
@@ -102,8 +67,6 @@
     },
     {
       "id": "HMCL-dev.HMCL",
-      "version": "3.17.3",
-      "architectures": [],
       "homepage": "https://github.com/HMCL-dev/HMCL",
       "description": "一款开源、跨平台、功能丰富的 Minecraft 启动器，支持模组管理和整合包制作 | An open-source, cross-platform Minecraft launcher with mod management and modpack creation",
       "status": "active",
@@ -114,11 +77,6 @@
     },
     {
       "id": "jcardama.LeopardWM",
-      "version": "0.5.1",
-      "architectures": [
-        "64bit",
-        "arm64"
-      ],
       "homepage": "https://github.com/jcardama/LeopardWM",
       "description": "受 niri 启发的 Windows 可滚动平铺窗口管理器 | A scrollable tiling window manager for Windows inspired by niri",
       "status": "active",
@@ -128,11 +86,6 @@
     },
     {
       "id": "jolionlands.wiri",
-      "version": "0.3.1",
-      "architectures": [
-        "64bit",
-        "arm64"
-      ],
       "homepage": "https://github.com/jolionlands/wiri",
       "description": "一款受 niri 启发的 Windows 可滚动平铺窗口管理器 | A niri-inspired scrollable tiling window manager for Windows",
       "status": "active",
@@ -142,10 +95,6 @@
     },
     {
       "id": "Karmenzind.kd",
-      "version": "0.1.0",
-      "architectures": [
-        "64bit"
-      ],
       "homepage": "https://github.com/Karmenzind/kd",
       "description": "命令行词典 | A command-line dictionary",
       "status": "active",
@@ -153,11 +102,6 @@
     },
     {
       "id": "Koimsurai.Arke",
-      "version": "0.15.2",
-      "architectures": [
-        "64bit",
-        "arm64"
-      ],
       "homepage": "https://github.com/Koimsurai/Arke",
       "description": "一款基于 Rust 和 GPUI 的快速 Windows 文件管理器 | A fast Windows file explorer built with Rust and GPUI",
       "status": "active",
@@ -167,11 +111,7 @@
     },
     {
       "id": "koishijs.koishi-desktop",
-      "version": "1.1.4",
-      "architectures": [
-        "64bit"
-      ],
-      "homepage": "https://koishi.chat/",
+      "homepage": "https://koishi.chat",
       "description": "Koishi 聊天机器人桌面集成环境 | Integrated desktop environment for the Koishi chatbot framework",
       "status": "active",
       "tags": [
@@ -180,10 +120,6 @@
     },
     {
       "id": "LagrangeDev.Lagrange.Milky",
-      "version": "2026.12.09.68",
-      "architectures": [
-        "64bit"
-      ],
       "homepage": "https://github.com/LagrangeDev/Lagrange.Core",
       "description": "基于 Lagrange.Core V2 的 QQ 机器人 Milky 协议实现 | Milky protocol implementation for QQ bots, powered by Lagrange.Core V2",
       "status": "active",
@@ -193,11 +129,7 @@
     },
     {
       "id": "LuckyLilliaDev.LuckyLilliaBot.Desktop",
-      "version": "9.2.3",
-      "architectures": [
-        "64bit"
-      ],
-      "homepage": "https://luckylillia.com/",
+      "homepage": "https://luckylillia.com",
       "description": "支持 OneBot 11、Milky 和 Satori 协议的 QQ 机器人桌面框架 | QQ bot framework supporting OneBot 11, Milky and Satori protocols (Desktop edition)",
       "status": "active",
       "tags": [
@@ -206,18 +138,14 @@
     },
     {
       "id": "Microsoft.RegJump",
-      "version": "1.12",
-      "architectures": [],
       "homepage": "https://learn.microsoft.com/sysinternals/downloads/regjump",
-      "description": "在注册表编辑器中跳转到指定路径 | Jump to the registry path you specify in Regedit.",
+      "description": "在注册表编辑器中跳转到指定路径 | Jump to the registry path you specify in Regedit",
       "status": "active",
       "tags": []
     },
     {
       "id": "NetEase.UUYC",
-      "version": "4.54.0.8918",
-      "architectures": [],
-      "homepage": "https://uuyc.163.com/",
+      "homepage": "https://uuyc.163.com",
       "description": "网易 UU 远程，支持低延迟远程连接和云游戏 | NetEase UU Remote for low-latency remote access and cloud gaming",
       "status": "active",
       "tags": [
@@ -227,12 +155,7 @@
     },
     {
       "id": "OpenAI.ChatGPT",
-      "version": "26.1218.14179.0",
-      "architectures": [
-        "64bit",
-        "arm64"
-      ],
-      "homepage": "https://chatgpt.com/download/",
+      "homepage": "https://chatgpt.com/download",
       "description": "OpenAI 官方 ChatGPT Windows 桌面应用，支持对话、工作和编程 | OpenAI's official ChatGPT desktop app for Windows with Chat, Work and Codex",
       "status": "active",
       "tags": [
@@ -242,8 +165,6 @@
     },
     {
       "id": "prettycation.CapsLayer",
-      "version": "2026.12.31.185819",
-      "architectures": [],
       "homepage": "https://github.com/prettycation/CapsLayer",
       "description": "我的 Windows 快捷键合集 | My personal collection of Windows keyboard shortcuts",
       "status": "active",
@@ -251,10 +172,6 @@
     },
     {
       "id": "prettycation.hmcl-steam-bridge",
-      "version": "0.6.0",
-      "architectures": [
-        "64bit"
-      ],
       "homepage": "https://github.com/prettycation/hmcl-steam-bridge",
       "description": "从 Steam 选择或直接启动 HMCL 已安装的 Minecraft 实例 | Choose or launch installed Minecraft instances through HMCL from Steam",
       "status": "active",
@@ -262,12 +179,8 @@
     },
     {
       "id": "Purfview.Faster-Whisper-XXL",
-      "version": "245.4",
-      "architectures": [
-        "64bit"
-      ],
       "homepage": "https://github.com/Purfview/whisper-standalone-win",
-      "description": "增强版 Faster-Whisper 独立程序 | Faster-Whisper standalone executables with additional features.",
+      "description": "增强版 Faster-Whisper 独立程序 | Faster-Whisper standalone executables with additional features",
       "status": "active",
       "tags": [
         "Persist"
@@ -275,11 +188,6 @@
     },
     {
       "id": "qjfoidnh.BaiduPCS-Go",
-      "version": "4.0.2",
-      "architectures": [
-        "64bit",
-        "32bit"
-      ],
       "homepage": "https://github.com/qjfoidnh/BaiduPCS-Go",
       "description": "基于 iikira/BaiduPCS-Go，支持分享链接和秒传链接转存 | A BaiduPCS-Go fork with shared-link and rapid-transfer support",
       "status": "active",
@@ -289,23 +197,14 @@
     },
     {
       "id": "qufei1993.Skills-Hub",
-      "version": "1.2.2",
-      "architectures": [
-        "64bit"
-      ],
       "homepage": "https://github.com/qufei1993/skills-hub",
-      "description": "集中管理智能体技能并同步到多个命令行工具的桌面应用 | A cross-platform desktop app to manage Agent Skills in one place and sync them to multiple AI coding tools’ global skills directories — “Install once, sync everywhere”.",
+      "description": "集中管理智能体技能并同步到多个命令行工具的桌面应用 | A cross-platform desktop app to manage Agent Skills in one place and sync them to multiple AI coding tools’ global skills directories — “Install once, sync everywhere”",
       "status": "active",
       "tags": []
     },
     {
       "id": "Ray-lea.Argus",
-      "version": "0.10.1",
-      "architectures": [
-        "64bit",
-        "arm64"
-      ],
-      "homepage": "https://argustask.com/",
+      "homepage": "https://argustask.com",
       "description": "一款基于 Rust 和 GPU 渲染的现代 Windows 任务管理器，支持进程、性能和历史记录监控 | A modern Windows task manager built with Rust and GPU rendering, with process, performance and history monitoring",
       "status": "active",
       "tags": [
@@ -314,22 +213,13 @@
     },
     {
       "id": "rime.librime.MSVC",
-      "version": "1.19.2",
-      "architectures": [
-        "64bit",
-        "32bit"
-      ],
-      "homepage": "https://rime.im/",
+      "homepage": "https://rime.im",
       "description": "中州韵输入法引擎 | Rime Input Method Engine",
       "status": "active",
       "tags": []
     },
     {
       "id": "router-for-me.CLIProxyAPI",
-      "version": "8.2.0",
-      "architectures": [
-        "64bit"
-      ],
       "homepage": "https://github.com/router-for-me/CLIProxyAPI",
       "description": "将多种 AI 命令行工具封装为兼容 OpenAI、Gemini 和 Claude 的 API 服务 | Expose AI command-line tools through OpenAI, Gemini and Claude compatible APIs",
       "status": "active",
@@ -339,9 +229,7 @@
     },
     {
       "id": "srbbj.SharpInput",
-      "version": "3.2.8",
-      "architectures": [],
-      "homepage": "https://srbbj.cn/",
+      "homepage": "https://srbbj.cn",
       "description": "支持自定义输入方案的便携式中文并击输入平台（速录宝） | Portable Chinese chorded typing platform (速录宝) with customizable input schemes",
       "status": "active",
       "tags": [
@@ -351,8 +239,6 @@
     },
     {
       "id": "tjsky.logi-options-plus-mini",
-      "version": "1794989450",
-      "architectures": [],
       "homepage": "https://github.com/tjsky/logi-options-plus-mini",
       "description": "精简 Logi Options+，保留键鼠功能 | Disable optional Logi Options+ services while retaining keyboard and mouse support",
       "status": "active",
@@ -360,34 +246,20 @@
     },
     {
       "id": "TomBadash.Mouser",
-      "version": "3.7.5",
-      "architectures": [
-        "64bit"
-      ],
       "homepage": "https://github.com/TomBadash/Mouser",
-      "description": "用于重映射罗技 HID++ 鼠标按键的本地工具 | A lightweight, open-source, fully local alternative to Logitech Options+ for remapping Logitech HID++ mice.",
+      "description": "用于重映射罗技 HID++ 鼠标按键的本地工具 | A lightweight, open-source, fully local alternative to Logitech Options+ for remapping Logitech HID++ mice",
       "status": "active",
       "tags": []
     },
     {
       "id": "trycua.cua-driver",
-      "version": "0.91.1",
-      "architectures": [
-        "64bit",
-        "arm64"
-      ],
       "homepage": "https://github.com/trycua/cua",
-      "description": "Cua 跨平台桌面自动化驱动 | Cross-platform desktop automation driver for Cua.",
+      "description": "Cua 跨平台桌面自动化驱动 | Cross-platform desktop automation driver for Cua",
       "status": "active",
       "tags": []
     },
     {
       "id": "vi.websocat",
-      "version": "1.14.2",
-      "architectures": [
-        "64bit",
-        "32bit"
-      ],
       "homepage": "https://github.com/vi/websocat",
       "description": "WebSocket 命令行客户端 | A command-line client for WebSockets, like netcat (or curl) for ws:// with advanced socat-like functions",
       "status": "active",
@@ -395,20 +267,14 @@
     },
     {
       "id": "wlh320.rime-ls",
-      "version": "0.4.3",
-      "architectures": [
-        "64bit"
-      ],
       "homepage": "https://github.com/wlh320/rime-ls",
-      "description": "中州韵输入法语言服务器 | A language server for Rime input method engine.",
+      "description": "中州韵输入法语言服务器 | A language server for Rime input method engine",
       "status": "active",
       "tags": []
     },
     {
       "id": "zstar1003.FreeTex",
-      "version": "1.0.0",
-      "architectures": [],
-      "homepage": "https://xdxsb.top/FreeTex/",
+      "homepage": "https://xdxsb.top/FreeTex",
       "description": "免费的公式识别软件 | Free mathematical formula recognition software",
       "status": "active",
       "tags": []
