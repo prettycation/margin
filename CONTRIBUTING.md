@@ -12,7 +12,7 @@ Search the [bucket](bucket/), issues and pull requests. Compare the full `Publis
 
 The scheduled overlap check opens review issues. Removing a manifest does not switch existing installations to another bucket. For a rename or removal, explain how users can back up their data, move to the replacement and verify it before cleaning up the old files.
 
-Excavator handles routine version bumps. If it missed a release, check version detection, downloads and hashes before submitting a manual bump.
+[Checkver](.github/workflows/checkver.yml) handles routine version bumps. If it missed a release, check version detection, downloads and hashes before submitting a manual bump.
 
 ## Write the manifest
 
@@ -65,7 +65,7 @@ pwsh -NoProfile -File script/check/check-schema.ps1 -All
 pwsh -NoProfile -File script/check/check-bucket.ps1
 ```
 
-To validate one manifest, replace `-All` with its package ID or file path. Review the diff and leave the generated `index` branch to maintenance.
+To validate one manifest, replace `-All` with its package ID or file path. Review the diff and let CI publish the generated `index` branch.
 
 When you open a PR against `master` or push changes, **Check Manifest** updates one bot comment with the changed manifests, WinGet matches and bucket errors. The bot adds and removes four labels as you revise the PR.
 
@@ -76,7 +76,7 @@ When you open a PR against `master` or push changes, **Check Manifest** updates 
 | `json-sorting-needed` | Run the formatting command in the comment and review the diff. |
 | `schema-validation-failed` | Fix the JSON or schema errors. |
 
-The report uses the base branch rules. **Validate Bucket** checks the proposed merge, including changes to the schemas and tools. Schema or bucket errors fail that check.
+The report uses the base branch rules. [CI](.github/workflows/ci.yml) checks the proposed merge, including changes to the schemas and tools. Schema or bucket errors fail that check.
 
 ### Downloads and updates
 
@@ -103,7 +103,7 @@ For changes to imported files, follow the [upstream sync guide](scripts/abyss/RE
 - **Running apps and elevation.** Try a busy process or denied elevation. Check that a failed operation leaves configuration and existing permissions intact. Scoop may skip an update before the uninstall hook runs.
 - **Restore and cleanup.** Check existing links, conflicting files and recorded PATH values. Verify the result after uninstall as well as after restore.
 
-Use the [local development checks](README.md#local-development) for changes to the updater, runtime or upgrade path. See [CI](.github/workflows/ci.yml) for the Windows test matrix.
+Use the [local development checks](README.md#local-development) for changes to the updater, runtime or upgrade path. See [Test](.github/workflows/test.yml) for the Windows test matrix.
 
 ## Open the pull request
 
@@ -116,4 +116,4 @@ Follow the [PR template](.github/pull_request_template.md). Under **Changes**, l
 
 > I verified x64 and ARM64 downloads against upstream SHA-256 sums and checked the update URLs for both. On Windows x64, I installed, upgraded and uninstalled the app. My sample configuration survived. I couldn't run the ARM64 build.
 
-Fork PRs receive the same bot report and labels. Only read-only jobs run code from a PR. The Windows jobs exercise fixtures, so include your package-specific results. The additional download checks and `/verify` are limited to trusted same-repository PRs. Document manual checks for script and browser sources.
+Fork PRs receive the same bot report and labels. Only read-only jobs run code from a PR. The Windows jobs exercise fixtures, so include your package-specific results. PR workflows do not download release assets or run online version checks. Verify the [downloads, hashes and version detection](#downloads-and-updates) yourself and report the results or any gaps.

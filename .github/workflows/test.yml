@@ -1,0 +1,52 @@
+name: Test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.shell }})
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - name: Checkout Bucket
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: my_bucket
+          persist-credentials: false
+      - name: Checkout Scoop
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: ScoopInstaller/Scoop
+          ref: e6aa3b366bdee8ed138c1e0f7b85192ebdd35d0f
+          path: scoop_core
+          persist-credentials: false
+      - name: Checkout the last v1 bucket
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: bcd0f505534fdc62a7573aabfa7663d8209455f4
+          path: legacy_bucket
+          persist-credentials: false
+      - name: Test Abyss utilities
+        run: .\my_bucket\util\test\run.ps1
+      - name: Test legacy and v2 restore
+        if: matrix.shell == 'pwsh'
+        run: .\my_bucket\scripts\migration\test-restore.ps1
+      - name: Exercise v1 to v2 upgrades with official Scoop
+        run: |
+          .\my_bucket\script\test-upgrade.ps1 `
+            -ScoopSource (Convert-Path '.\scoop_core') `
+            -LegacyBucketSource (Convert-Path '.\legacy_bucket')

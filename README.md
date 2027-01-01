@@ -1,8 +1,9 @@
 # margin
 
 [![CI](https://github.com/prettycation/margin/actions/workflows/ci.yml/badge.svg)](https://github.com/prettycation/margin/actions/workflows/ci.yml)
+[![Test](https://github.com/prettycation/margin/actions/workflows/test.yml/badge.svg)](https://github.com/prettycation/margin/actions/workflows/test.yml)
 [![Check Manifest](https://github.com/prettycation/margin/actions/workflows/check-manifest.yml/badge.svg)](https://github.com/prettycation/margin/actions/workflows/check-manifest.yml)
-[![Excavator](https://github.com/prettycation/margin/actions/workflows/excavator.yml/badge.svg)](https://github.com/prettycation/margin/actions/workflows/excavator.yml)
+[![Checkver](https://github.com/prettycation/margin/actions/workflows/checkver.yml/badge.svg)](https://github.com/prettycation/margin/actions/workflows/checkver.yml)
 
 A personal [Scoop](https://scoop.sh) bucket that uses the conventions and runtime of [Abyss](https://gitlab.com/abgox/abyss) with official Scoop. No custom Scoop fork is required.
 
@@ -60,11 +61,11 @@ If the preview lists only the expected files and reports zero issues, repeat wit
 ## Maintenance
 
 - [Sync Abyss](.github/workflows/sync-abyss.yml) checks GitLab main daily and on request. It proposes changes to the [pinned runtime and tools](scripts/abyss/README.md) for review. Margin owns its manifests, app resources, restore command and workflows.
-- [CI](.github/workflows/ci.yml) exercises official Scoop install, upgrade and uninstall fixtures in Windows PowerShell and PowerShell 7. [Validate Bucket](.github/workflows/validate-bucket.yml) tests the schemas, bucket rules, update engine and index generation.
+- [CI](.github/workflows/ci.yml) checks schemas, bucket rules, the update engine and index generation. After a successful check on `master`, it formats manifests and publishes the [index](https://github.com/prettycation/margin/blob/index/manifests.json). PR checks are read-only.
+- [Test](.github/workflows/test.yml) exercises the runtime, restore and official Scoop upgrades on Windows. The upgrade fixtures run in Windows PowerShell 5.1 and PowerShell 7.
 - [Check Manifest](.github/workflows/check-manifest.yml) keeps one [Abyss report](CONTRIBUTING.md#schema-and-bucket-checks) per PR and updates review labels as the manifests change.
 - [Issues](.github/workflows/issues.yml) checks new package reports. For a confirmed hash mismatch the handler tries to push the fix to the default branch, then falls back to a pull request if the push fails.
-- [PR verification](.github/workflows/issue_comment.yml) uses v2 tools from the default branch for trusted same-repository PRs and collaborator `/verify` requests. Script and browser sources require manual review. The initial migration PR skips online checks until the default branch has v2.
-- [Excavator](.github/workflows/excavator.yml) checks releases every four hours with the built-in GitHub token. It publishes one commit per updated app. [Maintenance](.github/workflows/maintenance.yml) formats manifests and publishes the `index` branch.
+- [Checkver](.github/workflows/checkver.yml) checks releases every four hours and publishes one commit per updated app. A successful run starts CI to refresh the index.
 - [Abyss overlap](.github/workflows/abyss-overlap.yml) reports matching package IDs for review. Removing a package or changing its bucket requires a separate decision.
 
 ## Restore after reinstalling Windows
@@ -104,7 +105,7 @@ pwsh -NoProfile -File script/update/tests/run-tests.ps1
 pwsh -NoProfile -File util/test/run.ps1
 ```
 
-For the Windows upgrade test, use local checkouts of [official Scoop](https://github.com/ScoopInstaller/Scoop) and [margin before migration](https://github.com/prettycation/margin/tree/bcd0f505534fdc62a7573aabfa7663d8209455f4). Replace the example paths with those checkout directories. The test creates an isolated Scoop tree with directory junctions and file symlinks. The test uses `RUNNER_TEMP` or the system temporary directory. On non-elevated Windows PowerShell 5.1 the legacy external file symlink test is skipped locally. CI requires it.
+For the Windows upgrade test, use local checkouts of [official Scoop](https://github.com/ScoopInstaller/Scoop) and [margin before migration](https://github.com/prettycation/margin/tree/bcd0f505534fdc62a7573aabfa7663d8209455f4). Replace the example paths with those checkout directories. The test creates an isolated Scoop tree with directory junctions and file symlinks. The test uses `RUNNER_TEMP` or the system temporary directory. On non-elevated Windows PowerShell 5.1 the legacy external file symlink test is skipped locally. The Test workflow requires it.
 
 ```powershell
 pwsh -NoProfile -File script/test-upgrade.ps1 -ScoopSource C:\src\Scoop -LegacyBucketSource C:\src\margin-v1
@@ -115,4 +116,3 @@ See [Downloads and updates](CONTRIBUTING.md#downloads-and-updates) for a live re
 ## License
 
 [MIT](LICENSE). The imported code retains the [Abyss copyright notice](scripts/abyss/LICENSE) and [legacy schema notice](scripts/abyss/legacy-schema.LICENSE).
-
