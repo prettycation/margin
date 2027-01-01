@@ -19,14 +19,30 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: ./.github/actions/pwsh-7-7
+      - name: Report changed manifests
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pwsh -NoProfile -File script/check/check-manifest.ps1
       - name: Verify schemas
         run: pwsh -NoProfile -File schema/build.ps1 -Check
       - name: Check every manifest
         run: pwsh -NoProfile -File script/check/check-schema.ps1 -All
       - name: Check bucket policy
-        run: pwsh -NoProfile -File script/check/check-bucket.ps1
+        shell: pwsh
+        run: |
+          $output = pwsh -NoProfile -File script/check/check-bucket.ps1
+          $output
+          if ($LASTEXITCODE -ne 0) {
+            '### Bucket rules failed' >> $env:GITHUB_STEP_SUMMARY
+            '<pre>' >> $env:GITHUB_STEP_SUMMARY
+            [Net.WebUtility]::HtmlEncode(($output -join "`n")) >> $env:GITHUB_STEP_SUMMARY
+            '</pre>' >> $env:GITHUB_STEP_SUMMARY
+            exit 1
+          }
       - name: Test update engine
         run: pwsh -NoProfile -File script/update/tests/run-tests.ps1
       - name: Generate a temporary index

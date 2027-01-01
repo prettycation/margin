@@ -65,6 +65,8 @@ pwsh -NoProfile -File script/check/check-bucket.ps1
 
 To validate one manifest, replace `-All` with its package ID or file path. Review the diff and leave the generated `index` branch to maintenance.
 
+On pull requests, open **Actions → Check Manifest → Summary** for the changed manifests and any review flags. The report compares the proposed merge with the base branch. It checks WinGet package IDs and flags new entries that may need a naming or persistence review. A failed WinGet lookup shows `N/A`. Maintenance sorts JSON fields after merge. Schema and bucket errors fail the check. This workflow has read-only access and leaves PR comments and labels untouched.
+
 ### Downloads and updates
 
 Use `checkver.source` to select an upstream release feed. Add `checkver.extract` when the version needs to be parsed from a tag or response. For GitHub releases, `{{ git.releaseBase }}` supplies the selected release's download URL prefix and `{{ version }}` supplies the extracted version. Keep the architectures in `autoupdate.architecture` aligned with `architecture`.

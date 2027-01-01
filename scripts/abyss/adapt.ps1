@@ -20,6 +20,8 @@ foreach ($file in @(
 Set-Text 'util/version/2/internal/core.ps1' "if (`$Bucket -eq 'abyss')" "if (`$Bucket -eq 'margin')"
 Set-Text 'util/test/core.Tests.ps1' "-Bucket 'abyss'" "-Bucket 'margin'"
 Set-Text 'bin/auto-pr.ps1' 'abgox/abyss:main' 'prettycation/margin:master'
+Set-Text 'script/check/check-manifest.ps1' 'github.com/abgox/abyss/tree/main/' 'github.com/prettycation/margin/tree/master/'
+Set-Text 'script/check/check-manifest.ps1' 'github.com/abgox/abyss/blob/main/' 'github.com/prettycation/margin/blob/master/'
 # Accept qualified dependencies from both buckets and unqualified suggestions.
 Set-Text 'schema/src/scoop-manifest.schema.json' '^abyss/' '^(?:margin|abyss)/'
 Set-Text 'schema/src/scoop-manifest.schema.json' '^(?=abyss/|' '^(?=(?:margin|abyss)/|'

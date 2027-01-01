@@ -4,6 +4,7 @@
 
 The shared namespace, `abyss` object and `@abgox.abyss` paths remain upstream conventions. [adapt.ps1](adapt.ps1) changes the bucket identifier, destination repository and schema links. It accepts `margin/` wherever the upstream dependency and suggestion rules accept `abyss/`. [compat.patch](compat.patch) contains the remaining exceptions.
 
+- Adapt the [manifest report](../../script/check/check-manifest.ps1) for read-only PR checks. Diff the merge commit against its first parent, read manifests and extra files from the checkout, and query WinGet with a read-only token. Write the table and review flags to the Actions summary. The workflow keeps full-bucket validation as a separate required step.
 - Allow specific conflicts with package IDs outside Margin. Require reciprocal declarations when both manifests are present in this bucket.
 - Keep v1 migration scoped to the current app and leave Scoop root settings alone.
 - Consult paths and targets in legacy snapshots and unified records before migration or removal. Skip shared, overlapping or redirected paths. Verify a replacement link before deleting old data. If changing the link fails, try to restore the old link while the path is free. If recovery also fails, inspect the preserved data and repair the link manually.
