@@ -5,9 +5,21 @@
     "powershell.codeFormatting.preset": "OTBS",
     "powershell.codeFormatting.alignPropertyValuePairs": true,
     "powershell.codeFormatting.ignoreOneLineBlock": true,
+    "json-schema-plus.schemas": [
+        {
+            "fileMatch": ["/bucket/**/*.json"],
+            "url": "./schema/scoop-manifest.en-US.schema.json",
+            "urls": [
+                {
+                    "language": "zh",
+                    "url": "./schema/scoop-manifest.zh-CN.schema.json"
+                }
+            ]
+        }
+    ],
     "json.schemas": [
         {
-            "url": "./schema/scoop-manifest.zh-CN.json",
+            "url": "./schema/scoop-manifest.zh-CN.schema.json",
             "fileMatch": [
                 "/bucket/**/*.json"
             ]

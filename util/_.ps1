@@ -1,18 +1,33 @@
-switch ($HookType) {
-    'pre_uninstall' {
-        $_ = "$dir\abgox-abyss.json"
-        if ([System.IO.File]::Exists($_)) {
-            $abgox_abyss_version = ([System.IO.File]::ReadAllText($_) | ConvertFrom-Json -ErrorAction SilentlyContinue).version
-            [Environment]::SetEnvironmentVariable('__scoop_abgox_abyss_version', $abgox_abyss_version, 'Process')
+$__abgox_abyss_util_state_path = "$dir\@abgox.abyss.json"
+$__abgox_abyss_util_version = $null
+
+if ($HookType -eq 'pre_uninstall') {
+    if (![System.IO.File]::Exists($__abgox_abyss_util_state_path) -and [System.IO.File]::Exists("$dir\abgox-abyss.json")) {
+        $__abgox_abyss_util_state_path = "$dir\abgox-abyss.json"
+    }
+    if ([System.IO.File]::Exists($__abgox_abyss_util_state_path)) {
+        try {
+            $__abgox_abyss_util_version = (Get-Content -LiteralPath $__abgox_abyss_util_state_path -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop).version
         }
+        catch { }
     }
-    'post_uninstall' {
-        $abgox_abyss_version = [Environment]::GetEnvironmentVariable('__scoop_abgox_abyss_version', 'Process')
-        Remove-Item Env:\__scoop_abgox_abyss_version -ErrorAction SilentlyContinue
+    # pre_uninstall and post_uninstall run in separate hook scopes, and $dir is
+    # removed before post_uninstall, so pass the util version through process env.
+    [Environment]::SetEnvironmentVariable('__abgox_abyss_util_version', [string]$__abgox_abyss_util_version, 'Process')
+}
+elseif ($HookType -eq 'post_uninstall') {
+    $__abgox_abyss_util_version = [Environment]::GetEnvironmentVariable('__abgox_abyss_util_version', 'Process')
+    Remove-Item Env:\__abgox_abyss_util_version -ErrorAction SilentlyContinue
+}
+elseif ([System.IO.File]::Exists($__abgox_abyss_util_state_path)) {
+    try {
+        $__abgox_abyss_util_version = (Get-Content -LiteralPath $__abgox_abyss_util_state_path -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop).version
     }
+    catch { }
 }
-if ($abgox_abyss_version -notmatch '^\d+$') {
-    # Always keep the latest version
-    $abgox_abyss_version = 1
+
+if ("$__abgox_abyss_util_version" -notmatch '^\d+$') {
+    $__abgox_abyss_util_version = 2
 }
-. $PSScriptRoot\version\$abgox_abyss_version.ps1
+
+. "$PSScriptRoot\version\$__abgox_abyss_util_version\load.ps1"

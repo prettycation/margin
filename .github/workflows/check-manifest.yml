@@ -1,31 +1,148 @@
 name: Check Manifest
 
 on:
-  pull_request:
-  push:
-    branches: [master, main, refactor/abyss-native]
-  workflow_dispatch:
-
-permissions:
-  contents: read
+  pull_request_target:
+    types: [opened, synchronize]
 
 concurrency:
-  group: manifest-check-${{ github.ref }}
+  group: check-manifest-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    name: Check Manifest
+    if: github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    env:
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      MARKER: "<!-- bot:check-manifest -->"
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Find or create comment
+        id: comment
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
+          script: |
+            const issue = { ...context.repo, issue_number: context.issue.number }
+            const comments = await github.paginate(github.rest.issues.listComments, { ...issue, per_page: 100 })
+            const marker = process.env.MARKER
+            const comment = comments.find(c => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(marker))
+            const body = marker + '\n\n⏳ Checking...'
+            const id = comment?.id ?? (await github.rest.issues.createComment({ ...issue, body })).data.id
+            core.setOutput('comment_id', id)
+
+      - name: Checkout base
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
-      - name: Install schema validator
+          sparse-checkout: |
+            .github/actions
+            script
+            schema
+      - uses: ./.github/actions/pwsh-7-7
+
+      # This job can write to PRs. Read only JSON and extra file names from the proposed tree.
+      - name: Read bucket data from the PR head
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const fs = require('node:fs')
+            const path = require('node:path')
+            const pr = context.payload.pull_request
+            const { data: commit } = await github.rest.git.getCommit({ ...context.repo, commit_sha: pr.head.sha })
+            const { data } = await github.rest.git.getTree({ ...context.repo, tree_sha: commit.tree.sha, recursive: '1' })
+            if (data.truncated) throw new Error('Incomplete PR tree')
+            let total = 0
+            fs.mkdirSync('bucket', { recursive: true })
+            for (const file of data.tree) {
+              if (file.type === 'tree' || !/^(bucket\/.*\.json$|extra\/)/i.test(file.path)) continue
+              if (!['100644', '100755'].includes(file.mode) ||
+                  file.path.split('/').some(part => !part || /^(con|nul|aux|prn|com[1-9]|lpt[1-9])(\.|$)/i.test(part) ||
+                    /[\\:*?"<>|\x00-\x1f]|[. ]$/.test(part))) {
+                throw new Error('Invalid bucket path or file mode')
+              }
+              let content = ''
+              if (/^bucket\//i.test(file.path)) {
+                total += file.size
+                if (file.size > 2 ** 20 || total > 16 * 2 ** 20) throw new Error('Bucket data limit exceeded')
+                const { data: blob } = await github.rest.git.getBlob({ ...context.repo, file_sha: file.sha })
+                content = Buffer.from(blob.content, 'base64')
+              }
+              fs.mkdirSync(path.dirname(file.path), { recursive: true })
+              fs.writeFileSync(file.path, content, { flag: 'wx' })
+            }
+
+      - name: Ensure review labels exist
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const issues = github.rest.issues
+            const labels = await github.paginate(issues.listLabelsForRepo, { ...context.repo, per_page: 100 })
+            for (const [name, color] of Object.entries({
+              'manifest-name-review-needed': 'fbca04',
+              'data-persistence-review-needed': 'fbca04',
+              'json-sorting-needed': 'd4c5f9',
+              'schema-validation-failed': 'd73a4a'
+            })) {
+              if (labels.some(label => label.name === name)) continue
+              try {
+                await issues.createLabel({ ...context.repo, name, color })
+              } catch (error) {
+                if (error.status !== 422) throw error
+                await issues.getLabel({ ...context.repo, name })
+              }
+            }
+
+      - name: Check Manifest
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./script/check/check-manifest.ps1
+
+      - name: Check Bucket Rules
+        shell: pwsh
         run: |
-          python3 -m venv "$RUNNER_TEMP/margin-venv"
-          "$RUNNER_TEMP/margin-venv/bin/python" -m pip install jsonschema==4.25.1
-      - name: Test maintenance and both schemas
-        run: '"$RUNNER_TEMP/margin-venv/bin/python" -m unittest discover -s script -p "test_*.py"'
-      - name: Validate manifests and report
-        run: |
-          "$RUNNER_TEMP/margin-venv/bin/python" script/manifest.py check --summary "$GITHUB_STEP_SUMMARY"
+          $output = & ./script/check/check-bucket.ps1 *>&1 | Out-String
+          Write-Host $output
+          if ($LASTEXITCODE -ne 0) {
+              $details = [Net.WebUtility]::HtmlEncode($output.Trim())
+              Add-Content -Path result.md -Encoding utf8 -Value @(
+                  '',
+                  '> [!CAUTION]',
+                  '> Bucket rules validation failed.',
+                  '>',
+                  "<pre>$details</pre>"
+              )
+              exit 1
+          }
+
+      - name: Comment PR
+        if: always() && !cancelled() && steps.comment.outputs.comment_id != ''
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          COMMENT_ID: ${{ steps.comment.outputs.comment_id }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const fs = require('node:fs')
+            const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: context.issue.number })
+            if (pr.state !== 'open' || pr.head.sha !== context.payload.pull_request.head.sha) return
+            let body = fs.existsSync('result.md') ? fs.readFileSync('result.md', 'utf8') : process.env.MARKER
+            if (body.length > 64000) body = body.slice(0, 64000) + '\n\n[Full check log](' + process.env.RUN_URL + ')'
+            if (process.env.JOB_STATUS !== 'success') body += '\n\n[Check Manifest failed](' + process.env.RUN_URL + ')'
+            await github.rest.issues.updateComment({ ...context.repo, comment_id: Number(process.env.COMMENT_ID), body })
+
+      - name: Check Rate Limit
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        continue-on-error: true
+        with:
+          script: |
+            core.info(JSON.stringify((await github.rest.rateLimit.get()).data.rate))

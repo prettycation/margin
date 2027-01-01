@@ -4,8 +4,16 @@ param(
     [Parameter(Mandatory)][string]$ExpectedHash
 )
 $ErrorActionPreference = 'Stop'
-$appRoot = Split-Path -Parent (Split-Path -Parent $Executable)
-$current = Join-Path $appRoot 'current\arke.exe'
+# Existing Scoop installations put arke.exe at the version root.
+function Get-ArkeVersionDirectory([string]$Path) {
+    $parent = Split-Path -Parent $Path
+    if ((Split-Path -Leaf $parent) -ieq 'app') { return Split-Path -Parent $parent }
+    return $parent
+}
+$versionDir = Get-ArkeVersionDirectory $Executable
+$appRoot = Split-Path -Parent $versionDir
+$relativePath = $Executable.Substring($versionDir.Length + 1)
+$current = Join-Path (Join-Path $appRoot 'current') $relativePath
 # Scoop's current junction keeps COM paths stable across versions. Do not resolve
 # it to a version directory: Arke's official helper registers its own launch path.
 if (Test-Path -LiteralPath $current -PathType Leaf) { $Executable = $current }
@@ -20,8 +28,9 @@ function Get-ServerPath([string]$Key) {
 function Test-AppServer([string]$Path) {
     if (!$Path) { return $false }
     # Only a direct Scoop version/current child, never another Arke installation.
-    return (Split-Path -Leaf $Path) -ieq 'arke.exe' -and
-        (Split-Path -Parent (Split-Path -Parent $Path)) -ieq $appRoot
+    if ((Split-Path -Leaf $Path) -ine 'arke.exe') { return $false }
+    $versionPath = Get-ArkeVersionDirectory $Path
+    return $versionPath -and (Split-Path -Parent $versionPath) -ieq $appRoot
 }
 function Get-OwnedMachineServer {
     $marker = Get-ItemPropertyValue -LiteralPath $class -Name RegisteredBy -ErrorAction SilentlyContinue

@@ -1,6 +1,9 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-issue-config.json
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
+  - name: Documentation
+    url: https://github.com/prettycation/margin/blob/master/CONTRIBUTING.md
+    about: Check how to report problems and contribute packages to margin.
   - name: Scoop Community Support
     url: https://github.com/ScoopInstaller/Scoop/discussions
     about: Please ask Scoop related questions here.

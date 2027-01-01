@@ -1,82 +1,88 @@
 {
-    "version": "0.10.1",
-    "description": "一款基于 Rust 和 GPU 渲染的现代 Windows 任务管理器，支持进程、性能和历史记录监控 | A modern Windows task manager built with Rust and GPU rendering, with process, performance and history monitoring",
-    "homepage": "https://argustask.com/",
-    "license": "AGPL-3.0-only",
-    "notes_cn": [
-        "特权服务等系统组件由用户按需启用。Scoop 更新时会刷新已启用的特权服务及当前账户的管理员运行，卸载时会清理 Argus 系统组件；需要时会请求管理员权限。",
-        "如需启用提权功能，请确保 Argus 程序目录及上级目录仅允许管理员和 SYSTEM 等受信任主体写入。",
-        "开启内核传感器会按需安装系统级共享驱动 PawnIO，可供其他硬件监控软件共用。关闭开关或卸载 Argus 不会卸载该驱动。如不再需要，请在 Windows 的“设置 → 应用”中单独卸载。"
-    ],
-    "notes": [
-        "System components remain opt-in. Scoop updates refresh an enabled privileged service and the current account's administrator startup, and uninstall cleans up Argus system components, requesting elevation when needed.",
-        "Before enabling elevated features, ensure the executable and its parent directories are writable only by trusted principals such as Administrators and SYSTEM.",
-        "Kernel sensors install the shared system-level PawnIO driver on demand. Other hardware monitoring software may use it. Disabling sensors or uninstalling Argus does not remove the driver. If no longer needed, uninstall PawnIO separately in Windows Settings > Apps."
-    ],
-    "architecture": {
-        "64bit": {
-            "url": "https://github.com/Ray-lea/Argus/releases/download/v0.10.1/Argus_0.10.1_x64.exe#/argus.exe",
-            "hash": "812d1f60254ccd0c14a24a18b55605aa0f109dde2b6a08b99feb15e0d8238a54"
-        },
-        "arm64": {
-            "url": "https://github.com/Ray-lea/Argus/releases/download/v0.10.1/Argus_0.10.1_arm64.exe#/argus.exe",
-            "hash": "b8ade7ec7317ece340038a92fa12fac32d272f2c6bbb7e1ed6c2bc832b884712"
-        }
+  "version": "0.10.1",
+  "description": "一款基于 Rust 和 GPU 渲染的现代 Windows 任务管理器，支持进程、性能和历史记录监控 | A modern Windows task manager built with Rust and GPU rendering, with process, performance and history monitoring",
+  "homepage": "https://argustask.com",
+  "license": {
+    "identifier": "AGPL-3.0"
+  },
+  "notes": [
+    "<!-- abyss:zh -->",
+    "特权服务等系统组件由用户按需启用。Scoop 更新时会刷新已启用的特权服务及当前账户的管理员运行，卸载时会清理 Argus 系统组件；需要时会请求管理员权限。",
+    "如需启用提权功能，请确保 Argus 程序目录及上级目录仅允许管理员和 SYSTEM 等受信任主体写入。",
+    "开启内核传感器会按需安装系统级共享驱动 PawnIO，可供其他硬件监控软件共用。关闭开关或卸载 Argus 不会卸载该驱动。如不再需要，请在 Windows 的“设置 → 应用”中单独卸载。",
+    "<!-- abyss:en -->",
+    "System components remain opt-in. Scoop updates refresh an enabled privileged service and the current account's administrator startup, and uninstall cleans up Argus system components, requesting elevation when needed.",
+    "Before enabling elevated features, ensure the executable and its parent directories are writable only by trusted principals such as Administrators and SYSTEM.",
+    "Kernel sensors install the shared system-level PawnIO driver on demand. Other hardware monitoring software may use it. Disabling sensors or uninstalling Argus does not remove the driver. If no longer needed, uninstall PawnIO separately in Windows Settings > Apps."
+  ],
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/Ray-lea/Argus/releases/download/v0.10.1/Argus_0.10.1_x64.exe#/argus.exe",
+      "hash": "812d1f60254ccd0c14a24a18b55605aa0f109dde2b6a08b99feb15e0d8238a54"
     },
-    "extract_to": "app",
-    "bin": "app\\argus.exe",
-    "shortcuts": [
-        [
-            "app\\argus.exe",
-            "Argus"
-        ]
-    ],
-    "link": [
-        "$env:AppData\\dev.argus.taskmanager",
-        "$env:LocalAppData\\dev.argus.taskmanager"
-    ],
-    "pre_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Install"
-    ],
-    "post_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Install",
-        "if ($cmd -eq 'update') {",
-        "    & \"$bucketsdir\\$bucket\\extra\\$app\\argus-maintenance.ps1\" -Operation Refresh -Executable \"$dir\\app\\argus.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture) -AppRoot (Split-Path -Parent $dir)",
-        "}"
-    ],
-    "pre_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Uninstall",
-        "A-Stop-Process",
-        "if ($cmd -eq 'uninstall') {",
-        "    & \"$bucketsdir\\$bucket\\extra\\$app\\argus-maintenance.ps1\" -Operation Remove -Executable \"$dir\\app\\argus.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture) -AppRoot (Split-Path -Parent $dir)",
-        "}",
-        "A-Remove-Link"
-    ],
-    "post_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Uninstall"
-    ],
-    "checkver": {
-        "github": "https://github.com/Ray-lea/Argus"
-    },
-    "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://github.com/Ray-lea/Argus/releases/download/v$version/Argus_$version_x64.exe#/argus.exe"
-            },
-            "arm64": {
-                "url": "https://github.com/Ray-lea/Argus/releases/download/v$version/Argus_$version_arm64.exe#/argus.exe"
-            }
-        },
-        "hash": {
-            "url": "$baseurl/SHA256SUMS.txt"
-        }
+    "arm64": {
+      "url": "https://github.com/Ray-lea/Argus/releases/download/v0.10.1/Argus_0.10.1_arm64.exe#/argus.exe",
+      "hash": "b8ade7ec7317ece340038a92fa12fac32d272f2c6bbb7e1ed6c2bc832b884712"
     }
+  },
+  "extract_to": "app",
+  "bin": "app\\argus.exe",
+  "shortcuts": [
+    [
+      "app\\argus.exe",
+      "Argus"
+    ]
+  ],
+  "abyss": {
+    "link": [
+      "$env:APPDATA\\dev.argus.taskmanager",
+      "$env:LOCALAPPDATA\\dev.argus.taskmanager"
+    ]
+  },
+  "pre_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Install"
+  ],
+  "post_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Install",
+    "if ($cmd -eq 'update') {",
+    "    & \"$bucketsdir\\$bucket\\extra\\$app\\argus-maintenance.ps1\" -Operation Refresh -Executable \"$dir\\app\\argus.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture) -AppRoot (Split-Path -Parent $dir)",
+    "}"
+  ],
+  "pre_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Stop-Process",
+    "if ($cmd -eq 'uninstall') {",
+    "    & \"$bucketsdir\\$bucket\\extra\\$app\\argus-maintenance.ps1\" -Operation Remove -Executable \"$dir\\app\\argus.exe\" -ExpectedHash (arch_specific 'hash' $manifest $ProcessorArchitecture) -AppRoot (Split-Path -Parent $dir)",
+    "}",
+    "A-Start-Uninstall"
+  ],
+  "post_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Uninstall"
+  ],
+  "checkver": {
+    "source": {
+      "type": "git",
+      "host": "github",
+      "repo": "Ray-lea/Argus",
+      "mode": "release",
+      "channel": "latest"
+    }
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "{{ git.releaseBase }}/Argus_{{ version }}_x64.exe#/argus.exe"
+      },
+      "arm64": {
+        "url": "{{ git.releaseBase }}/Argus_{{ version }}_arm64.exe#/argus.exe"
+      }
+    }
+  }
 }

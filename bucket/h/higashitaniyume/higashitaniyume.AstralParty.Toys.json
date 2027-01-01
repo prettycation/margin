@@ -1,53 +1,58 @@
 {
-    "version": "3.4.4",
-    "description": "Astral Party 回放、皮肤制作与模组管理工具 | Toolkit for Astral Party replays, skin creation, mod management, and game speed control",
-    "homepage": "https://github.com/higashitaniyume/AstralParty.Toys",
-    "license": {
-        "identifier": "AGPL-3.0-only",
-        "url": "https://github.com/higashitaniyume/AstralParty.Toys/blob/master/LICENSE"
-    },
-    "architecture": {
-        "64bit": {
-            "url": "https://github.com/higashitaniyume/AstralParty.Toys/releases/download/v3.4.4/AstralParty.Toys-v3.4.4-win-x64-self-contained-portable.zip",
-            "hash": "1e8b6603f1463a7c99dfa6c43a1375a93f231e4de758cc901f511939659e49f9"
-        }
-    },
-    "extract_to": "app",
-    "bin": "app\\AstralParty.Toys.exe",
-    "shortcuts": [
-        [
-            "app\\AstralParty.Toys.exe",
-            "AstralParty.Toys"
-        ]
-    ],
-    "pre_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Install"
-    ],
-    "post_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Install"
-    ],
-    "pre_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Uninstall"
-    ],
-    "post_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Uninstall"
-    ],
-    "checkver": {
-        "github": "https://github.com/higashitaniyume/AstralParty.Toys"
-    },
-    "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://github.com/higashitaniyume/AstralParty.Toys/releases/download/v$version/AstralParty.Toys-v$version-win-x64-self-contained-portable.zip"
-            }
-        }
+  "version": "3.4.4",
+  "description": "Astral Party 回放、皮肤制作与模组管理工具 | Toolkit for Astral Party replays, skin creation, mod management, and game speed control",
+  "homepage": "https://github.com/higashitaniyume/AstralParty.Toys",
+  "license": {
+    "identifier": "AGPL-3.0"
+  },
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/higashitaniyume/AstralParty.Toys/releases/download/v3.4.4/AstralParty.Toys-v3.4.4-win-x64-self-contained-portable.zip",
+      "hash": "1e8b6603f1463a7c99dfa6c43a1375a93f231e4de758cc901f511939659e49f9"
     }
+  },
+  "extract_to": "app",
+  "bin": "app\\AstralParty.Toys.exe",
+  "shortcuts": [
+    [
+      "app\\AstralParty.Toys.exe",
+      "AstralParty.Toys"
+    ]
+  ],
+  "pre_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Install"
+  ],
+  "post_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Install"
+  ],
+  "pre_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Uninstall"
+  ],
+  "post_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Uninstall"
+  ],
+  "checkver": {
+    "source": {
+      "type": "git",
+      "host": "github",
+      "repo": "higashitaniyume/AstralParty.Toys",
+      "mode": "release",
+      "channel": "latest"
+    }
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "{{ git.releaseBase }}/AstralParty.Toys-v{{ version }}-win-x64-self-contained-portable.zip"
+      }
+    }
+  }
 }

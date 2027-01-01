@@ -1,45 +1,52 @@
 {
-    "version": "0.6.0",
-    "description": "从 Steam 选择或直接启动 HMCL 已安装的 Minecraft 实例 | Choose or launch installed Minecraft instances through HMCL from Steam",
-    "homepage": "https://github.com/prettycation/hmcl-steam-bridge",
-    "license": "Unknown",
-    "architecture": {
-        "64bit": {
-            "url": "https://github.com/prettycation/hmcl-steam-bridge/releases/download/v0.6.0/hmcl-steam-windows-x64.zip",
-            "hash": "9edd89099e7577e2c21f241e6337215a84cfb11a933d4ce6b15999e5ba515e65"
-        }
-    },
-    "extract_to": "app",
-    "bin": "app\\hmcl-steam.exe",
-    "pre_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Install"
-    ],
-    "post_install": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Install"
-    ],
-    "pre_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Start-Uninstall"
-    ],
-    "post_uninstall": [
-        "if (!$bucket) { $bucket = 'margin' }",
-        ". $bucketsdir\\$bucket\\util\\_.ps1",
-        "A-Complete-Uninstall"
-    ],
-    "checkver": "github",
-    "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://github.com/prettycation/hmcl-steam-bridge/releases/download/v$version/hmcl-steam-windows-x64.zip"
-            }
-        },
-        "hash": {
-            "url": "$baseurl/SHA256SUMS"
-        }
+  "version": "0.6.0",
+  "description": "从 Steam 选择或直接启动 HMCL 已安装的 Minecraft 实例 | Choose or launch installed Minecraft instances through HMCL from Steam",
+  "homepage": "https://github.com/prettycation/hmcl-steam-bridge",
+  "license": {
+    "identifier": "Unknown"
+  },
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/prettycation/hmcl-steam-bridge/releases/download/v0.6.0/hmcl-steam-windows-x64.zip",
+      "hash": "9edd89099e7577e2c21f241e6337215a84cfb11a933d4ce6b15999e5ba515e65"
     }
+  },
+  "extract_to": "app",
+  "bin": "app\\hmcl-steam.exe",
+  "pre_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Install"
+  ],
+  "post_install": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Install"
+  ],
+  "pre_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Start-Uninstall"
+  ],
+  "post_uninstall": [
+    "if (!$bucket) { $bucket = 'margin' }",
+    ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "A-Complete-Uninstall"
+  ],
+  "checkver": {
+    "source": {
+      "type": "git",
+      "host": "github",
+      "repo": "prettycation/hmcl-steam-bridge",
+      "mode": "release",
+      "channel": "latest"
+    }
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "{{ git.releaseBase }}/hmcl-steam-windows-x64.zip"
+      }
+    }
+  }
 }

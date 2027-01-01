@@ -1,0 +1,12 @@
+name: Issue Handler
+description: Run the reviewed commit of the Abyss issue handler.
+inputs:
+  github-token:
+    description: Token for issue replies, hash fixes and pull requests.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: prettycation/ScoopInstaller-GithubActions@a2ff03fa616d0d534b3af1be1081927fa5ebb0c1 # abyss
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
