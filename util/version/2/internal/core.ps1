@@ -20,7 +20,7 @@ function Assert-AbyssBucketName {
     param(
         [string]$Bucket
     )
-    if ($Bucket -eq 'abyss') { return }
+    if ($Bucket -eq 'margin') { return }
     throw (Get-AbyssMessage -Name 'bucket.name' -Arguments @{ bucket = $Bucket } -DocsPath 'tips/bucket-name')
 }
 

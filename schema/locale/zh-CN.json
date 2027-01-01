@@ -1,6 +1,6 @@
 {
   "/$comment": "包含 vscode 的 json schema 扩展语法",
-  "/$id": "https://github.com/abgox/abyss/blob/main/schema/scoop-manifest.zh-CN.schema.json",
+  "/$id": "https://github.com/prettycation/margin/blob/master/schema/scoop-manifest.zh-CN.schema.json",
   "/title": "Scoop 软件包清单(manifest) 的 JSON Schema",
   "/definitions/str/allOf/0/errorMessage": "请移除开头的空格",
   "/definitions/str/allOf/1/errorMessage": "请移除末尾的空格",

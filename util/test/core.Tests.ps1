@@ -38,7 +38,7 @@ try {
     }
 
     Test-Case 'Assert-AbyssBucketName rejects other bucket names with docs link' {
-        Assert-AbyssBucketName -Bucket 'abyss'
+        Assert-AbyssBucketName -Bucket 'margin'
         $expectedUrl = Get-AbyssDocUrl -Path 'tips/bucket-name'
         $threw = $false
         try {

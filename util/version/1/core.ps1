@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 
 function A-Exit {
     if ($cmd -eq 'install') {
@@ -9,10 +9,10 @@ function A-Exit {
 }
 
 function A-Test-BucketName {
-    if ($bucket -eq 'abyss') {
+    if ($bucket -eq 'margin') {
         return
     }
-    error "You should use 'abyss' as the bucket name, but the current name is '$bucket'."
+    error "You should use 'margin' as the bucket name, but the current name is '$bucket'."
     error 'Refer to: https://abyss.abgox.com/docs/tips/bucket-name'
     A-Exit
 }
@@ -178,7 +178,7 @@ function A-Show-Notes {
         Microsoft.PowerShell.Utility\Write-Output '-----'
         substitute $note @{
             '$cmd'                     = $cmd
-            '$bucket'                  = $bucket, 'abyss' | Select-Object -First 1
+            '$bucket'                  = $bucket, 'margin' | Select-Object -First 1
             '$app'                     = $app
             '$version'                 = $manifest.version
             '$architecture'            = $architecture

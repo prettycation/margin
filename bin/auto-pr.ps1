@@ -1,6 +1,6 @@
 param(
     # overwrite upstream param
-    [String]$upstream = "abgox/abyss:main"
+    [String]$upstream = "prettycation/margin:master"
 )
 
 if (!$env:SCOOP_HOME) { $env:SCOOP_HOME = Convert-Path (scoop prefix scoop) }

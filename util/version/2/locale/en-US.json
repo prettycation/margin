@@ -1,6 +1,6 @@
 {
   "docs.refer": "Refer to: {url}",
-  "bucket.name": "You should use 'abyss' as the bucket name, but the current name is '{bucket}'.",
+  "bucket.name": "You should use 'margin' as the bucket name, but the current name is '{bucket}'.",
   "manifest.notFound": "Manifest not found: {path}",
   "manifest.renamed.cycle": "Renamed cycle detected: {chain}",
   "manifest.renamed.maxDepth": "Renamed chain exceeds maximum depth {max_depth} starting from '{app}'.",

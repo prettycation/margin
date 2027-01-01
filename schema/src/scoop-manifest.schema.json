@@ -2760,14 +2760,14 @@
       "minItems": 3,
       "examples": [
         [
-          "if (!$bucket) { $bucket = 'abyss' }",
+          "if (!$bucket) { $bucket = 'margin' }",
           ". $bucketsdir\\$bucket\\util\\_.ps1",
           "A-Start-Install"
         ]
       ],
       "items": [
         {
-          "const": "if (!$bucket) { $bucket = 'abyss' }",
+          "const": "if (!$bucket) { $bucket = 'margin' }",
           "markdownDescription": "$i18n"
         },
         {
@@ -2787,7 +2787,7 @@
             "type": "string",
             "anyOf": [
               {
-                "const": "if (!$bucket) { $bucket = 'abyss' }",
+                "const": "if (!$bucket) { $bucket = 'margin' }",
                 "markdownDescription": "$i18n"
               },
               {
@@ -2914,14 +2914,14 @@
       "minItems": 3,
       "examples": [
         [
-          "if (!$bucket) { $bucket = 'abyss' }",
+          "if (!$bucket) { $bucket = 'margin' }",
           ". $bucketsdir\\$bucket\\util\\_.ps1",
           "A-Complete-Install"
         ]
       ],
       "items": [
         {
-          "const": "if (!$bucket) { $bucket = 'abyss' }",
+          "const": "if (!$bucket) { $bucket = 'margin' }",
           "markdownDescription": "$i18n"
         },
         {
@@ -2981,14 +2981,14 @@
       "minItems": 3,
       "examples": [
         [
-          "if (!$bucket) { $bucket = 'abyss' }",
+          "if (!$bucket) { $bucket = 'margin' }",
           ". $bucketsdir\\$bucket\\util\\_.ps1",
           "A-Start-Uninstall"
         ]
       ],
       "items": [
         {
-          "const": "if (!$bucket) { $bucket = 'abyss' }",
+          "const": "if (!$bucket) { $bucket = 'margin' }",
           "markdownDescription": "$i18n"
         },
         {
@@ -3007,7 +3007,7 @@
           "items": {
             "anyOf": [
               {
-                "const": "if (!$bucket) { $bucket = 'abyss' }",
+                "const": "if (!$bucket) { $bucket = 'margin' }",
                 "markdownDescription": "$i18n"
               },
               {
@@ -3122,14 +3122,14 @@
       "minItems": 3,
       "examples": [
         [
-          "if (!$bucket) { $bucket = 'abyss' }",
+          "if (!$bucket) { $bucket = 'margin' }",
           ". $bucketsdir\\$bucket\\util\\_.ps1",
           "A-Complete-Uninstall"
         ]
       ],
       "items": [
         {
-          "const": "if (!$bucket) { $bucket = 'abyss' }",
+          "const": "if (!$bucket) { $bucket = 'margin' }",
           "markdownDescription": "$i18n"
         },
         {
@@ -8146,17 +8146,17 @@
     {
       "label": "$i18n",
       "markdownDescription": "$i18n",
-      "bodyText": "{\n  \"version\": \"0.0.0\",\n  \"description\": \"描述 | Description\",\n  \"homepage\": \"https://www.rfc-editor.org\",\n  \"license\": {\n    \"identifier\": \"license\"\n  },\n  \"architecture\": {\n    \"64bit\": {\n      \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n      \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n    },\n    \"arm64\": {\n      \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n      \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n    }\n  },\n  \"shortcuts\": [\n    [\n      \"app\\\\\\\\${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/${1:/downcase}/}.exe\",\n      \"${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}\"\n    ]\n  ],\n  \"pre_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Install\"\n  ],\n  \"post_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Install\"\n  ],\n  \"pre_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Uninstall\"\n  ],\n  \"post_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Uninstall\"\n  ],\n  \"checkver\": {\n    \"source\": {\n      \"type\": \"git\",\n      \"host\": \"github\",\n      \"repo\": \"${TM_FILENAME_BASE/^([^.]+)\\.([^.]+).*/$1\\/$2/}$0\",\n      \"mode\": \"release\",\n      \"channel\": \"latest\"\n    }\n  },\n  \"autoupdate\": {\n    \"architecture\": {\n      \"64bit\": {\n        \"url\": \"{{ git.releaseBase }}/${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}_{{ version }}_x64-setup.exe\"\n      },\n      \"arm64\": {\n        \"url\": \"{{ git.releaseBase }}/${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}_{{ version }}_arm64-setup.exe\"\n      }\n    }\n  }\n}\n"
+      "bodyText": "{\n  \"version\": \"0.0.0\",\n  \"description\": \"描述 | Description\",\n  \"homepage\": \"https://www.rfc-editor.org\",\n  \"license\": {\n    \"identifier\": \"license\"\n  },\n  \"architecture\": {\n    \"64bit\": {\n      \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n      \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n    },\n    \"arm64\": {\n      \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n      \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n    }\n  },\n  \"shortcuts\": [\n    [\n      \"app\\\\\\\\${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/${1:/downcase}/}.exe\",\n      \"${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}\"\n    ]\n  ],\n  \"pre_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Install\"\n  ],\n  \"post_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Install\"\n  ],\n  \"pre_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Uninstall\"\n  ],\n  \"post_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Uninstall\"\n  ],\n  \"checkver\": {\n    \"source\": {\n      \"type\": \"git\",\n      \"host\": \"github\",\n      \"repo\": \"${TM_FILENAME_BASE/^([^.]+)\\.([^.]+).*/$1\\/$2/}$0\",\n      \"mode\": \"release\",\n      \"channel\": \"latest\"\n    }\n  },\n  \"autoupdate\": {\n    \"architecture\": {\n      \"64bit\": {\n        \"url\": \"{{ git.releaseBase }}/${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}_{{ version }}_x64-setup.exe\"\n      },\n      \"arm64\": {\n        \"url\": \"{{ git.releaseBase }}/${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}_{{ version }}_arm64-setup.exe\"\n      }\n    }\n  }\n}\n"
     },
     {
       "label": "$i18n",
       "markdownDescription": "$i18n",
-      "bodyText": "{\n  \"version\": \"0.0.0\",\n  \"description\": \"描述 | Description\",\n  \"homepage\": \"https://www.rfc-editor.org\",\n  \"license\": {\n    \"identifier\": \"license\"\n  },\n  \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n  \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\",\n  \"abyss\": {\n    \"install\": {\n      \"method\": \"font\"\n    }\n  },\n  \"pre_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Install\"\n  ],\n  \"post_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Install\"\n  ],\n  \"pre_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Uninstall\"\n  ],\n  \"post_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Uninstall\"\n  ],\n  \"checkver\": {\n    \"source\": {\n      \"type\": \"git\",\n      \"host\": \"github\",\n      \"repo\": \"${TM_FILENAME_BASE/^([^.]+)\\.([^.]+).*/$1\\/$2/}$0\",\n      \"mode\": \"release\",\n      \"channel\": \"latest\"\n    }\n  },\n  \"autoupdate\": {\n    \"url\": \"{{ git.releaseBase }}/xxx-{{ version }}.zip\"\n  }\n}\n"
+      "bodyText": "{\n  \"version\": \"0.0.0\",\n  \"description\": \"描述 | Description\",\n  \"homepage\": \"https://www.rfc-editor.org\",\n  \"license\": {\n    \"identifier\": \"license\"\n  },\n  \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n  \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\",\n  \"abyss\": {\n    \"install\": {\n      \"method\": \"font\"\n    }\n  },\n  \"pre_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Install\"\n  ],\n  \"post_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Install\"\n  ],\n  \"pre_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Uninstall\"\n  ],\n  \"post_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Uninstall\"\n  ],\n  \"checkver\": {\n    \"source\": {\n      \"type\": \"git\",\n      \"host\": \"github\",\n      \"repo\": \"${TM_FILENAME_BASE/^([^.]+)\\.([^.]+).*/$1\\/$2/}$0\",\n      \"mode\": \"release\",\n      \"channel\": \"latest\"\n    }\n  },\n  \"autoupdate\": {\n    \"url\": \"{{ git.releaseBase }}/xxx-{{ version }}.zip\"\n  }\n}\n"
     },
     {
       "label": "$i18n",
       "markdownDescription": "$i18n",
-      "bodyText": "{\n  \"version\": \"0.0.0\",\n  \"description\": \"描述 | Description\",\n  \"homepage\": \"https://www.rfc-editor.org\",\n  \"license\": {\n    \"identifier\": \"license\"\n  },\n  \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n  \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\",\n  \"psmodule\": {\n    \"name\": \"$0\"\n  },\n  \"pre_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Install\"\n  ],\n  \"post_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Install\"\n  ],\n  \"pre_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Uninstall\"\n  ],\n  \"post_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'abyss' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Uninstall\"\n  ],\n  \"checkver\": {\n    \"source\": {\n      \"type\": \"psgallery\",\n      \"channel\": \"stable\"\n    }\n  },\n  \"autoupdate\": {\n    \"url\": \"{{ psgallery.url }}\"\n  }\n}\n"
+      "bodyText": "{\n  \"version\": \"0.0.0\",\n  \"description\": \"描述 | Description\",\n  \"homepage\": \"https://www.rfc-editor.org\",\n  \"license\": {\n    \"identifier\": \"license\"\n  },\n  \"url\": \"https://www.rfc-editor.org/rfc/rfc2606.txt\",\n  \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\",\n  \"psmodule\": {\n    \"name\": \"$0\"\n  },\n  \"pre_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Install\"\n  ],\n  \"post_install\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Install\"\n  ],\n  \"pre_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Start-Uninstall\"\n  ],\n  \"post_uninstall\": [\n    \"if (!\\$bucket) { \\$bucket = 'margin' }\",\n    \". \\$bucketsdir\\\\\\\\\\$bucket\\\\\\\\util\\\\\\\\_.ps1\",\n    \"A-Complete-Uninstall\"\n  ],\n  \"checkver\": {\n    \"source\": {\n      \"type\": \"psgallery\",\n      \"channel\": \"stable\"\n    }\n  },\n  \"autoupdate\": {\n    \"url\": \"{{ psgallery.url }}\"\n  }\n}\n"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "/$comment": "Contains VS Code JSON Schema extension syntax",
-  "/$id": "https://github.com/abgox/abyss/blob/main/schema/scoop-manifest.en-US.schema.json",
+  "/$id": "https://github.com/prettycation/margin/blob/master/schema/scoop-manifest.en-US.schema.json",
   "/title": "JSON Schema for Scoop App Manifest",
   "/definitions/str/allOf/0/errorMessage": "Please remove leading whitespace",
   "/definitions/str/allOf/1/errorMessage": "Please remove trailing whitespace",

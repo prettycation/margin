@@ -1,6 +1,6 @@
 {
   "docs.refer": "参考: {url}",
-  "bucket.name": "你应该使用 'abyss' 作为 bucket 名称，但当前名称是 '{bucket}'。",
+  "bucket.name": "你应该使用 'margin' 作为 bucket 名称，但当前名称是 '{bucket}'。",
   "manifest.notFound": "未找到清单: {path}",
   "manifest.renamed.cycle": "检测到重命名循环: {chain}",
   "manifest.renamed.maxDepth": "从 '{app}' 开始的重命名链超过了最大深度 {max_depth}。",
