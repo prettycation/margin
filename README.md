@@ -49,6 +49,8 @@ Update the bucket normally with `scoop update`. Keep your existing Scoop root an
 
 The x86 downloads for `astral-sh.uv.Portable-CN`, `EmmyLuaLs.emmylua-ls`, `qjfoidnh.BaiduPCS-Go`, `rime.librime.MSVC` and `vi.websocat` have been removed. HMCL, UUYC, FreeTex and CapsLayer now declare their existing downloads under `64bit`. Existing copies keep running. Check architecture compatibility before reinstalling or updating, especially if you explicitly selected 32-bit or rely on an ARM fallback.
 
+The retired `capslayer` package no longer blocks `prettycation.CapsLayer`. If you still have the old package, check for a duplicate `capslayer` command or Start menu shortcut before installing the new one.
+
 If you still have a v1 `srbbj.SharpInput` installation, exit the app and open `shell:startup` before upgrading or uninstalling it. If `SharpInput (Scoop).lnk` points to that installation's `current\app\速录宝.exe`, move the shortcut out of Startup. The installed v1 hook calls a retired helper when the shortcut exists. If the shortcut belongs to another installation, leave it in place and resolve the name conflict first. A v2 install recreates its own shortcut.
 
 If a tool such as chezmoi needs the unified link record now, close the affected app and preview the optional [metadata migration](scripts/migration/README.md) from this bucket's root.

@@ -117,4 +117,4 @@ jobs:
           git push origin "HEAD:refs/heads/$branch"
           gh pr create --base "$DEFAULT_BRANCH" --head "$branch" \
             --title "chore: sync Abyss to ${new:0:12}" \
-            --body "Review [upstream changes](https://gitlab.com/abgox/abyss/-/compare/$old...$new), local compatibility and mixed upgrades. Approve the CI and Test runs if GitHub requests approval. If either is missing, run it manually on this branch before merging."
+            --body "Review [upstream changes](https://gitlab.com/abgox/abyss/-/compare/$old...$new), [Margin differences](https://github.com/$GITHUB_REPOSITORY/blob/$DEFAULT_BRANCH/scripts/abyss/DIFFERENCES.md) and mixed v1/v2 upgrades. Update the checklist if the exceptions change. Approve the CI and Test runs if GitHub requests approval. If either is missing, run it manually on this branch before merging."

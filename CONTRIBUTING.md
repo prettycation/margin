@@ -18,7 +18,7 @@ The scheduled overlap check opens review issues. Removing a manifest does not sw
 
 Read the [Abyss design notes](design/README.md) for [manifest fields](design/manifest-extensions.md), [lifecycle hooks](design/util-and-lifecycle.md), [public functions](design/public-api.md), [link ownership](design/link-data-management.md) and [release detection](design/checkver-automation.md).
 
-The notes follow the [upstream pin](scripts/abyss/revision) verbatim. Use `'margin'` as the fallback bucket in all four hooks. Keep the `abyss` object and `@abgox.abyss` paths. Follow this guide and the local schema for dependency prefixes and conflict checks. See the [sync guide](scripts/abyss/README.md) for differences in v1 migration and automation.
+The notes follow the [upstream pin](scripts/abyss/revision) verbatim. Use `'margin'` as the fallback bucket in all four hooks. Keep the `abyss` object and `@abgox.abyss` paths. Follow this guide and the local schema for dependency prefixes and conflict checks. See [Margin differences from Abyss](scripts/abyss/DIFFERENCES.md) for the migration rules, conflict exceptions and workflow differences.
 
 Save the manifest as `bucket/<lowercase initial>/<Publisher>/<ID>.json`. Preserve the spelling of the publisher and ID. Start with an existing manifest that uses the same installation method.
 

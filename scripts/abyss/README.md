@@ -1,11 +1,13 @@
 # Following Abyss
 
+Start with the [Margin differences and review checklist](DIFFERENCES.md) for the import scope, patch rationale, local workflows and package migration decisions. Update it when those decisions change.
+
 [revision](revision) pins a commit on [GitLab main](https://gitlab.com/abgox/abyss/-/tree/main). [sync.ps1](sync.ps1) imports only the runtime and its tests, schema sources and generated files, validation scripts, updater, manifest tools, Scoop maintenance helpers, editor snippets, [design notes](../../design/README.md) and the [MIT notice](LICENSE). The path list in the script is authoritative. New file types and modes require review. Only Markdown files are accepted under `design/`. Keep those files identical to the pin and document local differences in [CONTRIBUTING.md](../../CONTRIBUTING.md#write-the-manifest).
 
 The shared namespace, `abyss` object and `@abgox.abyss` paths remain upstream conventions. [adapt.ps1](adapt.ps1) changes the bucket identifier, destination repository and schema links. It accepts `margin/` wherever the upstream dependency and suggestion rules accept `abyss/`. [compat.patch](compat.patch) contains the remaining exceptions.
 
 - Allow specific conflicts with package IDs outside Margin. Require reciprocal declarations when both manifests are present in this bucket.
-- Keep v1 migration scoped to the current app and leave Scoop root settings alone. The legacy [`util/1.ps1`](../../util/1.ps1) loads v1 without rewriting hooks in other installed manifests.
+- Keep v1 data migration scoped to the current app and leave Scoop root settings alone. The upstream [`util/1.ps1`](../../util/1.ps1) can [rewrite legacy hooks across buckets](DIFFERENCES.md#legacy-hook-rewriting) when invoked. Normal hooks use [`util/_.ps1`](../../util/_.ps1) and load the selected version directly.
 - Consult paths and targets in legacy snapshots and unified records before migration or removal. Skip shared, overlapping or redirected paths. Verify a replacement link before deleting old data. If changing the link fails, try to restore the old link while the path is free. If recovery also fails, inspect the preserved data and repair the link manually.
 
 [Check Manifest](../../.github/workflows/check-manifest.yml) runs the [upstream PR report](../../script/check/check-manifest.ps1). The report patch reads the staged JSON at the event SHA, guards Markdown fields and rechecks the open PR head before writing labels. It creates missing review labels and updates a single bot comment. The job uses scripts and schemas from the base commit. It reads the PR's JSON files and extra file names as data, without checking out PR code. [CI](../../.github/workflows/ci.yml) tests the proposed merge with read-only permissions.
