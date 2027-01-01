@@ -36,6 +36,7 @@ See the [contribution guide](CONTRIBUTING.md) for example manifests, local check
 | `bin/` | Scoop helpers and the restore command |
 | [`script/`](script/README.md) | Version checks, updates, validation, index generation and regression tests |
 | `util/` | Versioned Abyss A-* runtime for official Scoop |
+| [`design/`](design/README.md) | Upstream Abyss design notes in Chinese for manifest authors |
 | `scripts/abyss/` | Upstream pin, bucket adaptation and compatibility patch |
 | `scripts/migration/` | Validation and tests for existing link records |
 | `schema/` | Schema source, translations and generated bilingual schemas |
@@ -60,7 +61,7 @@ If the preview lists only the expected files and reports zero issues, repeat wit
 
 ## Maintenance
 
-- [Sync Abyss](.github/workflows/sync-abyss.yml) checks GitLab main daily and on request. It proposes changes to the [pinned runtime and tools](scripts/abyss/README.md) for review. Margin owns its manifests, app resources, restore command and workflows.
+- [Sync Abyss](.github/workflows/sync-abyss.yml) checks GitLab main daily and on request. It proposes changes to the [pinned runtime, tools and design notes](scripts/abyss/README.md) for review. Margin owns its manifests, app resources, restore command and workflows.
 - [CI](.github/workflows/ci.yml) checks schemas, bucket rules, the update engine and index generation. After a successful check on `master`, it formats manifests and publishes the [index](https://github.com/prettycation/margin/blob/index/manifests.json). PR checks are read-only.
 - [Test](.github/workflows/test.yml) exercises the runtime, restore and official Scoop upgrades on Windows. The upgrade fixtures run in Windows PowerShell 5.1 and PowerShell 7.
 - [Check Manifest](.github/workflows/check-manifest.yml) keeps one [Abyss report](CONTRIBUTING.md#schema-and-bucket-checks) per PR and updates review labels as the manifests change.

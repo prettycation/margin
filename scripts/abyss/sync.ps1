@@ -15,7 +15,7 @@ $base = (Get-Content -LiteralPath $lock -Raw).Trim()
 if ($base -cnotmatch '^[a-f0-9]{40}$') { throw 'Invalid Abyss revision' }
 if ($Revision -and !$Update) { throw 'Use -Update to import a new revision.' }
 $paths = @(
-    'util', 'schema', 'script/check/check-bucket.ps1', 'script/check/check-manifest.ps1', 'script/check/check-schema.ps1',
+    'util', 'schema', 'design', 'script/check/check-bucket.ps1', 'script/check/check-manifest.ps1', 'script/check/check-schema.ps1',
     'script/update', 'script/tools', 'script/manifest', 'script/checkver.ps1',
     'bin/auto-pr.ps1', 'bin/checkhashes.ps1', 'bin/checkurls.ps1', 'bin/formatjson.ps1',
     'bin/missing-checkver.ps1', '.vscode/scoop-manifest.code-snippets'
@@ -36,6 +36,7 @@ function Export-Abyss([string]$Commit, [string]$Dest) {
         }
         $path = $Matches[1]
         if ($path -match '(^|/)\.{1,2}(/|$)|/\.git|/\.gitattributes|/\.gitignore' -or
+            ($path -like 'design/*' -and $path -cnotlike '*.md') -or
             $path -notmatch '(^LICENSE$|\.(ps1|cs|json|code-snippets|md)$)') {
             throw "Review unexpected upstream path: $path"
         }
