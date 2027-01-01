@@ -11,7 +11,7 @@ function Set-Text([string]$File, [string]$Before, [string]$After) {
 }
 
 foreach ($file in @(
-    'util/version/1/core.ps1', 'util/test/update.Tests.ps1', 'util/test/fixtures/v1-align-harness.ps1',
+    'util/version/1/core.ps1', 'util/test/fixtures/v1-align-harness.ps1',
     'util/version/2/locale/en-US.json', 'util/version/2/locale/zh-CN.json',
     '.vscode/scoop-manifest.code-snippets', 'schema/src/scoop-manifest.schema.json'
 )) {

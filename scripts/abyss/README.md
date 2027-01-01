@@ -4,10 +4,11 @@
 
 The shared namespace, `abyss` object and `@abgox.abyss` paths remain upstream conventions. [adapt.ps1](adapt.ps1) changes the bucket identifier, destination repository and schema links. It accepts `margin/` wherever the upstream dependency and suggestion rules accept `abyss/`. [compat.patch](compat.patch) contains the remaining exceptions.
 
-- Adapt the [manifest report](../../script/check/check-manifest.ps1) for read-only PR checks. Diff the merge commit against its first parent, read manifests and extra files from the checkout, and query WinGet with a read-only token. Write the table and review flags to the Actions summary. The workflow keeps full-bucket validation as a separate required step.
 - Allow specific conflicts with package IDs outside Margin. Require reciprocal declarations when both manifests are present in this bucket.
 - Keep v1 migration scoped to the current app and leave Scoop root settings alone.
 - Consult paths and targets in legacy snapshots and unified records before migration or removal. Skip shared, overlapping or redirected paths. Verify a replacement link before deleting old data. If changing the link fails, try to restore the old link while the path is free. If recovery also fails, inspect the preserved data and repair the link manually.
+
+[Check Manifest](../../.github/workflows/check-manifest.yml) runs the [upstream PR report](../../script/check/check-manifest.ps1). The report patch reads the staged JSON at the event SHA, guards Markdown fields and rechecks the open PR head before writing labels. It creates missing review labels and updates a single bot comment. The job uses scripts and schemas from the base commit. It reads the PR's JSON files and extra file names as data, without checking out PR code. [Validate Bucket](../../.github/workflows/validate-bucket.yml) tests the proposed merge with read-only permissions.
 
 The upstream schema handles architectures, installer fields and shortcuts unchanged. See [manifest conventions](../../CONTRIBUTING.md#write-the-manifest) for package-level examples.
 
@@ -33,4 +34,4 @@ If an anchor or patch fails, inspect the upstream change. In a disposable checko
 
 [Sync Abyss](../../.github/workflows/sync-abyss.yml) runs daily at 03:17 UTC or manually on the default branch. An open same-repository `sync/abyss-*` PR pauses further imports. A read-only job builds and tests the candidate. The publishing job checks the patch paths and file modes without executing candidate code, then pushes a new branch and opens a PR for review.
 
-GitHub Actions needs permission to write contents and create pull requests. Enable **Allow GitHub Actions to create and approve pull requests** in the repository's Actions settings if PR creation is disabled. The workflow never approves or merges a PR. If GitHub suppresses checks for a token-created PR, run **CI** and **Check Manifest** manually on its branch before merging. Failed replays require maintainer review.
+GitHub Actions needs permission to write contents and create pull requests. Enable **Allow GitHub Actions to create and approve pull requests** in the repository's Actions settings if PR creation is disabled. The workflow never approves or merges a PR. If GitHub suppresses checks for a token-created PR, run **CI** and **Validate Bucket** manually on its branch before merging. Failed replays require maintainer review.

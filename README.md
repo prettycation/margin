@@ -60,7 +60,8 @@ If the preview lists only the expected files and reports zero issues, repeat wit
 ## Maintenance
 
 - [Sync Abyss](.github/workflows/sync-abyss.yml) checks GitLab main daily and on request. It proposes changes to the [pinned runtime and tools](scripts/abyss/README.md) for review. Margin owns its manifests, app resources, restore command and workflows.
-- [CI](.github/workflows/ci.yml) exercises official Scoop install, upgrade and uninstall fixtures in Windows PowerShell and PowerShell 7. [Check Manifest](.github/workflows/check-manifest.yml) tests the schemas, bucket rules, update engine and index generation. On PRs, its read-only Actions summary includes the [Abyss manifest report](CONTRIBUTING.md#schema-and-bucket-checks).
+- [CI](.github/workflows/ci.yml) exercises official Scoop install, upgrade and uninstall fixtures in Windows PowerShell and PowerShell 7. [Validate Bucket](.github/workflows/validate-bucket.yml) tests the schemas, bucket rules, update engine and index generation.
+- [Check Manifest](.github/workflows/check-manifest.yml) keeps one [Abyss report](CONTRIBUTING.md#schema-and-bucket-checks) per PR and updates review labels as the manifests change.
 - [PR verification](.github/workflows/issue_comment.yml) uses v2 tools from the default branch for trusted same-repository PRs and collaborator `/verify` requests. Script and browser sources require manual review. The initial migration PR skips online checks until the default branch has v2.
 - [Excavator](.github/workflows/excavator.yml) checks releases every four hours with the built-in GitHub token. It publishes one commit per updated app. [Maintenance](.github/workflows/maintenance.yml) formats manifests and publishes the `index` branch.
 - [Abyss overlap](.github/workflows/abyss-overlap.yml) reports matching package IDs for review. Removing a package or changing its bucket requires a separate decision.

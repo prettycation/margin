@@ -4,19 +4,52 @@ if (-not $env:GITHUB_ACTIONS) {
     throw 'It is a script for workflow'
 }
 
-$ErrorActionPreference = 'Stop'
-$PSNativeCommandUseErrorActionPreference = $true
-$marker = '## Changed manifests'
+function Add-GitHubLabel {
+    param(
+        [ValidateNotNullOrEmpty()]
+        [String[]]$Label
+    )
+
+    Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/issues/$pr/labels" -Headers $headers -Method Post -Body (@{ labels = $Label } | ConvertTo-Json) -ContentType 'application/json'
+}
+
+function Remove-GitHubLabel {
+    param(
+        [ValidateNotNullOrEmpty()]
+        [string[]]$Label
+    )
+
+    foreach ($name in $Label) {
+        $encoded = [uri]::EscapeDataString($name)
+        try {
+            Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/issues/$pr/labels/$encoded" -Headers $headers -Method Delete
+        }
+        catch {
+            if ($_.Exception.Response.StatusCode -ne [System.Net.HttpStatusCode]::NotFound) {
+                throw
+            }
+        }
+    }
+}
+
+$repo = $env:REPO
+$pr = $env:PR_NUMBER
+$marker = $env:MARKER
 $headers = @{
     Authorization = "Bearer $env:GITHUB_TOKEN"
     Accept        = 'application/vnd.github.v3+json'
 }
 
-# Compare the checked-out PR merge with its base. No PR API access is needed.
-$statuses = @{ A = 'added'; M = 'modified'; R = 'renamed'; D = 'removed'; T = 'changed' }
-$files = foreach ($row in git -c core.quotePath=false diff --name-status --find-renames 'HEAD^1' HEAD -- bucket) {
-    $fields = $row.Split("`t")
-    [pscustomobject]@{ status = $statuses[$fields[0].Substring(0, 1)]; filename = $fields[-1] }
+$page = 1
+$files = [System.Collections.Generic.List[object]]::new()
+$api = "https://api.github.com/repos/$repo/pulls/$pr/files?per_page=100"
+
+while ($true) {
+    $res = Invoke-RestMethod -Uri "$api&page=$page" -Headers $headers
+    if (-not $res) { break }
+    foreach ($fileItem in @($res)) { $files.Add($fileItem) }
+    if ($res.Count -lt 100) { break }
+    $page++
 }
 
 $results = [System.Collections.Generic.List[string]]::new()
@@ -35,11 +68,23 @@ $schema = [Json.Schema.JsonSchema]::FromFile($schema_file)
 $schema_options = [Json.Schema.EvaluationOptions]::new()
 
 $extra_dir = [System.IO.Path]::Combine($repoRoot, 'extra')
+$pr_extra_files = [System.Collections.Generic.List[string]]::new()
+$pr_extra_files_removed = [System.Collections.Generic.List[string]]::new()
 
 Write-Host '::group::Manifests'
 
 foreach ($file in $files) {
-    if ($file.filename -notmatch '^bucket/(?:.*/)?([^/]+)\.json$') { continue }
+    if ($file.filename -notmatch '^bucket/(?:.*/)?([^/]+)\.json$') {
+        if ($file.filename -like 'extra/*') {
+            if ($file.status -eq 'removed') {
+                $pr_extra_files_removed.Add($file.filename)
+            }
+            else {
+                $pr_extra_files.Add($file.filename)
+            }
+        }
+        continue
+    }
     $has_manifest = $true
     $m = $matches[1]
     if ($m -notmatch '^[\w-][\w.-]*$') {
@@ -48,28 +93,36 @@ foreach ($file in $files) {
         continue
     }
     Write-Host $m
-    if ($file.status -eq 'removed') {
-        $results.Add("|removed|$m|—|—|—|—|—|—|—|")
-        continue
-    }
 
     $part = $m.Split('.', 2)
     $publisher = $part[0]
     $id = $part[1]
-    $letter = $publisher.ToLowerInvariant()[0]
+    $letter = $publisher.ToLower()[0]
 
     if ($null -eq $id -or ($publisher -eq $id -and $file.status -eq 'added')) {
         $labels.'manifest-name-review-needed' = $true
     }
 
-    $raw_manifest = [IO.File]::ReadAllText((Join-Path $repoRoot $file.filename)).ReplaceLineEndings("`n")
-    $line_schema = '❌'
-    if ($raw_manifest.Trim()) {
+    # Read the regular JSON file staged from the exact PR head.
+    $c = $null
+    $raw_manifest = $null
+    if ($file.status -ne 'removed') {
+        $raw_manifest = [IO.File]::ReadAllText((Join-Path $repoRoot $file.filename))
+    }
+
+    # Schema Validation
+    $line_schema = 'N/A'
+    if ($null -ne $raw_manifest) {
+        $line_schema = ''
         try {
             $c = $raw_manifest | ConvertFrom-Json -ErrorAction Stop
             $manifest_node = [System.Text.Json.Nodes.JsonNode]::Parse($raw_manifest)
             if ($schema.Evaluate($manifest_node, $schema_options).IsValid) {
                 $line_schema = '✅'
+            }
+            else {
+                $line_schema = '❌'
+                $labels.'schema-validation-failed' = $true
             }
             $checkver_manifest_node = [Abyss.Checkver.Json.JsonParser]::Parse($raw_manifest)
             $canonical_manifest = [Abyss.Checkver.Json.ManifestJson]::Write($checkver_manifest_node, $true)
@@ -79,12 +132,8 @@ foreach ($file in $files) {
         }
         catch {
             $line_schema = '❌'
+            $labels.'schema-validation-failed' = $true
         }
-    }
-    if ($line_schema -eq '❌') {
-        $labels.'schema-validation-failed' = $true
-        $results.Add("|$($file.status)|$m|—|—|—|—|—|—|❌|")
-        continue
     }
 
     $line = [System.Collections.Generic.List[string]]::new()
@@ -95,27 +144,31 @@ foreach ($file in $files) {
     $line.Add([string]$file.status)
 
     # Manifest
-    if ($c.homepage -match '^https?://[^\s<>\[\]()|\\]+$') { $line.Add("[$m]($($c.homepage))") } else { $line.Add($m) }
+    if ($c.homepage -is [string] -and $c.homepage -match '^https?://[^\s<>\[\]()|\\]+$') { $line.Add("[$m]($($c.homepage))") } else { $line.Add($m) }
 
     # Type
     $type = [System.Collections.Generic.List[string]]::new()
     if ($c.psmodule) { $type.Add('psmodule') }
     if ($installMethod -eq 'font') { $type.Add('font') }
-    $download_url = $c.architecture.'64bit'.url, $c.architecture.'32bit'.url, $c.architecture.arm64.url, $c.url | Where-Object { $_ } | Select-Object -First 1
+    $download_url = $c.architecture.'64bit'.url, $c.architecture.'32bit'.url, $c.architecture.arm64.url, $c.url | Select-Object -First 1
     if ($download_url) {
         foreach ($urlItem in @($download_url)) {
+            if ($urlItem -isnot [string]) { continue }
             $extension = $urlItem.Split('/')[-1].Split('.')[-1]
             if ($extension -match '^[\w-]+$') { $type.Add($extension.Replace('msi_', 'msi')) }
         }
+        $line.Add($type -join ', ')
     }
-    $line.Add($type -join ', ')
+    else {
+        $line.Add('')
+    }
 
     # WinGet
     $path = "$letter/$($m.Replace('.', '/'))"
     $api = "https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/$path"
-    $url = "https://github.com/microsoft/winget-pkgs/tree/master/manifests/$path"
+    $url = "https://github.com/microsoft/winget-pkgs/blob/master/manifests/$path"
     try {
-        [void](Invoke-RestMethod -Uri $api -Headers $headers -ErrorAction stop -ConnectionTimeoutSeconds 8 -OperationTimeoutSeconds 8)
+        $res = Invoke-RestMethod -Uri $api -Headers $headers -ErrorAction stop
         $line.Add("[Yes]($url)")
     }
     catch {
@@ -142,7 +195,7 @@ foreach ($file in $files) {
     # Location
     $location = if ($abyss) { $abyss.location } else { $null }
     if ($location) {
-        $location = [Net.WebUtility]::HtmlEncode($location) -replace '[\r\n]', ' ' -replace '([\[\]|`])', '\$1'
+        $location = [Net.WebUtility]::HtmlEncode($location) -replace '[\r\n]', ' ' -replace '([\[\]|\x60@])', '\$1'
         $line.Add("[$($location)](https://abyss.abgox.com/docs/tips/location)")
     }
     else {
@@ -182,10 +235,17 @@ foreach ($file in $files) {
     # Extra
     $extraPath = [System.IO.Path]::Combine($extra_dir, $m)
     if ([System.IO.Directory]::Exists($extraPath) -or [System.IO.File]::Exists($extraPath)) {
-        $line.Add("[Yes](https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_SHA/extra/$m)")
+        $line.Add("[Yes](https://github.com/prettycation/margin/tree/master/extra/$m)")
     }
     else {
-        $line.Add('No')
+        $hasPrExtra = $false
+        foreach ($extraFile in $pr_extra_files) {
+            if ($extraFile -like "extra/$m/*") {
+                $hasPrExtra = $true
+                break
+            }
+        }
+        $line.Add($(if ($hasPrExtra) { 'Yes' } else { 'No' }))
     }
 
     # Schema
@@ -227,11 +287,15 @@ if ($has_manifest) {
                 '>',
                 '> Manifest JSON field order does not match the canonical order.',
                 '>',
-                '> Maintenance normalizes manifests after merge.'
+                '> Run checkver to refresh the manifest, then commit the changes:',
+                '>',
+                '> ```powershell',
+                '> .\script\checkver.ps1 -App <manifest> -ForceUpdate',
+                '> ```'
             ))
     }
     else {
-        Write-Host 'No manifest ordering changes detected.'
+        Write-Host 'Manifest JSON field order is canonical.'
     }
 
     $outputLines.AddRange([string[]]@(
@@ -251,9 +315,26 @@ else {
         ))
 }
 
-# Report the upstream review flags without modifying PR labels or comments.
-$outputLines.Add('')
-foreach ($key in $labels.Keys | Sort-Object) {
-    if ($labels[$key]) { $outputLines.Add("- ``$key``") }
+[System.IO.File]::WriteAllLines(
+    [System.IO.Path]::Combine((Get-Location).Path, 'result.md'),
+    $outputLines,
+    [System.Text.UTF8Encoding]::new($false))
+
+# Labels
+$current = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/pulls/$pr" -Headers $headers
+if ($current.state -ne 'open' -or $current.head.sha -ne $env:PR_HEAD_SHA) { return }
+
+$add_labels = [System.Collections.Generic.List[string]]::new()
+$rm_labels = [System.Collections.Generic.List[string]]::new()
+
+foreach ($labelKey in $labels.Keys) {
+    if ($labels[$labelKey]) {
+        $add_labels.Add($labelKey)
+    }
+    else {
+        $rm_labels.Add($labelKey)
+    }
 }
-[IO.File]::AppendAllLines($env:GITHUB_STEP_SUMMARY, $outputLines, [Text.UTF8Encoding]::new($false))
+
+if ($add_labels.Count -gt 0) { Add-GitHubLabel $add_labels.ToArray() }
+if ($rm_labels.Count -gt 0) { Remove-GitHubLabel $rm_labels.ToArray() }

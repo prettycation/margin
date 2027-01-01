@@ -65,7 +65,16 @@ pwsh -NoProfile -File script/check/check-bucket.ps1
 
 To validate one manifest, replace `-All` with its package ID or file path. Review the diff and leave the generated `index` branch to maintenance.
 
-On pull requests, open **Actions → Check Manifest → Summary** for the changed manifests and any review flags. The report compares the proposed merge with the base branch. It checks WinGet package IDs and flags new entries that may need a naming or persistence review. A failed WinGet lookup shows `N/A`. Maintenance sorts JSON fields after merge. Schema and bucket errors fail the check. This workflow has read-only access and leaves PR comments and labels untouched.
+When you open a PR against `master` or push changes, **Check Manifest** updates one bot comment with the changed manifests, WinGet matches and bucket errors. The bot adds and removes four labels as you revise the PR.
+
+| Label | What to check |
+| --- | --- |
+| `manifest-name-review-needed` | Confirm the publisher, package ID and WinGet match. |
+| `data-persistence-review-needed` | Review the new manifest's `persist` paths. |
+| `json-sorting-needed` | Run the formatting command in the comment and review the diff. |
+| `schema-validation-failed` | Fix the JSON or schema errors. |
+
+The report uses the base branch rules. **Validate Bucket** checks the proposed merge, including changes to the schemas and tools. Schema or bucket errors fail that check.
 
 ### Downloads and updates
 
@@ -105,4 +114,4 @@ Follow the [PR template](.github/pull_request_template.md). Under **Changes**, l
 
 > I verified x64 and ARM64 downloads against upstream SHA-256 sums and checked the update URLs for both. On Windows x64, I installed, upgraded and uninstalled the app. My sample configuration survived. I couldn't run the ARM64 build.
 
-Fork PRs receive read-only CI and manifest checks. The Windows jobs exercise fixtures, so include your package-specific results. The additional download checks and `/verify` are limited to trusted same-repository PRs. Document manual checks for script and browser sources.
+Fork PRs receive the same bot report and labels. Only read-only jobs run code from a PR. The Windows jobs exercise fixtures, so include your package-specific results. The additional download checks and `/verify` are limited to trusted same-repository PRs. Document manual checks for script and browser sources.

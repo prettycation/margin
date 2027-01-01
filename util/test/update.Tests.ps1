@@ -4,7 +4,7 @@ $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("abyss-update-" + [guid
 try {
     Test-Case 'Set-AbyssInstallInfoHold sets hold and preserves timestamp' {
         $infoPath = Join-Path $tempRoot 'scoop-install.json'
-        Write-AbyssJsonFile -Path $infoPath -Object @{ architecture = '64bit'; bucket = 'margin' }
+        Write-AbyssJsonFile -Path $infoPath -Object @{ architecture = '64bit'; bucket = 'abyss' }
         $stamp = [datetime]::SpecifyKind([datetime]'2024-03-01T12:00:00', [System.DateTimeKind]::Utc)
         (Get-Item -LiteralPath $infoPath).LastWriteTimeUtc = $stamp
 
