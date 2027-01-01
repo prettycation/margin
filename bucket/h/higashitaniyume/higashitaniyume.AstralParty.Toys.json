@@ -1,5 +1,5 @@
 {
-  "version": "3.4.4",
+  "version": "3.4.6",
   "description": "Astral Party 回放、皮肤制作与模组管理工具 | Toolkit for Astral Party replays, skin creation, mod management, and game speed control",
   "homepage": "https://github.com/higashitaniyume/AstralParty.Toys",
   "license": {
@@ -7,8 +7,8 @@
   },
   "architecture": {
     "64bit": {
-      "url": "https://github.com/higashitaniyume/AstralParty.Toys/releases/download/v3.4.4/AstralParty.Toys-v3.4.4-win-x64-self-contained-portable.zip",
-      "hash": "1e8b6603f1463a7c99dfa6c43a1375a93f231e4de758cc901f511939659e49f9"
+      "url": "https://github.com/higashitaniyume/AstralParty.Toys/releases/download/v3.4.6/AstralParty.Toys-v3.4.6-win-x64-self-contained-portable.zip",
+      "hash": "84251a239e81ad0699189306f34a382b9d1baa07821734678747ce0293b8b676"
     }
   },
   "extract_to": "app",
