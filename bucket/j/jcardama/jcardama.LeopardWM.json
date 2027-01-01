@@ -7,16 +7,18 @@
   },
   "notes": [
     "<!-- abyss:zh -->",
+    "如需安装 WebView2，请使用 scoop install extras/webview2。",
     "从开始菜单启动 LeopardWM，首次启动时会创建 %APPDATA%\\leopardwm\\config\\config.toml。",
     "更新或卸载前，请通过托盘菜单退出 LeopardWM 或运行 'lwm stop'，让窗口恢复原状。",
     "如果启用了开机自启，请在卸载前运行 'lwm autostart disable'。",
     "<!-- abyss:en -->",
+    "If you need WebView2, run scoop install extras/webview2.",
     "Start LeopardWM from the Start menu. It creates %APPDATA%\\leopardwm\\config\\config.toml on first launch.",
     "Before updating or uninstalling, exit LeopardWM from the tray or run 'lwm stop' to restore your windows.",
     "If you enabled autostart, run 'lwm autostart disable' before uninstalling."
   ],
   "suggest": {
-    "Microsoft Edge WebView2": "extras/webview2"
+    "Microsoft Edge WebView2": "webview2"
   },
   "architecture": {
     "64bit": {

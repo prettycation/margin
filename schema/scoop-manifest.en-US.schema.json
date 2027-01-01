@@ -2077,10 +2077,10 @@
         },
         {
           "pattern": "^(?:margin|abyss)/.+\\..+",
-          "errorMessage": "May only depend on app manifests in margin or abyss, such as abyss/xxx.yyy",
+          "errorMessage": "May only depend on app manifests in margin or abyss, such as margin/xxx.yyy",
           "items": {
             "pattern": "^(?:margin|abyss)/.+\\..+",
-            "errorMessage": "May only depend on app manifests in margin or abyss, such as abyss/xxx.yyy"
+            "errorMessage": "May only depend on app manifests in margin or abyss, such as margin/xxx.yyy"
           }
         }
       ],
@@ -2113,11 +2113,11 @@
                   "$ref": "#/definitions/str_or_arr_no_all_space"
                 },
                 {
-                  "pattern": "^(?=(?:margin|abyss|extras)/|[^/\\\\]+$).+$",
-                  "errorMessage": "Only app manifests from abyss or main may be suggested, e.g. abyss/xxx.yyy or xxx",
+                  "pattern": "^(?=(?:margin|abyss)/|[^/\\\\]+$).+$",
+                  "errorMessage": "Use an unqualified name or a margin/ or abyss/ prefix",
                   "items": {
-                    "pattern": "^(?=(?:margin|abyss|extras)/|[^/\\\\]+$).+$",
-                    "errorMessage": "Only app manifests from abyss or main may be suggested, e.g. abyss/xxx.yyy or xxx"
+                    "pattern": "^(?=(?:margin|abyss)/|[^/\\\\]+$).+$",
+                    "errorMessage": "Use an unqualified name or a margin/ or abyss/ prefix"
                   }
                 }
               ],
@@ -2193,7 +2193,7 @@
     },
     "architecture": {
       "title": "Architecture Info",
-      "markdownDescription": "Declare download and install configuration per architecture; supports `64bit`, `32bit` and `arm64`.\n\n- After declaring `architecture`, its properties override top-level properties of the same name\n- Architectures not declared do not generate corresponding install targets\n\n### Example\n\n```json\n\"architecture\": {\n  \"64bit\": {\n    \"url\": \"https://example.com/app-1.0.0-x64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  },\n  \"arm64\": {\n    \"url\": \"https://example.com/app-1.0.0-arm64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  }\n}\n```",
+      "markdownDescription": "Declare download and install configuration per architecture; supports `64bit` and `arm64`; abyss does not allow `32bit`.\n\n- After declaring `architecture`, its properties override top-level properties of the same name\n- Architectures not declared do not generate corresponding install targets\n\n### Example\n\n```json\n\"architecture\": {\n  \"64bit\": {\n    \"url\": \"https://example.com/app-1.0.0-x64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  },\n  \"arm64\": {\n    \"url\": \"https://example.com/app-1.0.0-arm64.zip\",\n    \"hash\": \"b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0\"\n  }\n}\n```",
       "type": "object",
       "minProperties": 1,
       "additionalProperties": false,
@@ -2209,9 +2209,13 @@
           "type": "object"
         },
         "32bit": {
-          "title": "32-bit",
-          "markdownDescription": "x86",
+          "title": "32-bit (unsupported)",
+          "markdownDescription": "abyss does not allow the `32bit` architecture; use only `64bit` or `arm64`.",
           "allOf": [
+            {
+              "not": true,
+              "errorMessage": "abyss does not allow the `32bit` architecture; use `64bit` or `arm64` instead"
+            },
             {
               "$ref": "#/definitions/architecture_property"
             }
@@ -2613,13 +2617,19 @@
           ]
         ],
         "items": {
-          "type": "string"
+          "allOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/definitions/str_no_all_space"
+            }
+          ]
         },
         "allOf": [
           {
             "items": [
               {
-                "pattern": "\\S",
                 "markdownDescription": "Target file path (must start with `app\\`)",
                 "examples": [
                   "app\\xxx.exe",
@@ -2631,13 +2641,12 @@
                     "errorMessage": "Must use app as the parent directory, for example app\\\\xxx.exe"
                   },
                   {
-                    "pattern": "\\.(exe|ps1|bat|cmd|wsb)$",
+                    "pattern": "\\.(exe|ps1|bat|cmd)$",
                     "errorMessage": "Extensions allowed by abyss: .exe | .ps1 | .bat | .cmd"
                   }
                 ]
               },
               {
-                "pattern": "\\S",
                 "markdownDescription": "Shortcut name; subdirectories are supported, e.g. `aaa\\bbb`",
                 "examples": [
                   "xxx",
@@ -2647,7 +2656,6 @@
               },
               {
                 "markdownDescription": "Startup arguments, optional",
-                "pattern": "^$|\\S",
                 "examples": [
                   "-c xxx",
                   "--config xxx"
@@ -6451,9 +6459,6 @@
     "psmodule": {
       "$ref": "#/definitions/psmodule"
     },
-    "innosetup": {
-      "type": "boolean"
-    },
     "persist": {
       "$ref": "#/definitions/persist"
     },
@@ -6506,7 +6511,10 @@
               "$ref": "#/definitions/autoupdate_architecture_patch"
             },
             "32bit": {
-              "$ref": "#/definitions/autoupdate_architecture_patch"
+              "title": "32-bit (unsupported)",
+              "markdownDescription": "abyss does not allow the `32bit` architecture; use only `64bit` or `arm64`.",
+              "not": true,
+              "errorMessage": "`autoupdate.architecture` cannot use `32bit`; use only `64bit` or `arm64`"
             }
           },
           "defaultSnippets": [
@@ -7290,7 +7298,7 @@
         "properties": {
           "url": {
             "not": {
-              "pattern": "(?i:\\.(msi_?|(msix|appx)(bundle)?)$|(x|x86_|amd|arm|aarch)64|(x|i3|i6)86|win(64|32))"
+              "pattern": "(?i:\\.(exe|msi_?|(msix|appx)(bundle)?)$|(x|x86_|amd|arm|aarch)64|(x|i3|i6)86|win(64|32))"
             },
             "errorMessage": "Please use architecture instead",
             "doNotSuggest": true

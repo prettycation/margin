@@ -1,52 +1,47 @@
 name: 📦 Package Request
-description: Open an issue about a missing package.
-title: "[Request]: "
-labels: ["package-request"]
+description: Request a new Windows package or release channel in margin.
+title: "[Request]: Add "
+labels: ["enhancement"]
 body:
-- type: checkboxes
-  attributes:
-    label: Prerequisites
-    options:
-    - label: I have searched all issues/PRs to ensure it has not already been reported or fixed.
+  - type: checkboxes
+    attributes:
+      label: Before requesting a package
+      options:
+        - label: I searched margin's manifests, issues and pull requests for this package.
+          required: true
+  - type: input
+    attributes:
+      label: Package name or proposed ID
+      description: Use `Publisher.Product[.Variant]` if you know the ID.
+    validations:
       required: true
-- type: checkboxes
-  attributes:
-    label: Criteria
-    description: For a package to be acceptable in this bucket, it should be
-    options:
-    - label: Criteria 1
+  - type: input
+    attributes:
+      label: WinGet ID
+      description: If available, enter the ID from [winget-pkgs](https://github.com/microsoft/winget-pkgs).
+  - type: textarea
+    attributes:
+      label: What does the package do?
+      description: If [Abyss](https://gitlab.com/abgox/abyss/-/tree/main/bucket) has the same ID, explain how the channel, architectures, installer or data handling would differ.
+    validations:
       required: true
-    - label: Criteria 2
+  - type: input
+    attributes:
+      label: Official homepage
+    validations:
       required: true
-    - label: Criteria 3
+  - type: input
+    attributes:
+      label: Source repository
+      description: Link to the upstream repository if it is public.
+  - type: textarea
+    attributes:
+      label: Windows downloads
+      description: Link to the official release or list download URLs by architecture. Remove credentials and temporary tokens.
+    validations:
       required: true
-- type: input
-  attributes:
-    label: Name
-    description: Name of the package
-  validations:
-    required: true
-- type: input
-  attributes:
-    label: Description
-    description: Clear and concise details of what it is
-  validations:
-    required: true
-- type: input
-  attributes:
-    label: Homepage
-    description: URI of the package's homepage
-  validations:
-    required: true
-- type: input
-  attributes:
-    label: Download Link(s)
-    description: URI(s) of the package's download(s)
-  validations:
-    required: true
-- type: textarea
-  attributes:
-    label: Some Indication of Popularity/Repute
-    description: GitHub stars/software reviews etc.
-  validations:
-    required: true
+  - type: textarea
+    attributes:
+      label: Settings and data
+      description: If known, list paths to preserve on upgrade. Replace personal details with environment variables.
+      placeholder: '%APPDATA%\Example\settings.json'

@@ -1,12 +1,14 @@
 # Following Abyss
 
-[revision](revision) pins a commit on [GitLab main](https://gitlab.com/abgox/abyss/-/tree/main). [sync.ps1](sync.ps1) imports only the runtime and its tests, schema sources and generated files, validation scripts, updater, manifest tools, auto-pr helper, editor snippets and the [MIT notice](LICENSE). The path list in the script is authoritative. New file types and modes require review.
+[revision](revision) pins a commit on [GitLab main](https://gitlab.com/abgox/abyss/-/tree/main). [sync.ps1](sync.ps1) imports only the runtime and its tests, schema sources and generated files, validation scripts, updater, manifest tools, Scoop maintenance helpers, editor snippets and the [MIT notice](LICENSE). The path list in the script is authoritative. New file types and modes require review.
 
-The shared namespace, `abyss` object and `@abgox.abyss` paths remain upstream conventions. [adapt.ps1](adapt.ps1) changes the bucket identifier, destination repository and schema links. [compat.patch](compat.patch) contains the remaining exceptions.
+The shared namespace, `abyss` object and `@abgox.abyss` paths remain upstream conventions. [adapt.ps1](adapt.ps1) changes the bucket identifier, destination repository and schema links. It accepts `margin/` wherever the upstream dependency and suggestion rules accept `abyss/`. [compat.patch](compat.patch) contains the remaining exceptions.
 
-- Keep existing manifest support including x86, Inno Setup extraction, Windows Sandbox shortcuts, dependencies and known cross-bucket conflicts.
-- Let installed v1 hooks load the original SharpInput helper. Limit migration to the app being processed and preserve unrelated manifests and Scoop settings.
-- Check old snapshots and unified link records in both directions. Avoid moving shared data or unlinking redirected paths on mixed installs.
+- Allow specific conflicts with package IDs outside Margin. Require reciprocal declarations when both manifests are present in this bucket.
+- Load the app-local Unicode shortcut helper for the installed SharpInput v1 uninstall hook only. Keep v1 migration scoped to the current app and leave Scoop root settings alone.
+- Consult paths and targets in legacy snapshots and unified records before migration or removal. Skip shared, overlapping or redirected paths. Verify a replacement link before deleting old data. If changing the link fails, try to restore the old link while the path is free. If recovery also fails, inspect the preserved data and repair the link manually.
+
+The upstream schema handles architectures, installer fields and shortcuts unchanged. See [manifest conventions](../../CONTRIBUTING.md#write-the-manifest) for package-level examples.
 
 ## Local replay
 

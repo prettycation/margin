@@ -10,7 +10,7 @@
   "extract_to": "app",
   "shortcuts": [
     [
-      "app\\Tencent.wsb",
+      "app\\Tencent.cmd",
       "Tencent Sandbox"
     ]
   ],
@@ -32,6 +32,7 @@
     "if (!$bucket) { $bucket = 'margin' }",
     ". $bucketsdir\\$bucket\\util\\_.ps1",
     "New-Item -ItemType Directory -Force -Path \"$dir\\app\\App\", \"$dir\\app\\Data\", \"$dir\\app\\Desktop\" | Out-Null",
+    "@('@echo off', 'setlocal EnableExtensions DisableDelayedExpansion', 'cd /d \"%~dp0\" || exit /b 1', 'start \"\" \"Tencent.wsb\"') | Set-Content -LiteralPath \"$dir\\app\\Tencent.cmd\" -Encoding Ascii",
     "A-Start-Install"
   ],
   "post_install": [
@@ -48,7 +49,7 @@
     "Write-Host 'tencent-sandbox has been installed!' -ForegroundColor Green",
     "Write-Host 'Usage:' -ForegroundColor Cyan",
     "Write-Host '1. Use the Start Menu shortcut \"Tencent Sandbox\"' -ForegroundColor White",
-    "Write-Host '2. Or navigate to: $dir\\app and double-click Tencent.wsb' -ForegroundColor White",
+    "Write-Host \"2. Or navigate to $sandboxRoot and double-click Tencent.wsb\" -ForegroundColor White",
     "Write-Host '3. Install Tencent applications inside the sandbox' -ForegroundColor White",
     "Write-Host ''",
     "Write-Host 'Directory structure (App, Data) has been automatically created.' -ForegroundColor Green",

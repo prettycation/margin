@@ -58,7 +58,7 @@
     "$target = Join-Path $dir \"app\\速录宝.exe\"",
     "$startup = [Environment]::GetFolderPath(\"Startup\")",
     "$linkPath = Join-Path $startup \"SharpInput (Scoop).lnk\"",
-    "if (!('Margin.UnicodeShortcut' -as [type])) { Add-Type -Path \"$bucketsdir\\$bucket\\extra\\$app\\UnicodeShortcut.cs\" -ErrorAction Stop }",
+    "& \"$bucketsdir\\$bucket\\extra\\$app\\load.ps1\"",
     "[Margin.UnicodeShortcut]::Save((Join-Path (shortcut_folder $global) \"SharpInput.lnk\"), $target, \"\", \"\", \"\")",
     "[Margin.UnicodeShortcut]::Save($linkPath, $target, \"\", \"\", \"速录宝 (Scoop)\")",
     "A-Complete-Install"
@@ -67,7 +67,7 @@
     "if (!$bucket) { $bucket = 'margin' }",
     ". $bucketsdir\\$bucket\\util\\_.ps1",
     "A-Start-Uninstall",
-    "if (!('Margin.UnicodeShortcut' -as [type])) { Add-Type -Path \"$bucketsdir\\$bucket\\extra\\$app\\UnicodeShortcut.cs\" -ErrorAction Stop }",
+    "& \"$bucketsdir\\$bucket\\extra\\$app\\load.ps1\"",
     "$expected = Join-Path (currentdir $app $global) \"app\\速录宝.exe\"",
     "$startMenu = Join-Path (shortcut_folder $global) \"SharpInput.lnk\"",
     "$startup = Join-Path ([Environment]::GetFolderPath(\"Startup\")) \"SharpInput (Scoop).lnk\"",

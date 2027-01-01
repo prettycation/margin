@@ -5,8 +5,12 @@
   "license": {
     "identifier": "GPL-3.0"
   },
-  "url": "https://github.com/zstar1003/FreeTex/releases/download/v1.0.0/FreeTex_setup_v1.0.0.exe",
-  "hash": "fa81110021933868f4f9089430cf5561d90f6570c475eef1ee1351caa70d4df5",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/zstar1003/FreeTex/releases/download/v1.0.0/FreeTex_setup_v1.0.0.exe",
+      "hash": "fa81110021933868f4f9089430cf5561d90f6570c475eef1ee1351caa70d4df5"
+    }
+  },
   "extract_to": "app",
   "shortcuts": [
     [
@@ -17,6 +21,7 @@
   "pre_install": [
     "if (!$bucket) { $bucket = 'margin' }",
     ". $bucketsdir\\$bucket\\util\\_.ps1",
+    "Expand-InnoArchive -Path \"$dir\\$fname\" -DestinationPath (Join-Path $dir $manifest.extract_to) -Removal",
     "A-Start-Install"
   ],
   "post_install": [
@@ -44,7 +49,10 @@
     }
   },
   "autoupdate": {
-    "url": "{{ git.releaseBase }}/FreeTex_setup_v{{ version }}.exe"
-  },
-  "innosetup": true
+    "architecture": {
+      "64bit": {
+        "url": "{{ git.releaseBase }}/FreeTex_setup_v{{ version }}.exe"
+      }
+    }
+  }
 }

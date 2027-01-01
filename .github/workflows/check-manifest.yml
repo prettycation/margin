@@ -31,3 +31,10 @@ jobs:
         run: pwsh -NoProfile -File script/update/tests/run-tests.ps1
       - name: Generate a temporary index
         run: pwsh -NoProfile -File script/manifest/update-content.ps1 -IndexDir $env:RUNNER_TEMP
+      - name: Summarize manifest checks
+        shell: pwsh
+        run: |
+          $index = Get-Content -LiteralPath "$env:RUNNER_TEMP/manifests.json" -Raw | ConvertFrom-Json
+          $pin = (Get-Content -LiteralPath scripts/abyss/revision -Raw).Trim()
+          "Validated $($index.count) manifests against the Margin schemas and bucket rules." >> $env:GITHUB_STEP_SUMMARY
+          "Abyss revision [$pin](https://gitlab.com/abgox/abyss/-/commit/$pin)" >> $env:GITHUB_STEP_SUMMARY

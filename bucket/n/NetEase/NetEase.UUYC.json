@@ -14,8 +14,12 @@
     "Requires an elevated PowerShell session.",
     "Close remote sessions before updating or uninstalling."
   ],
-  "url": "https://a56.gdl.netease.com/UURemote_Setup_4.54.0.8918_1231104533_gwqd.exe#/uuyc.exe",
-  "hash": "e8b2248073898f12efe62f8195b5f3c32c02b346cd4e7101e6638dfd3b492db7",
+  "architecture": {
+    "64bit": {
+      "url": "https://a56.gdl.netease.com/UURemote_Setup_4.54.0.8918_1231104533_gwqd.exe#/uuyc.exe",
+      "hash": "e8b2248073898f12efe62f8195b5f3c32c02b346cd4e7101e6638dfd3b492db7"
+    }
+  },
   "bin": "app\\GameViewer\\GameViewer.exe",
   "shortcuts": [
     [
@@ -97,6 +101,10 @@
     }
   },
   "autoupdate": {
-    "url": "https://a56.gdl.netease.com/UURemote_Setup_{{ version }}_{{ match.build }}_gwqd.exe#/uuyc.exe"
+    "architecture": {
+      "64bit": {
+        "url": "https://a56.gdl.netease.com/UURemote_Setup_{{ version }}_{{ match.build }}_gwqd.exe#/uuyc.exe"
+      }
+    }
   }
 }

@@ -9,10 +9,6 @@
     "64bit": {
       "url": "https://github.com/rime/librime/releases/download/1.19.2/rime-1.19.2-Windows-msvc-x64.7z",
       "hash": "f7d6f35dfce08c223bb5c885b35c10e4246d327ffc3393500c270ab9e36ec0f3"
-    },
-    "32bit": {
-      "url": "https://github.com/rime/librime/releases/download/1.19.2/rime-1.19.2-Windows-msvc-x86.7z",
-      "hash": "8812b2e9d2163dbae686064d613a7ba989f49cf20f4fa65abb0da8ca14f1d321"
     }
   },
   "extract_dir": "dist",
@@ -65,9 +61,6 @@
     "architecture": {
       "64bit": {
         "url": "{{ git.releaseBase }}/rime-{{ version }}-Windows-msvc-x64.7z"
-      },
-      "32bit": {
-        "url": "{{ git.releaseBase }}/rime-{{ version }}-Windows-msvc-x86.7z"
       }
     }
   }

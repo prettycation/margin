@@ -18,6 +18,7 @@ Browse the [application manifests](bucket/) or the [generated manifest index](ht
 ## Package conventions
 
 - Manifest IDs follow `Publisher.Product[.Variant]`, with files organized under `bucket/<first-letter>/<Publisher>/`.
+- Native downloads target x64 or ARM64. Check the manifest's `architecture` before upgrading an existing 32-bit installation.
 - Portable apps use the `app/` layout. Scoop's `persist` manages private application data. The Abyss v2 runtime uses `abyss.link` for additional paths and stores shared external data under `persist/@abgox.abyss`.
 - Each manifest loads `util/_.ps1` in all four installation and uninstallation hooks. See the [runtime entry point](util/_.ps1) and [manifest schemas](schema/).
 - Descriptions use `中文 | English`. Bilingual `notes` arrays mark each language with `<!-- abyss:zh -->` or `<!-- abyss:en -->`.
@@ -32,7 +33,7 @@ See the [contribution guide](CONTRIBUTING.md) for example manifests, local check
 | `bucket/` | Application manifests |
 | `extra/` | Application-specific maintenance scripts and resources |
 | `bin/` | Scoop helpers and the restore command |
-| `script/` | Version checks, updates, validation, index generation and regression tests |
+| [`script/`](script/README.md) | Version checks, updates, validation, index generation and regression tests |
 | `util/` | Versioned Abyss A-* runtime for official Scoop |
 | `scripts/abyss/` | Upstream pin, bucket adaptation and compatibility patch |
 | `scripts/migration/` | Validation and tests for existing link records |
@@ -43,6 +44,8 @@ See the [contribution guide](CONTRIBUTING.md) for example manifests, local check
 ## Upgrading an existing installation
 
 Update the bucket normally with `scoop update`. Keep your existing Scoop root and back up important app data before upgrading packages. The bucket update leaves installed manifests, links and settings alone. On a subsequent app upgrade Scoop runs the installed v1 uninstall hooks, then installs the new v2 manifest. Apps with no new release can stay on v1. Both generations share the same storage paths.
+
+The x86 downloads for `astral-sh.uv.Portable-CN`, `EmmyLuaLs.emmylua-ls`, `qjfoidnh.BaiduPCS-Go`, `rime.librime.MSVC` and `vi.websocat` have been removed. HMCL, UUYC, FreeTex and CapsLayer now declare their existing downloads under `64bit`. Existing copies keep running. Check architecture compatibility before reinstalling or updating, especially if you explicitly selected 32-bit or rely on an ARM fallback.
 
 If a tool such as chezmoi needs the unified link record now, close the affected app and preview the optional [metadata migration](scripts/migration/README.md) from this bucket's root.
 

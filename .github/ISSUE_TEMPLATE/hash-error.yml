@@ -1,19 +1,49 @@
 name: 🔢 Hash Error
-description: Open an issue about a package's hash is incorrect.
+description: Report a failed hash check for a margin download.
+title: "Publisher.Product@x.x.x: hash check failed"
 labels: ["bug"]
 body:
-- type: checkboxes
-  attributes:
-    label: Prerequisites
-    options:
-    - label: I have used the predefined issue title. (e.g. "xxx@xxx&#58; hash check failed")
+  - type: checkboxes
+    attributes:
+      label: Before reporting
+      options:
+        - label: 'I used the full package ID and version in the title, for example `ecstra.win-kitty@0.51.1-win.4: hash check failed`.'
+          required: true
+        - label: I updated Scoop and margin and checked for an existing issue or pull request.
+          required: true
+  - type: input
+    attributes:
+      label: Package ID and version
+      placeholder: ecstra.win-kitty@0.51.1-win.4
+    validations:
       required: true
-    - label: I have verified that I am using the latest version of Scoop and corresponding bucket.
+  - type: dropdown
+    attributes:
+      label: Download architecture
+      options:
+        - 64bit
+        - arm64
+        - 32bit
+        - Unknown
+    validations:
       required: true
-- type: input
-  attributes:
-    label: Package Name and Version
-    description: Name and version of package (install name) which has incorrect hash.
-    placeholder: e.g. 7zip@21.00 (not '7-Zip')
-  validations:
-    required: true
+  - type: input
+    attributes:
+      label: Download URL
+      description: Use the asset URL from the manifest. Remove credentials and temporary tokens.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Hash check output
+      description: Include the failing command and both expected and actual hashes. Redact credentials, tokens and personal paths.
+      render: console
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Scoop and margin versions
+      description: Paste the Scoop and margin entries from `scoop --version`. Remove any private details.
+      render: console
+    validations:
+      required: true

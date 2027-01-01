@@ -1,0 +1,38 @@
+name: 📦 Package Update
+description: Report a release missed by margin's automatic updates.
+title: "[Request]: Update "
+labels: ["enhancement"]
+body:
+  - type: checkboxes
+    attributes:
+      label: Before requesting an update
+      options:
+        - label: I updated margin and checked for an existing issue or pull request.
+          required: true
+  - type: input
+    attributes:
+      label: Package ID
+      description: Include the variant or release channel in the full margin ID.
+      placeholder: AmN.yasb.Dev
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Current version in margin
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Requested version
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Official release URL
+      description: Link to the release or changelog for this channel. Remove credentials and temporary tokens.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Upgrade notes
+      description: Mention any changes to downloads, supported architectures, installation or data migration.

@@ -15,8 +15,12 @@
     "The local .minecraft and .hmcl directories are private persisted data. %APPDATA%\\.hmcl is shared user data. %APPDATA%\\.minecraft and custom game directories are not managed by this manifest.",
     "Close HMCL and Minecraft before updating or uninstalling. Update the launcher using Scoop, not its built-in updater."
   ],
-  "url": "https://github.com/HMCL-dev/HMCL/releases/download/v3.17.3/HMCL-3.17.3.exe#/hmcl.exe",
-  "hash": "1e5141a1bf2385a5300d0229747cbd615c6cc76b10baedb4240caac752adb5a0",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/HMCL-dev/HMCL/releases/download/v3.17.3/HMCL-3.17.3.exe#/hmcl.exe",
+      "hash": "1e5141a1bf2385a5300d0229747cbd615c6cc76b10baedb4240caac752adb5a0"
+    }
+  },
   "extract_to": "app",
   "bin": "app\\hmcl.exe",
   "shortcuts": [
@@ -75,6 +79,10 @@
     }
   },
   "autoupdate": {
-    "url": "{{ git.releaseBase }}/HMCL-{{ version }}.exe#/hmcl.exe"
+    "architecture": {
+      "64bit": {
+        "url": "{{ git.releaseBase }}/HMCL-{{ version }}.exe#/hmcl.exe"
+      }
+    }
   }
 }

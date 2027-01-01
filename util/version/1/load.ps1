@@ -1,7 +1,6 @@
 foreach ($_ in 'core', 'file', 'installer', 'lifecycle', 'scoop', 'system', 'var') { . $PSScriptRoot\$_.ps1 }
 
-function script:A-Load-UnicodeShortcut {
-    if (-not ('Margin.UnicodeShortcut' -as [type])) {
-        Add-Type -Path "$PSScriptRoot\..\..\..\extra\srbbj.SharpInput\UnicodeShortcut.cs" -ErrorAction Stop
-    }
+# The installed v1 SharpInput manifest still calls this name during uninstall.
+if ($app -eq 'srbbj.SharpInput' -and $HookType -eq 'pre_uninstall') {
+    Set-Alias -Scope Local -Name A-Load-UnicodeShortcut -Value "$PSScriptRoot\..\..\..\extra\srbbj.SharpInput\load.ps1"
 }

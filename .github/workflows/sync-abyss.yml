@@ -99,7 +99,7 @@ jobs:
         run: |
           set -euo pipefail
           git apply --cached --whitespace=nowarn "$RUNNER_TEMP/abyss.patch"
-          allowed='^((util|schema|script/(update|tools|manifest))/[a-zA-Z0-9_./-]+\.(ps1|cs|json|md)|script/check/check-(schema|bucket)\.ps1|script/checkver\.ps1|bin/auto-pr\.ps1|\.vscode/scoop-manifest\.code-snippets|scripts/abyss/(LICENSE|revision))$'
+          allowed='^((util|schema|script/(update|tools|manifest))/[a-zA-Z0-9_./-]+\.(ps1|cs|json|md)|script/check/check-(schema|bucket)\.ps1|script/checkver\.ps1|bin/(auto-pr|checkhashes|checkurls|formatjson|missing-checkver)\.ps1|\.vscode/scoop-manifest\.code-snippets|scripts/abyss/(LICENSE|revision))$'
           while IFS= read -r -d '' file; do
             [[ "$file" =~ $allowed && "$file" != */.* ]] || { echo "Unexpected path: $file"; exit 1; }
           done < <(git diff --cached --name-only --no-renames -z)

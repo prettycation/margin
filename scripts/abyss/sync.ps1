@@ -17,7 +17,8 @@ if ($Revision -and !$Update) { throw 'Use -Update to import a new revision.' }
 $paths = @(
     'util', 'schema', 'script/check/check-bucket.ps1', 'script/check/check-schema.ps1',
     'script/update', 'script/tools', 'script/manifest', 'script/checkver.ps1',
-    'bin/auto-pr.ps1', '.vscode/scoop-manifest.code-snippets'
+    'bin/auto-pr.ps1', 'bin/checkhashes.ps1', 'bin/checkurls.ps1', 'bin/formatjson.ps1',
+    'bin/missing-checkver.ps1', '.vscode/scoop-manifest.code-snippets'
 )
 $license = 'scripts/abyss/LICENSE'
 $encoding = [Text.UTF8Encoding]::new($false, $true)

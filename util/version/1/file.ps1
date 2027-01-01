@@ -1104,20 +1104,26 @@ function A-Write-V2AlignJson {
 }
 
 function A-Repoint-V2AlignLink {
-    param([string]$LinkPath, [string]$NewTarget)
-    if (!$LinkPath -or !$NewTarget) { return }
-    if (!(A-Test-SoftLink $LinkPath)) { return }
-    if (A-Test-LinkPointsTo $LinkPath $NewTarget) { return }
-    $item = Get-Item -LiteralPath $LinkPath -Force -ErrorAction SilentlyContinue
-    if (!$item) { return }
-    $linkType = $item.LinkType
+    param([string]$LinkPath, [string]$OldTarget, [string]$NewTarget)
+    if (!$LinkPath -or !$OldTarget -or !$NewTarget) { return }
+    $linkType = A-Test-Link $LinkPath
+    if ($linkType -notin @('SymbolicLink', 'Junction')) { return }
+    if (!(A-Test-LinkPointsTo $LinkPath $OldTarget)) { return }
     try {
         A-Remove-LinkItem $LinkPath
-        A-Ensure-Directory ([System.IO.Path]::GetDirectoryName($LinkPath))
-        New-Item -ItemType $linkType -Path $LinkPath -Target $NewTarget -Force -ErrorAction Stop | Out-Null
+        if (Get-Item -LiteralPath $LinkPath -Force -ErrorAction SilentlyContinue) { return }
+        New-Item -ItemType $linkType -Path $LinkPath -Target $NewTarget -ErrorAction Stop | Out-Null
     }
     catch {
         Microsoft.PowerShell.Utility\Write-Warning "Failed to repoint legacy link '$LinkPath' to '$NewTarget': $($_.Exception.Message)"
+    }
+    # Restore only a vacant path. Never overwrite a concurrent replacement.
+    if (Get-Item -LiteralPath $LinkPath -Force -ErrorAction SilentlyContinue) { return }
+    try {
+        New-Item -ItemType $linkType -Path $LinkPath -Target $OldTarget -ErrorAction Stop | Out-Null
+    }
+    catch {
+        Microsoft.PowerShell.Utility\Write-Warning "Failed to restore legacy link '$LinkPath' to '$OldTarget': $($_.Exception.Message)"
     }
 }
 
@@ -1346,13 +1352,21 @@ function A-Complete-V2Migration {
     $snapshotPaths = @{}
 
     $inUse = A-Get-LinksInUse
+    # A replacement is keyed by source, so it must not affect another link to the same data.
+    $seenSources = @{}
+    foreach ($move in @($plan.moves)) {
+        if (!$move.source) { continue }
+        if ($seenSources.ContainsKey($move.source)) { [void]$inUse.Add($move.source) }
+        $seenSources[$move.source] = $true
+    }
     foreach ($move in @($plan.moves)) {
         if (!$move) { continue }
         $source = [string]$move.source
         $destination = [string]$move.destination
         if (!$source -or !$destination) { continue }
         $linkPath = [string]$move.linkPath
-        if ($linkPath -and (A-Test-SoftLink $linkPath) -and !(A-Test-LinkPointsTo $linkPath $source)) {
+        $hadLink = $linkPath -and (Get-Item -LiteralPath $linkPath -Force -ErrorAction SilentlyContinue)
+        if ($hadLink -and !(A-Test-LinkPointsTo $linkPath $source)) {
             Write-Warning "Skipping migration of redirected link: $linkPath"
             continue
         }
@@ -1364,7 +1378,6 @@ function A-Complete-V2Migration {
             Write-Warning "Skipping migration of shared data: $source"
             continue
         }
-        if ($move.snapshotPath) { $snapshotPaths[[string]$move.snapshotPath] = $true }
         if (A-Test-Path $source) {
             try {
                 A-Copy-V2MigrationTarget -Source $source -Destination $destination
@@ -1376,10 +1389,17 @@ function A-Complete-V2Migration {
         }
         if (!(A-Test-Path $destination)) { continue }
 
-        $replacements[$source] = $destination
-        if ($linkPath -and (A-Test-SoftLink $linkPath)) {
-            A-Repoint-V2AlignLink -LinkPath $linkPath -NewTarget $destination
+        if ($hadLink) {
+            A-Repoint-V2AlignLink -LinkPath $linkPath -OldTarget $source -NewTarget $destination
         }
+        # A-Remove-Link may have already unlinked this path before migration.
+        $verifyLink = $hadLink -or ($linkPath -and (Get-Item -LiteralPath $linkPath -Force -ErrorAction SilentlyContinue))
+        if ($verifyLink -and !(A-Test-LinkPointsTo $linkPath $destination)) {
+            Write-Warning "Keeping legacy data '$source': could not verify link '$linkPath' => '$destination'."
+            continue
+        }
+        $replacements[$source] = $destination
+        if ($move.snapshotPath) { $snapshotPaths[[string]$move.snapshotPath] = $true }
         if ($move.relative -and $linkPath) {
             $metadataEntries += @{
                 path     = $linkPath

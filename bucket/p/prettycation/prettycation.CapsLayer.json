@@ -13,16 +13,20 @@
     "Run 'capslayer' to open the shortcut panel. Closing the panel keeps CapsLayer in the tray.",
     "Exit CapsLayer from the tray before updating. If you enabled launch at sign-in, turn it off in the tray menu before uninstalling."
   ],
-  "url": "https://github.com/prettycation/CapsLayer/archive/152ef4ed596e744e17235f72848f3bee5fc9447f.zip",
-  "hash": "dac39776ac9b68b3725f48ecb31d28763836ff12382af8b1d4e4b95e65e840d3",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/prettycation/CapsLayer/archive/152ef4ed596e744e17235f72848f3bee5fc9447f.zip",
+      "hash": "dac39776ac9b68b3725f48ecb31d28763836ff12382af8b1d4e4b95e65e840d3"
+    }
+  },
   "extract_dir": "CapsLayer-152ef4ed596e744e17235f72848f3bee5fc9447f",
   "extract_to": "app",
   "bin": "app\\CapsLayer.cmd",
   "shortcuts": [
     [
-      "app\\CapsLayer.cmd",
+      "app\\runtime\\AutoHotkey64.exe",
       "CapsLayer",
-      "",
+      "\"$dir\\app\\CapsLayer.ahk\"",
       "app\\assets\\active.ico"
     ]
   ],
@@ -65,7 +69,11 @@
     }
   },
   "autoupdate": {
-    "url": "https://github.com/prettycation/CapsLayer/archive/{{ git.sha }}.zip",
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/prettycation/CapsLayer/archive/{{ git.sha }}.zip"
+      }
+    },
     "extract_dir": "CapsLayer-{{ git.sha }}"
   }
 }

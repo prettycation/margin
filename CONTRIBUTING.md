@@ -25,6 +25,12 @@ Save the manifest as `bucket/<lowercase initial>/<Publisher>/<ID>.json`. Preserv
 
 Write `description` as `中文 | English`. For prerequisites, shutdown instructions or other actionable guidance, use one `notes` array. Put `<!-- abyss:zh -->` and `<!-- abyss:en -->` on separate entries before their respective translations.
 
+Use `64bit` and `arm64` for native builds. Put executable downloads and hashes under `architecture` and mirror their branches under `autoupdate.architecture`. Omit `32bit`. For portable Inno Setup packages, follow [win-kitty](bucket/e/ecstra/ecstra.win-kitty.json) and call Scoop's `Expand-InnoArchive` before `A-Start-Install`. Verify the resulting layout without launching the installer.
+
+Shortcuts need a supported target and nonempty arguments when an argument field is present. See [CapsLayer](bucket/p/prettycation/prettycation.CapsLayer.json) for a script with a bundled interpreter and [Tencent Sandbox](bucket/e/empty-233/empty-233.tencent-sandbox.json) for a document that needs a working directory.
+
+Qualify required `depends` entries with `margin/` or `abyss/`. Optional `suggest` entries also accept a bare name. Mention other installation sources in `notes`. Declare local conflicts in both manifests. Document external IDs in the [bucket check](script/check/check-bucket.ps1) and update the [compatibility patch](scripts/abyss/compat.patch) together.
+
 For portable apps, set `extract_to` to `app` and check the actual paths of executables, shims and shortcut targets. Put Abyss v2 settings under `abyss`. See the [runtime](util/_.ps1) and [schemas](schema/). Start each hook with the same two entries. Include the corresponding lifecycle call once, alongside any package-specific steps.
 
 ```json

@@ -13,10 +13,6 @@
     "arm64": {
       "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-pc-windows-msvc.zip",
       "hash": "8499027486706f43a068b484e8ff22cc2eafe84d9207da46de848832544ff404"
-    },
-    "32bit": {
-      "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-i686-pc-windows-msvc.zip",
-      "hash": "47fc25bc672b9c1616e00fb3503ea22187c0d7503d1aab2d9b8d5c8db835844a"
     }
   },
   "extract_to": "app",
@@ -80,9 +76,6 @@
       },
       "arm64": {
         "url": "{{ git.releaseBase }}/uv-aarch64-pc-windows-msvc.zip"
-      },
-      "32bit": {
-        "url": "{{ git.releaseBase }}/uv-i686-pc-windows-msvc.zip"
       }
     }
   }
