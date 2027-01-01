@@ -1,5 +1,5 @@
 {
-    "version": "0.5.0",
+    "version": "0.5.1",
     "description": "受 niri 启发的 Windows 可滚动平铺窗口管理器 | A scrollable tiling window manager for Windows inspired by niri",
     "homepage": "https://github.com/jcardama/LeopardWM",
     "license": "GPL-3.0-only",
@@ -18,14 +18,14 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/jcardama/LeopardWM/releases/download/v0.5.0/LeopardWM-0.5.0-x86_64-windows.zip",
-            "hash": "7115a72a322699f4db8472ce2ebc071be1dd883ab2e3b9d32ac81be24f6a356c",
-            "extract_dir": "LeopardWM-0.5.0-x86_64-windows"
+            "url": "https://github.com/jcardama/LeopardWM/releases/download/v0.5.1/LeopardWM-0.5.1-x86_64-windows.zip",
+            "hash": "b98744103567bd35db23b45fce2ed1b6d395d672a9d20f0f0ea1d2acc50cfeb8",
+            "extract_dir": "LeopardWM-0.5.1-x86_64-windows"
         },
         "arm64": {
-            "url": "https://github.com/jcardama/LeopardWM/releases/download/v0.5.0/LeopardWM-0.5.0-arm64-windows.zip",
-            "hash": "c874d59567f79d724863cfd6ade9b946fd9b2c6da6eac70dbd017535c7e859fd",
-            "extract_dir": "LeopardWM-0.5.0-arm64-windows"
+            "url": "https://github.com/jcardama/LeopardWM/releases/download/v0.5.1/LeopardWM-0.5.1-arm64-windows.zip",
+            "hash": "d69766822a270b5878623e23a170264d8e3c912b35774a2625a47bd26f751353",
+            "extract_dir": "LeopardWM-0.5.1-arm64-windows"
         }
     },
     "extract_to": "app",
