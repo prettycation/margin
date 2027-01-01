@@ -65,6 +65,7 @@ If the preview lists only the expected files and reports zero issues, repeat wit
 - [Test](.github/workflows/test.yml) exercises the runtime, restore and official Scoop upgrades on Windows. The upgrade fixtures run in Windows PowerShell 5.1 and PowerShell 7.
 - [Check Manifest](.github/workflows/check-manifest.yml) keeps one [Abyss report](CONTRIBUTING.md#schema-and-bucket-checks) per PR and updates review labels as the manifests change.
 - [Issues](.github/workflows/issues.yml) checks new package reports. For a confirmed hash mismatch the handler tries to push the fix to the default branch, then falls back to a pull request if the push fails.
+- [Sync Issue Handler](.github/workflows/sync-issue-handler.yml) checks the [Abyss branch](https://github.com/prettycation/ScoopInstaller-GithubActions/tree/abyss) daily and proposes [commit pin updates](scripts/abyss/README.md#issue-handler-updates) for review.
 - [Checkver](.github/workflows/checkver.yml) checks releases every four hours and publishes one commit per updated app. A successful run starts CI to refresh the index.
 - [Abyss overlap](.github/workflows/abyss-overlap.yml) reports matching package IDs for review. Removing a package or changing its bucket requires a separate decision.
 

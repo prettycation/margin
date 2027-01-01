@@ -23,6 +23,6 @@ jobs:
 
       - name: Issue Handler
         # This handler tries to push hash fixes before falling back to a PR.
-        uses: prettycation/ScoopInstaller-GithubActions@a2ff03fa616d0d534b3af1be1081927fa5ebb0c1 # abyss
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: ./.github/actions/issue-handler
+        with:
+          github-token: ${{ github.token }}

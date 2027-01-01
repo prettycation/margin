@@ -1,0 +1,63 @@
+name: Sync Issue Handler
+
+on:
+  schedule:
+    - cron: '43 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-issue-handler
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - name: Propose a fast-forward of the issue handler pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          repo=prettycation/ScoopInstaller-GithubActions
+          file=.github/actions/issue-handler/action.yml
+          pending=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=$DEFAULT_BRANCH&per_page=100" \
+            --jq '.[] | select(.head.repo.id == .base.repo.id and (.head.ref | startswith("sync/issue-handler-"))) | .html_url')
+          if [[ -n "$pending" ]]; then
+            echo "Waiting for review of $pending"
+            exit 0
+          fi
+
+          old=$(sed -nE "s|^[[:space:]]*- uses: $repo@([0-9a-f]{40}) # abyss[[:space:]]*$|\1|p" "$file")
+          new=$(gh api "repos/$repo/git/ref/heads/abyss" --jq .object.sha)
+          [[ "$old" =~ ^[0-9a-f]{40}$ && "$new" =~ ^[0-9a-f]{40}$ ]] || { echo 'Invalid action pin or branch tip'; exit 1; }
+          if [[ "$old" == "$new" ]]; then
+            echo 'Issue handler is current'
+            exit 0
+          fi
+          status=$(gh api "repos/$repo/compare/$old...$new" --jq .status)
+          [[ "$status" == ahead ]] || { echo "Review non-fast-forward update ($status) manually"; exit 1; }
+
+          sed -i "s|$repo@$old|$repo@$new|" "$file"
+          [[ "$(git diff --numstat)" == $'1\t1\t'"$file" ]]
+          git diff --check
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq .object.sha)
+          [[ "$tip" == "$GITHUB_SHA" ]] || { echo 'Default branch changed. Retry the sync.'; exit 1; }
+          branch="sync/issue-handler-${new:0:12}-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          title="chore: update issue handler to ${new:0:12}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "$title" -- "$file"
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --base "$DEFAULT_BRANCH" --head "$branch" --title "$title" --body "## Changes
+          Review the [issue handler changes](https://github.com/$repo/compare/$old...$new) before granting this commit write access to bucket contents, issues and pull requests.
+
+          ## Checks
+          Verified the fast-forward and single-line pin change. The candidate action was not run. Approve CI and Test if prompted, or run them manually on this branch if missing."
