@@ -7,7 +7,11 @@ import tarfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
-from manifest import ROOT, all_manifests
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def all_manifests():
+    return sorted((ROOT / "bucket").rglob("*.json"), key=lambda p: p.as_posix().casefold())
 
 
 def compare(archive, local):
