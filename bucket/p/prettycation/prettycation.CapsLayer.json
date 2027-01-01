@@ -1,5 +1,5 @@
 {
-    "version": "2026.12.31.150656",
+    "version": "2026.12.31.185819",
     "description": "我的 Windows 快捷键合集 | My personal collection of Windows keyboard shortcuts",
     "homepage": "https://github.com/prettycation/CapsLayer",
     "license": "MIT AND GPL-2.0-or-later",
@@ -11,9 +11,9 @@
         "Run 'capslayer' to open the shortcut panel. Closing the panel keeps CapsLayer in the tray.",
         "Exit CapsLayer from the tray before updating. If you enabled launch at sign-in, turn it off in the tray menu before uninstalling."
     ],
-    "url": "https://github.com/prettycation/CapsLayer/archive/6035aa2c7f32b03ec4f0bbe8cbf8731557dc7d89.zip",
-    "hash": "a6700cf909fb8c56a23553d99a796b4ec3d2add99611d94e1b5752e7cc30af72",
-    "extract_dir": "CapsLayer-6035aa2c7f32b03ec4f0bbe8cbf8731557dc7d89",
+    "url": "https://github.com/prettycation/CapsLayer/archive/152ef4ed596e744e17235f72848f3bee5fc9447f.zip",
+    "hash": "dac39776ac9b68b3725f48ecb31d28763836ff12382af8b1d4e4b95e65e840d3",
+    "extract_dir": "CapsLayer-152ef4ed596e744e17235f72848f3bee5fc9447f",
     "extract_to": "app",
     "bin": "app\\CapsLayer.cmd",
     "shortcuts": [
