@@ -1,38 +1,24 @@
 name: 📦 Package Update
-description: Report a release missed by margin's automatic updates.
-title: "[Request]: Update "
+description: Open an issue about a package update.
+title: "[Request]: "
 labels: ["enhancement"]
 body:
   - type: checkboxes
     attributes:
-      label: Before requesting an update
+      label: Prerequisites
       options:
-        - label: I updated margin and checked for an existing issue or pull request.
+        - label: I have searched all issues/PRs to ensure it has not already been reported or fixed.
           required: true
   - type: input
     attributes:
-      label: Package ID
-      description: Include the variant or release channel in the full margin ID.
-      placeholder: AmN.yasb.Dev
-    validations:
-      required: true
-  - type: input
-    attributes:
-      label: Current version in margin
-    validations:
-      required: true
-  - type: input
-    attributes:
-      label: Requested version
-    validations:
-      required: true
-  - type: input
-    attributes:
-      label: Official release URL
-      description: Link to the release or changelog for this channel. Remove credentials and temporary tokens.
+      label: Name
+      description: Name of the package
+      placeholder: e.g. ecstra.win-kitty
     validations:
       required: true
   - type: textarea
     attributes:
-      label: Upgrade notes
-      description: Mention any changes to downloads, supported architectures, installation or data migration.
+      label: What's New
+      description: Include the current and requested versions, the release URL and any changes to installation or data storage.
+    validations:
+      required: true

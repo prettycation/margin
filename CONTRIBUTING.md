@@ -4,6 +4,8 @@ Start a branch from `master` in this repository or your fork. Keep each pull req
 
 Before [reporting a problem](https://github.com/prettycation/margin/issues/new/choose), search existing issues and PRs and check that Scoop and the bucket are up to date. Include the full package ID, version, architecture, `scoop --version` output and steps to reproduce. For a hash error, use the title `<ID>@<version>: hash check failed` and include the asset URL, expected hash and actual hash. Redact credentials and temporary tokens.
 
+The [issue handler](.github/workflows/issues.yml) checks the title when you open the issue. Replace the package and version placeholders before submitting, for example `ecstra.win-kitty@0.51.1-win.4: hash check failed`. Editing the title or adding a label later does not start another check. Reports marked `[Bug]` or `[Request]` go to maintainers for review.
+
 ## Before adding a package
 
 Search the [bucket](bucket/), issues and pull requests. Compare the full `Publisher.Product[.Variant]` ID with the [Abyss bucket](https://gitlab.com/abgox/abyss/-/tree/main/bucket), ignoring case. A development channel can be a distinct variant. If the ID matches, explain what differs in the release channel, architectures, installer or data handling.

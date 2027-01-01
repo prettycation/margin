@@ -10,6 +10,8 @@ The shared namespace, `abyss` object and `@abgox.abyss` paths remain upstream co
 
 [Check Manifest](../../.github/workflows/check-manifest.yml) runs the [upstream PR report](../../script/check/check-manifest.ps1). The report patch reads the staged JSON at the event SHA, guards Markdown fields and rechecks the open PR head before writing labels. It creates missing review labels and updates a single bot comment. The job uses scripts and schemas from the base commit. It reads the PR's JSON files and extra file names as data, without checking out PR code. [Validate Bucket](../../.github/workflows/validate-bucket.yml) tests the proposed merge with read-only permissions.
 
+Compare [Issues](../../.github/workflows/issues.yml) and the [issue forms](../../.github/ISSUE_TEMPLATE) manually when updating the pin. Margin uses its own pinned copy of the [Abyss issue handler](https://github.com/prettycation/ScoopInstaller-GithubActions/blob/a2ff03fa616d0d534b3af1be1081927fa5ebb0c1/src/Action/Issue.psm1), the existing `enhancement` label for both request forms and no mirror jobs. The handler installs Scoop on the runner and can push hash changes directly to the default branch. Review the handler and branch permissions together when changing this workflow. A push with the built-in token does not trigger push workflows. For an immediate index refresh after a direct fix, run [Maintenance](../../.github/workflows/maintenance.yml) manually. Otherwise the next successful Excavator run refreshes the index.
+
 The upstream schema handles architectures, installer fields and shortcuts unchanged. See [manifest conventions](../../CONTRIBUTING.md#write-the-manifest) for package-level examples.
 
 ## Local replay

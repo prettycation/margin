@@ -1,49 +1,24 @@
 name: 🔢 Hash Error
-description: Report a failed hash check for a margin download.
-title: "Publisher.Product@x.x.x: hash check failed"
+description: Report a package hash mismatch.
+title: "xxx@x.x.x: hash check failed"
 labels: ["bug"]
 body:
   - type: checkboxes
     attributes:
-      label: Before reporting
+      label: Prerequisites
       options:
-        - label: 'I used the full package ID and version in the title, for example `ecstra.win-kitty@0.51.1-win.4: hash check failed`.'
+        - label: |
+            I have used the predefined issue title.
+              format: `package@version: hash check failed`
+              example: `ecstra.win-kitty@0.51.1-win.4: hash check failed`
           required: true
-        - label: I updated Scoop and margin and checked for an existing issue or pull request.
+        - label: I have verified that I am using the latest version of Scoop and the margin bucket.
           required: true
-  - type: input
-    attributes:
-      label: Package ID and version
-      placeholder: ecstra.win-kitty@0.51.1-win.4
-    validations:
-      required: true
-  - type: dropdown
-    attributes:
-      label: Download architecture
-      options:
-        - 64bit
-        - arm64
-        - 32bit
-        - Unknown
-    validations:
-      required: true
-  - type: input
-    attributes:
-      label: Download URL
-      description: Use the asset URL from the manifest. Remove credentials and temporary tokens.
-    validations:
-      required: true
+        - label: I have verified that this issue was created on GitHub.
+
   - type: textarea
     attributes:
-      label: Hash check output
-      description: Include the failing command and both expected and actual hashes. Redact credentials, tokens and personal paths.
-      render: console
+      label: Any information?
+      description: Include the architecture, asset URL, expected and actual hashes, failing command and Scoop version. Remove credentials, temporary tokens and personal paths.
     validations:
-      required: true
-  - type: textarea
-    attributes:
-      label: Scoop and margin versions
-      description: Paste the Scoop and margin entries from `scoop --version`. Remove any private details.
-      render: console
-    validations:
-      required: true
+      required: false
