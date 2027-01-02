@@ -132,8 +132,8 @@
       "errorMessage": "必须使用支持的标准根目录：$env:PROGRAMFILES、${env:PROGRAMFILES(X86)}、$env:PROGRAMDATA、$env:APPDATA、$env:LOCALAPPDATA"
     },
     "link_cleanup_root": {
-      "pattern": "^(?:\\$(?:HOME|env:(?:APPDATA|LOCALAPPDATA|PROGRAMDATA|PROGRAMFILES))|\\$\\{env:PROGRAMFILES\\(X86\\)\\})\\\\",
-      "errorMessage": "必须使用支持的标准根目录：$HOME、$env:APPDATA、$env:LOCALAPPDATA、$env:PROGRAMDATA、$env:PROGRAMFILES、${env:PROGRAMFILES(X86)}"
+      "pattern": "^(?:\\$(?:HOME|location|env:(?:APPDATA|LOCALAPPDATA|PROGRAMDATA|PROGRAMFILES))|\\$\\{env:PROGRAMFILES\\(X86\\)\\})\\\\",
+      "errorMessage": "必须使用支持的标准根目录：$HOME、$location、$env:APPDATA、$env:LOCALAPPDATA、$env:PROGRAMDATA、$env:PROGRAMFILES、${env:PROGRAMFILES(X86)}"
     },
     "env_path_absolute": {
       "if": {
@@ -4803,7 +4803,7 @@
                   "properties": {
                     "value": {
                       "title": "值",
-                      "markdownDescription": "环境变量的值，也可以是 `\"1\"` 这样的纯值。\n\n- 支持变量展开\n  - `$scoopdir`\n  - `$persist_dir`\n  - `$dir`\n  - `$HOME`\n  - `$env:*`",
+                      "markdownDescription": "环境变量的值，也可以是 `\"1\"` 这样的纯值。\n\n- 支持变量展开\n  - `$scoopdir`\n  - `$persist_dir`\n  - `$dir`\n  - `$HOME`\n  - `$location`\n  - `$env:*`",
                       "allOf": [
                         {
                           "type": "string"
@@ -4866,7 +4866,7 @@
             },
             "path": {
               "title": "额外 PATH 条目",
-              "markdownDescription": "追加到用户 PATH（使用 `-g` 时为系统 PATH）的目录，并追踪这些条目的所有权。\n\n### 工作原理\n\n- 支持 `$env:PROGRAMFILES`、`$HOME`、`$dir`、`$persist_dir`、`$scoopdir` 等变量展开，展开后必须是绝对路径\n- 只追加安装前原本不存在的条目，并记录到应用状态中\n- 卸载时只移除本应用新增并记录的条目，不会删除用户或其他应用添加的同一路径\n- 以下通用默认路径即使被记录也会受到保护，不随卸载移除\n  - `$HOME\\.local\\bin`\n  - `$env:APPDATA\\local\\bin`\n  - `$env:LOCALAPPDATA\\bin`\n  - `$env:LOCALAPPDATA\\Microsoft\\WindowsApps`\n- 相对 `$dir` 且不含变量的路径请使用标准 Scoop `env_add_path`\n- 不允许尾部反斜杠、`..` 或空路径段\n\n### 示例\n\n```json\n\"abyss\": {\n  \"env\": {\n    \"path\": [\n      \"$env:PROGRAMFILES\\\\Git\\\\bin\",\n      \"$HOME\\\\.local\\\\bin\"\n    ]\n  }\n}\n```",
+              "markdownDescription": "追加到用户 PATH（使用 `-g` 时为系统 PATH）的目录，并追踪这些条目的所有权。\n\n### 工作原理\n\n- 支持 `$env:PROGRAMFILES`、`$HOME`、`$dir`、`$persist_dir`、`$scoopdir`、`$location` 等变量展开，展开后必须是绝对路径\n- 只追加安装前原本不存在的条目，并记录到应用状态中\n- 卸载时只移除本应用新增并记录的条目，不会删除用户或其他应用添加的同一路径\n- 以下通用默认路径即使被记录也会受到保护，不随卸载移除\n  - `$HOME\\.local\\bin`\n  - `$env:APPDATA\\local\\bin`\n  - `$env:LOCALAPPDATA\\bin`\n  - `$env:LOCALAPPDATA\\Microsoft\\WindowsApps`\n- 相对 `$dir` 且不含变量的路径请使用标准 Scoop `env_add_path`\n- 不允许尾部反斜杠、`..` 或空路径段\n\n### 示例\n\n```json\n\"abyss\": {\n  \"env\": {\n    \"path\": [\n      \"$env:PROGRAMFILES\\\\Git\\\\bin\",\n      \"$HOME\\\\.local\\\\bin\"\n    ]\n  }\n}\n```",
               "oneOf": [
                 {
                   "type": "string",
@@ -4941,7 +4941,7 @@
         },
         "install": {
           "title": "安装方式",
-          "markdownDescription": "声明下载的文件应如何安装。**省略 `abyss.install` 表示普通解压，不运行安装器。**\n\n所有参数都必须显式声明：abyss 不会隐式追加默认参数。\n\n### 安装方式\n\n- `app`：运行安装器可执行文件；卸载器路径和卸载参数在 `abyss.uninstall` 中声明\n- `inno`：运行 Inno Setup 安装器；未指定卸载器时自动查找 `unins*.exe`\n- `burn`：运行 WiX Burn 安装包；从 Burn 日志提取卸载器，找不到则回退到安装器本身；卸载固定加上 `/uninstall`\n- `msi`：由 util 固定执行 `msiexec /i \"<installer>\"`；`argument` 只写额外的 msiexec 参数\n- `msix`：使用 `Add-AppxPackage` 安装 `.msix` / `.msixbundle` / `.appx`；通过 `package_family_name` 指定包标识\n- `font`：在 `post_install` 阶段注册字体文件；不会运行安装器进程\n- 标准日志：`inno` / `msi` / `burn` 会自动追加对应日志参数并写入 `$env:TEMP\\Scoop_${app}@${version}_install.log`；如果 `argument` 已包含该方法的日志参数，则不再自动追加。`app` 不自动添加日志，需要时在 `argument` 中显式声明\n\n复杂安装器可以不写声明式字段，而在生命周期脚本中直接调用公开的 `A-Install-*` / `A-Uninstall-*` API。需要完全手写安装/卸载流程时不声明 `abyss.install`。\n\n### 示例\n\n```json\n\"abyss\": {\n  \"install\": {\n    \"method\": \"app\",\n    \"argument\": [\n      \"/S\",\n      \"/D=$dir\\\\app\"\n    ],\n    \"timeout\": 600\n  }\n}\n```\n\n### 参考\n\n- [应用安装方案](https://abyss.abgox.com/docs/features/installation)",
+          "markdownDescription": "声明下载的文件应如何安装。**省略 `abyss.install` 表示普通解压，不运行安装器。**\n\n`argument` 省略时使用该 `method` 的默认静默参数（`app` / `inno` 为用户作用域，追加 `/CurrentUser`）；对象（`scope` / `append`）在默认参数之上修饰，数组完全替换默认参数。\n\n### 安装方式\n\n- `app`：运行安装器可执行文件；默认参数 `/S /CurrentUser`，无 `abyss.location` 时追加 `/D=$dir\\\\app`；需要管理员/全机器安装时用 `argument: { \"scope\": \"machine\" }`；卸载器路径和卸载参数在 `abyss.uninstall` 中声明\n- `inno`：运行 Inno Setup 安装器；默认参数 `/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CurrentUser` 加目录参数；需要管理员/全机器安装时用 `argument: { \"scope\": \"machine\" }`；未指定卸载器时自动查找 `unins*.exe`\n- `burn`：运行 WiX Burn 安装包；默认参数 `/quiet /norestart`；从 Burn 日志提取卸载器，找不到则回退到安装器本身；卸载固定加上 `/uninstall`\n- `msi`：由 util 固定执行 `msiexec /i \"<installer>\"`；默认额外参数 `/quiet /norestart`；`argument` 只写额外的 msiexec 参数\n- `msix`：使用 `Add-AppxPackage` 安装 `.msix` / `.msixbundle` / `.appx`；通过 `package_family_name` 指定包标识\n- `font`：在 `post_install` 阶段注册字体文件；不会运行安装器进程\n- 标准日志：`inno` / `msi` / `burn` 会自动追加对应日志参数并写入 `$env:TEMP\\Scoop_${app}@${version}_install.log`；如果最终参数已包含该方法的日志参数，则不再自动追加。`app` 不自动添加日志，需要时在 `append` 或数组中显式声明\n\n复杂安装器可以不写声明式字段，而在生命周期脚本中直接调用公开的 `A-Install-*` / `A-Uninstall-*` API。需要完全手写安装/卸载流程时不声明 `abyss.install`。\n\n### 示例\n\n```json\n\"abyss\": {\n  \"install\": {\n    \"method\": \"app\",\n    \"timeout\": 600\n  }\n}\n```\n\n### 参考\n\n- [应用安装方案](https://abyss.abgox.com/docs/features/installation)",
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
@@ -5009,10 +5009,10 @@
             },
             "argument": {
               "title": "安装参数",
-              "markdownDescription": "传给安装器的命令行参数。\n\n- **省略即空参数**：util 不追加隐式默认参数，需要的开关必须显式写出\n- 每个元素是一段原始命令行片段，空格和引号由作者负责\n- 支持变量展开：`$dir`、`$persist_dir`、`$app`、`$version`、`$architecture`、`$bucket`、`$scoopdir`、`$globaldir`、`$bucketsdir`、`$cachedir`、`$HOME`、`$env:*`、`$location`、`$installer`\n- `msi` 由 util 自动在参数前加 `msiexec /i \"<installer>\"`；`burn` 卸载时自动加 `/uninstall`，这里只写额外参数\n- `inno` / `msi` / `burn` 会自动追加标准日志参数；如果 `argument` 已包含对应日志参数，则不再自动追加，可用于自定义日志路径或行为\n\n### 示例\n\n```json\n\"abyss\": {\n  \"install\": {\n    \"method\": \"inno\",\n    \"argument\": [\n      \"/VERYSILENT\",\n      \"/NORESTART\",\n      \"/DIR=\\\"$dir\\\\app\\\"\"\n    ]\n  }\n}\n```\n\n- 通用安装器：`\"/S\"`、`\"/D=$dir\\\\app\"`\n- 外部安装位置：`\"/Dir=\\\\\\\"$location\\\\\\\"\"`\n- 自定义日志：`\"/LOG=\\\\\\\"$env:TEMP\\\\\\\\install.log\\\\\\\"\"`",
+              "markdownDescription": "传给安装器的命令行参数。\n\n- **省略**：使用该 `method` 的默认静默参数（`app`：`/S /CurrentUser` + 无 `abyss.location` 时 `/D=$dir\\\\app`；`inno`：`/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CurrentUser` + `/Dir=\"$dir\\\\app\"`；`msi` / `burn`：`/quiet /norestart`）\n- **对象**：在默认参数之上声明修饰符，支持 `scope`（仅 `machine`，不追加 `/CurrentUser`，使用安装器默认作用域）和/或 `append`（追加额外参数）\n- **数组**：完全自定义参数（替换默认参数），每个元素是一段原始命令行片段，空格和引号由作者负责\n- 参数顺序由 util 固定：静默参数 → `scope` → 日志参数 → `append` → 目录参数（最后）\n- 支持变量展开：`$dir`、`$persist_dir`、`$app`、`$version`、`$architecture`、`$bucket`、`$scoopdir`、`$globaldir`、`$bucketsdir`、`$cachedir`、`$HOME`、`$env:*`、`$location`、`$installer`\n- `msi` 由 util 自动在参数前加 `msiexec /i \"<installer>\"`；`burn` 卸载时自动加 `/uninstall`，这里只写额外参数\n- `inno` / `msi` / `burn` 会自动追加标准日志参数；如果参数中已包含对应日志参数，则不再自动追加，可用于自定义日志路径或行为\n\n### 示例\n\n```json\n\"abyss\": {\n  \"install\": {\n    \"method\": \"app\",\n    \"argument\": {\n      \"scope\": \"machine\"\n    }\n  }\n}\n```\n\n- 默认静默参数：省略 `argument`\n- 自定义安装器：`[\"--silent\", \"--install\"]`\n- 外部安装位置：`\"append\": \"/Dir=\\\\\"$location\\\\\"\"`\n- 自定义日志：`\"/LOG=\\\\\"$env:TEMP\\\\install.log\\\\\"\"`",
               "oneOf": [
                 {
-                  "$ref": "#/definitions/install_argument"
+                  "$ref": "#/definitions/install_argument_object"
                 },
                 {
                   "type": "array",
@@ -5020,22 +5020,22 @@
                   "uniqueItems": true,
                   "items": {
                     "$ref": "#/definitions/install_argument"
-                  },
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/use_string_if_single"
-                    }
-                  ]
+                  }
                 }
               ],
               "examples": [
-                "/S",
-                "/D=$dir\\app"
+                {
+                  "scope": "user"
+                },
+                [
+                  "--silent",
+                  "--install"
+                ]
               ]
             },
             "timeout": {
               "title": "安装超时时间（秒）",
-              "markdownDescription": "等待安装器进程退出的最长时间，单位为秒，默认 `600`（10 分钟）。\n\n- 超时会结束安装器进程并导致安装失败（abyss 会回滚它产生的副作用）\n- 退出码 `0`、`1641`（已触发重启）、`3010`（需要重启）都视为成功",
+              "markdownDescription": "等待安装器进程退出的最长时间，单位为秒，默认 `600`（10 分钟）。\n\n- 超时会结束安装器进程并导致安装失败（abyss 会回滚它产生的副作用）\n- 退出码 `0`、`1641`（已触发重启）、`3010`（需要重启）都视为成功\n- 通常不需要设置；仅在安装器可能超时（如包很大或需要交互）时调整",
               "type": "integer",
               "minimum": 1,
               "default": 600
@@ -5179,23 +5179,52 @@
                   }
                 }
               }
+            },
+            {
+              "if": {
+                "properties": {
+                  "method": {
+                    "enum": [
+                      "msi",
+                      "burn"
+                    ],
+                    "doNotSuggest": true
+                  }
+                },
+                "required": [
+                  "method"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "argument": {
+                    "properties": {
+                      "scope": {
+                        "not": {},
+                        "errorMessage": "`msi` / `burn` 方式不支持 `argument.scope`",
+                        "doNotSuggest": true
+                      }
+                    }
+                  }
+                }
+              }
             }
           ],
           "defaultSnippets": [
             {
-              "label": "通用 exe 安装器（/S）",
-              "markdownDescription": "通用可执行安装器（`method: app`），静默安装到 `$dir\\\\app`；当前用户安装可追加 `/CurrentUser`，Electron / Tauri 的完整组合请使用 `abyss` 顶层模板",
-              "bodyText": "{\n  \"method\": \"app\",\n  \"argument\": [\n    \"/S\",\n    \"/D=\\$dir\\\\\\\\app\"\n  ]\n}"
+              "label": "通用 exe 安装器（app）",
+              "markdownDescription": "通用可执行安装器（`method: app`），默认用户作用域静默安装到 `$dir\\\\app`；需要管理员/全机器安装时使用 `argument: { \"scope\": \"machine\" }`；Electron / Tauri 的完整组合请使用 `abyss` 顶层模板",
+              "bodyText": "{\n  \"method\": \"app\"\n}"
             },
             {
               "label": "Inno Setup",
-              "markdownDescription": "Inno Setup 静默安装，使用常见参数并启用安装日志",
-              "bodyText": "{\n  \"method\": \"inno\",\n  \"argument\": [\n    \"/CurrentUser\",\n    \"/VerySilent\",\n    \"/SuppressMsgBoxes\",\n    \"/NoRestart\",\n    \"/SP-\",\n    \"/Dir=\\\\\"\\$dir\\\\\\\\app\\\\\"\"\n  ]\n}"
+              "markdownDescription": "Inno Setup 静默安装（默认参数含 `/CurrentUser`，自动启用安装日志）",
+              "bodyText": "{\n  \"method\": \"inno\"\n}"
             },
             {
               "label": "MSI",
-              "markdownDescription": "Windows Installer 安装包，使用常见安装参数并启用安装日志",
-              "bodyText": "{\n  \"method\": \"msi\",\n  \"argument\": [\n    \"/quiet\",\n    \"/norestart\"\n  ]\n}"
+              "markdownDescription": "Windows Installer 安装包，使用默认静默参数并启用安装日志",
+              "bodyText": "{\n  \"method\": \"msi\"\n}"
             },
             {
               "label": "MSIX",
@@ -5204,8 +5233,8 @@
             },
             {
               "label": "WiX Burn",
-              "markdownDescription": "WiX Burn 安装包，使用常见安装参数并启用安装日志",
-              "bodyText": "{\n  \"method\": \"burn\",\n  \"argument\": [\n    \"/quiet\",\n    \"/norestart\"\n  ]\n}"
+              "markdownDescription": "WiX Burn 安装包，使用默认静默参数并启用安装日志",
+              "bodyText": "{\n  \"method\": \"burn\"\n}"
             },
             {
               "label": "Font",
@@ -5216,7 +5245,7 @@
         },
         "uninstall": {
           "title": "卸载行为",
-          "markdownDescription": "声明如何卸载应用，以及卸载时如何清理临时数据。默认行为取决于 `abyss.install.method`。\n\n### 不同安装方式下的默认卸载行为\n\n- `app`：运行 `uninstall.uninstaller`；未指定时使用安装阶段记录的卸载器路径；两者都没有则不执行卸载器\n- `inno`：运行 `uninstall.uninstaller`（或安装时找到的卸载器）；未指定时自动查找 `unins*.exe`\n- `burn`：使用安装阶段记录的卸载器，并固定加上 `/uninstall`\n- `msi`：使用安装阶段记录的 ProductCode 执行 `msiexec /x \"<ProductCode>\"`；更新时跳过\n- `msix` / `font`：自动移除，不需要 `uninstaller` / `argument` / `timeout`\n- 没有 `abyss.install`：不执行安装器卸载，除非设置 `manual`，否则由 Scoop 清理应用目录\n\n### 各字段作用\n\n- `uninstaller`：卸载器路径；省略时按安装方式自动查找，或使用安装阶段记录的卸载器\n- `argument`：传给卸载器的命令行参数；**省略即空参数**，不会追加隐式默认参数\n- 标准日志：`inno` / `msi` / `burn` 卸载时会自动追加日志参数并写入 `$env:TEMP\\Scoop_${app}@${version}_uninstall.log`；如果 `argument` 已包含该方法的日志参数，则不再自动追加。`app` 不自动添加日志，需要时在 `argument` 中显式声明\n- `timeout`：卸载器最长等待时间（秒），默认 `600`\n- `stop_process`：卸载前停止占用进程（受 `abgox-abyss-app-uninstall-action` 的 1 位控制）\n- `manual`：覆盖自动卸载器，检查目录为空后才允许继续；只在 `scoop uninstall` 生效，`scoop update` 不生效\n- `cleanup`：清理应用目录之外的临时数据（受 3 位配置或 `--purge` 控制；删除前检查其他已安装应用引用，命中时跳过）\n- 是否允许更新由 `abyss.update`（`deny` / `hold`）单独控制\n\n### 示例\n\n```json\n\"abyss\": {\n  \"uninstall\": {\n    \"uninstaller\": \"app\\\\uninstall.exe\",\n    \"argument\": [\n      \"/S\"\n    ],\n    \"stop_process\": true,\n    \"cleanup\": \"$env:LOCALAPPDATA\\\\Vendor\\\\App\"\n  }\n}\n```",
+          "markdownDescription": "声明如何卸载应用，以及卸载时如何清理临时数据。默认行为取决于 `abyss.install.method`。\n\n`argument` 省略时使用该 `method` 的默认静默卸载参数；对象 `{ \"append\": ... }` 在默认参数之上追加参数；数组完全替换默认参数。\n\n### 不同安装方式下的默认卸载行为\n\n- `app`：运行 `uninstall.uninstaller`；未指定时使用安装阶段记录的卸载器路径；两者都没有则不执行卸载器；默认参数 `/S`\n- `inno`：运行 `uninstall.uninstaller`（或安装时找到的卸载器）；未指定时自动查找 `unins*.exe`；默认参数 `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`\n- `burn`：使用安装阶段记录的卸载器，并固定加上 `/uninstall`；默认额外参数 `/quiet /norestart`\n- `msi`：使用安装阶段记录的 ProductCode 执行 `msiexec /x \"<ProductCode>\"`；默认额外参数 `/quiet /norestart`；更新时跳过\n- `msix` / `font`：自动移除，不需要 `uninstaller` / `argument` / `timeout`\n- 没有 `abyss.install`：不执行安装器卸载，除非设置 `manual`，否则由 Scoop 清理应用目录\n\n### 各字段作用\n\n- `uninstaller`：卸载器路径；省略时按安装方式自动查找，或使用安装阶段记录的卸载器\n- `argument`：传给卸载器的命令行参数；省略使用默认静默卸载参数；对象 `append` 追加参数；数组完全自定义（替换默认参数）\n- 标准日志：`inno` / `msi` / `burn` 卸载时会自动追加日志参数并写入 `$env:TEMP\\Scoop_${app}@${version}_uninstall.log`；如果最终参数已包含该方法的日志参数，则不再自动追加。`app` 不自动添加日志，需要时在 `append` 或数组中显式声明\n- `timeout`：卸载器最长等待时间（秒），默认 `600`\n- `stop_process`：默认自动停止占用进程（受 `abgox-abyss-app-uninstall-action` 的 1 位控制）；`false` 关闭；字符串/数组追加进程名或路径\n- `manual`：覆盖自动卸载器，检查目录为空后才允许继续；只在 `scoop uninstall` 生效，`scoop update` 不生效\n- `cleanup`：清理应用目录之外的临时数据（受 3 位配置或 `--purge` 控制；删除前检查其他已安装应用引用，命中时跳过）\n- 是否允许更新由 `abyss.update`（`deny` / `hold`）单独控制\n\n### 示例\n\n```json\n\"abyss\": {\n  \"uninstall\": {\n    \"uninstaller\": \"app\\\\uninstall.exe\",\n    \"argument\": {\n      \"append\": \"-removeonly\"\n    },\n    \"cleanup\": \"$env:LOCALAPPDATA\\\\Vendor\\\\App\"\n  }\n}\n```",
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
@@ -5266,10 +5295,10 @@
             },
             "argument": {
               "title": "卸载参数",
-              "markdownDescription": "传给卸载器的命令行参数。\n\n- **省略即空参数**：util 不追加隐式默认参数，需要的开关必须显式写出\n- 每个元素是一段原始命令行片段，空格和引号由作者负责\n- 支持变量展开：`$dir`、`$persist_dir`、`$app`、`$version`、`$architecture`、`$bucket`、`$scoopdir`、`$globaldir`、`$bucketsdir`、`$cachedir`、`$HOME`、`$env:*`、`$location`、`$installer`\n- `msi` 由 util 自动在参数前加 `msiexec /x \"<ProductCode>\"`；`burn` 自动追加 `/uninstall`，这里只写额外参数\n- `inno` / `msi` / `burn` 会自动追加标准日志参数；如果 `argument` 已包含对应日志参数，则不再自动追加，可用于自定义日志路径或行为\n\n### 示例\n\n```json\n\"abyss\": {\n  \"uninstall\": {\n    \"uninstaller\": \"app\\\\uninstall.exe\",\n    \"argument\": [\n      \"/S\",\n      \"/NORESTART\"\n    ]\n  }\n}\n```\n\n- 通用卸载器：`\"/S\"`\n- Inno Setup 卸载器：`\"/VERYSILENT\"`、`\"/NORESTART\"`\n- 自定义日志：`\"/LOG=\\\\\\\"$env:TEMP\\\\\\\\uninstall.log\\\\\\\"\"`",
+              "markdownDescription": "传给卸载器的命令行参数。\n\n- **省略**：使用该 `method` 的默认静默卸载参数（`app`：`/S`；`inno`：`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`；`msi` / `burn`：`/quiet /norestart`）\n- **对象**：在默认参数之上追加参数（`{ \"append\": \"...\" }`）\n- **数组**：完全自定义参数（替换默认参数），每个元素是一段原始命令行片段，空格和引号由作者负责\n- 支持变量展开：`$dir`、`$persist_dir`、`$app`、`$version`、`$architecture`、`$bucket`、`$scoopdir`、`$globaldir`、`$bucketsdir`、`$cachedir`、`$HOME`、`$env:*`、`$location`、`$installer`\n- `msi` 由 util 自动在参数前加 `msiexec /x \"<ProductCode>\"`；`burn` 自动追加 `/uninstall`，这里只写额外参数\n- `inno` / `msi` / `burn` 会自动追加标准日志参数；如果参数中已包含对应日志参数，则不再自动追加，可用于自定义日志路径或行为\n\n### 示例\n\n```json\n\"abyss\": {\n  \"uninstall\": {\n    \"uninstaller\": \"app\\\\uninstall.exe\",\n    \"argument\": {\n      \"append\": \"-removeonly\"\n    }\n  }\n}\n```\n\n- 默认静默卸载参数：省略 `argument`\n- 自定义卸载器：`[\"--uninstall\", \"--force-uninstall\"]`\n- 自定义日志：`\"/LOG=\\\\\"$env:TEMP\\\\uninstall.log\\\\\"\"`",
               "oneOf": [
                 {
-                  "$ref": "#/definitions/uninstall_argument"
+                  "$ref": "#/definitions/uninstall_argument_object"
                 },
                 {
                   "type": "array",
@@ -5277,33 +5306,32 @@
                   "uniqueItems": true,
                   "items": {
                     "$ref": "#/definitions/uninstall_argument"
-                  },
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/use_string_if_single"
-                    }
-                  ]
+                  }
                 }
               ],
               "examples": [
-                "/S",
-                "/D=$dir\\app"
+                {
+                  "append": "-removeonly"
+                },
+                [
+                  "--uninstall",
+                  "--force-uninstall"
+                ]
               ]
             },
             "timeout": {
               "title": "卸载超时时间（秒）",
-              "markdownDescription": "等待卸载器进程的最长时间，单位为秒，默认 `600`。\n\n- 退出码 `0`、`1605`（产品未安装）、`1641`、`3010` 都视为成功",
+              "markdownDescription": "等待卸载器进程的最长时间，单位为秒，默认 `600`。\n\n- 退出码 `0`、`1605`（产品未安装）、`1641`、`3010` 都视为成功\n- 通常不需要设置；仅在卸载器可能超时（如包很大或需要交互）时调整",
               "type": "integer",
               "minimum": 1,
               "default": 600
             },
             "stop_process": {
               "title": "停止占用进程",
-              "markdownDescription": "卸载前停止应用相关进程，避免文件被占用而无法删除。\n\n- `true`：自动停止可执行文件位于安装目录、`abyss.location` 或已记录的环境变量 PATH 路径下的进程\n- `\"名称\"` 或 `[\"名称\", \"C:\\路径\"]`：额外按进程名或绝对目录路径停止进程\n- 省略该字段表示不执行进程停止\n- 受 Scoop 配置 `abgox-abyss-app-uninstall-action` 的 `1` 位控制（默认 `123`）\n- 声明后不能在卸载脚本中显式调用 `A-Stop-Process`\n- `msix` 在没有显式额外路径/进程名时会自动跳过，因为移除包本身会处理进程\n\n### 示例\n\n```json\n\"abyss\": {\n  \"uninstall\": {\n    \"stop_process\": [\n      \"my-helper\",\n      \"$env:LOCALAPPDATA\\\\Vendor\\\\Helper\"\n    ]\n  }\n}\n```",
+              "markdownDescription": "卸载前停止应用相关进程，避免文件被占用而无法删除。\n\n- 省略：默认自动停止可执行文件位于安装目录、`abyss.location` 或已记录的环境变量 PATH 路径下的进程\n- `false`：显式关闭\n- `\"名称\"` 或 `[\"名称\", \"C:\\\\路径\"]`：在自动检测之上追加进程名或绝对路径（绝对路径可指向目录或可执行文件；进程名按全系统匹配）\n- 进程会先尝试优雅关闭（`CloseMainWindow()`，最多等待约 2 秒），再强制结束剩余进程\n- 受 Scoop 配置 `abgox-abyss-app-uninstall-action` 的 `1` 位控制（默认 `123`）\n- 声明 `manual` 时，`scoop uninstall` 跳过自动停止进程（`scoop update` 仍会自动停止）\n- 声明后不能在卸载脚本中显式调用 `A-Stop-Process`\n- `msix` 在没有显式额外路径/进程名时会自动跳过，因为移除包本身会处理进程\n- `font` 没有进程，自动跳过\n\n### 示例\n\n```json\n\"abyss\": {\n  \"uninstall\": {\n    \"stop_process\": [\n      \"my-helper\",\n      \"$env:LOCALAPPDATA\\\\Vendor\\\\Helper\"\n    ]\n  }\n}\n```",
               "oneOf": [
                 {
-                  "type": "boolean",
-                  "const": true
+                  "type": "boolean"
                 },
                 {
                   "allOf": [
@@ -5342,12 +5370,12 @@
                 "array"
               ],
               "examples": [
-                true
+                false
               ]
             },
             "manual": {
               "title": "手动卸载检查",
-              "markdownDescription": "要求用户自行卸载应用。如果被检查的路径仍然存在，则终止卸载并提示用户手动处理，而不是自动运行卸载器。\n\n- `true`：存在 `abyss.location` 时检查 `location`，否则检查 `$dir\\app`\n- `\"相对\\路径\"` 或数组：检查相对 `$dir` 的指定路径\n- 被检查路径是空目录时会自动删除该空目录并继续；如果目录非空或文件仍存在，则中止卸载并提示路径\n- 会覆盖自动卸载器（例如与 `msi` 组合时不再执行 msiexec 卸载）\n- 只在 `scoop uninstall` 生效，`scoop update` 时会忽略\n- 与 `uninstaller`、`argument` 互斥\n- 声明后不能在脚本中显式调用 `A-Uninstall-*`\n\n### 示例\n\n```json\n\"abyss\": {\n  \"uninstall\": {\n    \"manual\": true\n  }\n}\n```",
+              "markdownDescription": "要求用户自行卸载应用。如果被检查的路径仍然存在，则终止卸载并提示用户手动处理，而不是自动运行卸载器。\n\n- `true`：存在 `abyss.location` 时检查 `location`，否则检查 `$dir\\app`\n- `\"相对\\路径\"` 或数组：检查相对 `$dir` 的指定路径\n- 被检查路径是空目录时会自动删除该空目录并继续；如果目录非空或文件仍存在，则中止卸载并提示路径\n- 会覆盖自动卸载器（例如与 `msi` 组合时不再执行 msiexec 卸载）\n- 只在 `scoop uninstall` 生效，`scoop update` 时会忽略\n- 与 `uninstaller`、`argument`、`timeout`、`stop_process` 互斥\n- 声明后不能在脚本中显式调用 `A-Uninstall-*`\n\n### 示例\n\n```json\n\"abyss\": {\n  \"uninstall\": {\n    \"manual\": true\n  }\n}\n```",
               "oneOf": [
                 {
                   "type": "boolean",
@@ -5395,7 +5423,7 @@
             },
             "cleanup": {
               "title": "清理临时数据",
-              "markdownDescription": "卸载应用后需要删除的临时数据目录或文件，常见于应用缓存、Electron / Tauri 运行时目录等。\n\n- 只在 `scoop uninstall` 时执行，`scoop update` 时忽略\n- 受 `abgox-abyss-app-uninstall-action` 的 `3` 位控制（默认 `123`），或被 `scoop uninstall --purge` 强制执行\n- 删除前会检查其他已安装应用仍使用的 Link 路径、Link 目标和 `cleanup` 声明；命中引用时跳过该路径并输出警告，`--purge` 不绕过引用保护\n- 允许的根目录\n  - `$HOME`\n  - `$env:APPDATA`\n  - `$env:LOCALAPPDATA`\n  - `$env:PROGRAMDATA`\n  - `$env:PROGRAMFILES`\n  - `${env:PROGRAMFILES(X86)}`\n- 不允许尾部反斜杠、`..` 或空路径段\n- **不会**自动删除 `abyss.location`；外部安装目录需要清理时，请在脚本中显式处理",
+              "markdownDescription": "卸载应用后需要删除的临时数据目录或文件，常见于应用缓存、Electron / Tauri 运行时目录等。\n\n- 只在 `scoop uninstall` 时执行，`scoop update` 时忽略\n- 受 `abgox-abyss-app-uninstall-action` 的 `3` 位控制（默认 `123`），或被 `scoop uninstall --purge` 强制执行\n- 删除前会检查其他已安装应用仍使用的 Link 路径、Link 目标和 `cleanup` 声明；命中引用时跳过该路径并输出警告，`--purge` 不绕过引用保护\n- 允许的根目录\n  - `$HOME`\n  - `$location`\n  - `$env:APPDATA`\n  - `$env:LOCALAPPDATA`\n  - `$env:PROGRAMDATA`\n  - `$env:PROGRAMFILES`\n  - `${env:PROGRAMFILES(X86)}`\n- 不允许尾部反斜杠、`..` 或空路径段\n- **不会**自动删除 `abyss.location`；需要清理外部安装目录时，可在 `cleanup` 中使用 `$location` 显式声明",
               "oneOf": [
                 {
                   "type": "string",
@@ -5491,6 +5519,11 @@
                     "not": {},
                     "errorMessage": "`manual` 与 `timeout` 互斥",
                     "doNotSuggest": true
+                  },
+                  "stop_process": {
+                    "not": {},
+                    "errorMessage": "`manual` 与 `stop_process` 互斥",
+                    "doNotSuggest": true
                   }
                 }
               }
@@ -5498,29 +5531,29 @@
           ],
           "defaultSnippets": [
             {
-              "label": "停止进程",
-              "markdownDescription": "卸载前停止应用相关进程",
-              "bodyText": "{\n  \"stop_process\": true\n}"
+              "label": "关闭自动停止进程",
+              "markdownDescription": "显式关闭默认的自动停止进程",
+              "bodyText": "{\n  \"stop_process\": false\n}"
             },
             {
-              "label": "停止进程 + 清理应用数据",
-              "markdownDescription": "卸载前停止进程，并在实际卸载时清理应用数据（按实际目录名修改 `App`）",
-              "bodyText": "{\n  \"stop_process\": true,\n  \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${1:App}\"\n}"
+              "label": "清理应用数据",
+              "markdownDescription": "在实际卸载时清理应用数据（按实际目录名修改 `App`）",
+              "bodyText": "{\n  \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${1:App}\"\n}"
             },
             {
-              "label": "App 卸载器 + 停止进程",
-              "markdownDescription": "运行应用卸载器，并在卸载前停止进程",
-              "bodyText": "{\n  \"uninstaller\": \"app\\\\\\\\${1:uninstall.exe}\",\n  \"argument\": \"/S\",\n  \"stop_process\": true\n}"
+              "label": "App 卸载器",
+              "markdownDescription": "运行应用卸载器",
+              "bodyText": "{\n  \"uninstaller\": \"app\\\\\\\\${1:uninstall.exe}\"\n}"
             },
             {
-              "label": "Inno 卸载 + 停止进程",
-              "markdownDescription": "使用常见 Inno Setup 卸载参数；省略 `uninstaller` 时自动查找 `unins*.exe`",
-              "bodyText": "{\n  \"argument\": [\n    \"/VerySilent\",\n    \"/SuppressMsgBoxes\",\n    \"/NoRestart\",\n    \"/Force\"\n  ],\n  \"stop_process\": true\n}"
+              "label": "追加卸载参数",
+              "markdownDescription": "在默认卸载参数之上追加额外参数；省略 `uninstaller` 时自动查找 `unins*.exe`",
+              "bodyText": "{\n  \"argument\": {\n    \"append\": \"${1:--flag}\"\n  }\n}"
             },
             {
-              "label": "MSI 卸载参数",
-              "markdownDescription": "MSI 卸载时传给 `msiexec /x` 的常见参数",
-              "bodyText": "{\n  \"argument\": [\n    \"/quiet\",\n    \"/norestart\"\n  ]\n}"
+              "label": "自定义卸载参数",
+              "markdownDescription": "完全自定义卸载参数（替换默认参数），用于非标准卸载器",
+              "bodyText": "{\n  \"argument\": [\n    \"--silent\",\n    \"${1:--install}\"\n  ]\n}"
             },
             {
               "label": "手动卸载",
@@ -5699,28 +5732,28 @@
       "defaultSnippets": [
         {
           "label": "Electron 应用",
-          "markdownDescription": "Electron Builder（NSIS）应用模板：当前用户静默安装到 `$dir\\\\app`，配对 Link、`app\\\\Uninstall App.exe` 卸载器、LOCALAPPDATA 清理和停止进程；请按实际应用名修改占位符",
-          "bodyText": "{\n  \"install\": {\n    \"method\": \"app\",\n    \"argument\": [\n      \"/S\",\n      \"/CurrentUser\",\n      \"/D=\\$dir\\\\\\\\app\"\n    ]\n  },\n  \"link\": \"\\$env:APPDATA\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\",\n  \"uninstall\": {\n    \"uninstaller\": \"app\\\\\\\\Uninstall ${2:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}.exe\",\n    \"argument\": \"/S\",\n    \"stop_process\": true,\n    \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${3:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\"\n  }\n}"
+          "markdownDescription": "Electron Builder（NSIS）应用模板：当前用户静默安装到 `$dir\\\\app`，配对 Link、`app\\\\Uninstall App.exe` 卸载器、LOCALAPPDATA 清理；请按实际应用名修改占位符",
+          "bodyText": "{\n  \"install\": {\n    \"method\": \"app\"\n  },\n  \"link\": \"\\$env:APPDATA\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\",\n  \"uninstall\": {\n    \"uninstaller\": \"app\\\\\\\\Uninstall ${2:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}.exe\",\n    \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${3:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\"\n  }\n}"
         },
         {
           "label": "Tauri 应用",
-          "markdownDescription": "Tauri（NSIS）应用模板：当前用户静默安装到 `$dir\\\\app`，配对 Link、`app\\\\uninstall.exe` 卸载器、LOCALAPPDATA 清理和停止进程；请将 `com.vendor.app` 替换为应用标识符",
-          "bodyText": "{\n  \"install\": {\n    \"method\": \"app\",\n    \"argument\": [\n      \"/S\",\n      \"/CurrentUser\",\n      \"/D=\\$dir\\\\\\\\app\"\n    ]\n  },\n  \"link\": \"\\$env:APPDATA\\\\\\\\${1:com.vendor.app}\",\n  \"uninstall\": {\n    \"uninstaller\": \"app\\\\\\\\uninstall.exe\",\n    \"argument\": \"/S\",\n    \"stop_process\": true,\n    \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${1:com.vendor.app}\"\n  }\n}"
+          "markdownDescription": "Tauri（NSIS）应用模板：当前用户静默安装到 `$dir\\\\app`，配对 Link、`app\\\\uninstall.exe` 卸载器、LOCALAPPDATA 清理；请将 `com.vendor.app` 替换为应用标识符",
+          "bodyText": "{\n  \"install\": {\n    \"method\": \"app\"\n  },\n  \"link\": \"\\$env:APPDATA\\\\\\\\${1:com.vendor.app}\",\n  \"uninstall\": {\n    \"uninstaller\": \"app\\\\\\\\uninstall.exe\",\n    \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${1:com.vendor.app}\"\n  }\n}"
         },
         {
-          "label": "通用 exe 安装器 + Link + 卸载器 + 清理数据 + 停止进程",
-          "markdownDescription": "适用于静默安装的通用 exe 安装器（`method: app`），配对 Link、`app\\\\uninstall.exe` 卸载器、LOCALAPPDATA 清理和停止进程；Electron / Tauri 应用请优先选择对应模板",
-          "bodyText": "{\n  \"install\": {\n    \"method\": \"app\",\n    \"argument\": [\n      \"/S\",\n      \"/CurrentUser\",\n      \"/D=\\$dir\\\\\\\\app\"\n    ]\n  },\n  \"link\": \"\\$env:APPDATA\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\",\n  \"uninstall\": {\n    \"uninstaller\": \"app\\\\\\\\${2:uninstall.exe}\",\n    \"argument\": \"/S\",\n    \"stop_process\": true,\n    \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${3:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\"\n  }\n}"
+          "label": "通用 exe 安装器 + Link + 卸载器 + 清理数据",
+          "markdownDescription": "适用于静默安装的通用 exe 安装器（`method: app`），配对 Link、`app\\\\uninstall.exe` 卸载器、LOCALAPPDATA 清理；Electron / Tauri 应用请优先选择对应模板",
+          "bodyText": "{\n  \"install\": {\n    \"method\": \"app\"\n  },\n  \"link\": \"\\$env:APPDATA\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\",\n  \"uninstall\": {\n    \"uninstaller\": \"app\\\\\\\\${2:uninstall.exe}\",\n    \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${3:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\"\n  }\n}"
         },
         {
-          "label": "Inno Setup 应用 + Link + 卸载参数 + 清理数据 + 停止进程",
-          "markdownDescription": "Inno Setup 静默安装（常见于 Flutter、Rust、Qt 等桌面应用），使用常见参数（安装/卸载日志自动启用），配对 Link、卸载参数、LOCALAPPDATA 清理和停止进程",
-          "bodyText": "{\n  \"install\": {\n    \"method\": \"inno\",\n    \"argument\": [\n      \"/CurrentUser\",\n      \"/VerySilent\",\n      \"/SuppressMsgBoxes\",\n      \"/NoRestart\",\n      \"/SP-\",\n      \"/Dir=\\\\\"\\$dir\\\\\\\\app\\\\\"\"\n    ]\n  },\n  \"link\": \"\\$env:APPDATA\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\",\n  \"uninstall\": {\n    \"argument\": [\n      \"/VerySilent\",\n      \"/SuppressMsgBoxes\",\n      \"/NoRestart\",\n      \"/Force\"\n    ],\n    \"stop_process\": true,\n    \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${2:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\"\n  }\n}"
+          "label": "Inno Setup 应用 + Link + 清理数据",
+          "markdownDescription": "Inno Setup 静默安装（默认参数含 `/CurrentUser`，安装/卸载日志自动启用），配对 Link、LOCALAPPDATA 清理",
+          "bodyText": "{\n  \"install\": {\n    \"method\": \"inno\"\n  },\n  \"link\": \"\\$env:APPDATA\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\",\n  \"uninstall\": {\n    \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${2:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\"\n  }\n}"
         },
         {
-          "label": "MSI 安装包 + 管理员 + 外部位置 + Link + 清理数据 + 停止进程",
-          "markdownDescription": "MSI 安装器，需要管理员权限并安装到 Program Files 等外部位置，配对 Link、常见 MSI 卸载参数、LOCALAPPDATA 清理和停止进程（安装/卸载日志自动启用）",
-          "bodyText": "{\n  \"admin\": true,\n  \"location\": \"\\$env:PROGRAMFILES\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\",\n  \"install\": {\n    \"method\": \"msi\",\n    \"argument\": [\n      \"/quiet\",\n      \"/norestart\"\n    ]\n  },\n  \"link\": \"\\$env:APPDATA\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\",\n  \"uninstall\": {\n    \"argument\": [\n      \"/quiet\",\n      \"/norestart\"\n    ],\n    \"stop_process\": true,\n    \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${2:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\"\n  }\n}"
+          "label": "MSI 安装包 + 管理员 + 外部位置 + Link + 清理数据",
+          "markdownDescription": "MSI 安装器，需要管理员权限并安装到 Program Files 等外部位置，配对 Link、LOCALAPPDATA 清理（安装/卸载日志自动启用）",
+          "bodyText": "{\n  \"admin\": true,\n  \"location\": \"\\$env:PROGRAMFILES\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\",\n  \"install\": {\n    \"method\": \"msi\"\n  },\n  \"link\": \"\\$env:APPDATA\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\",\n  \"uninstall\": {\n    \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${2:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\"\n  }\n}"
         },
         {
           "label": "字体安装",
@@ -5728,11 +5761,105 @@
           "bodyText": "{\n  \"install\": {\n    \"method\": \"font\"\n  }\n}"
         },
         {
-          "label": "压缩包 + Link + 清理数据 + 停止进程",
-          "markdownDescription": "适用于无安装器的压缩包（解压即用）：只声明 Link、卸载时停止进程和清理 LOCALAPPDATA 临时数据；请按实际应用名修改占位符",
-          "bodyText": "{\n  \"link\": \"\\$env:APPDATA\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\",\n  \"uninstall\": {\n    \"stop_process\": true,\n    \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\"\n  }\n}"
+          "label": "压缩包 + Link + 清理数据",
+          "markdownDescription": "适用于无安装器的压缩包（解压即用）：只声明 Link、卸载时清理 LOCALAPPDATA 临时数据；请按实际应用名修改占位符",
+          "bodyText": "{\n  \"link\": \"\\$env:APPDATA\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\",\n  \"uninstall\": {\n    \"cleanup\": \"\\$env:LOCALAPPDATA\\\\\\\\${1:${TM_FILENAME_BASE/^[^.]*\\.([^.]+).*/$1/}}\"\n  }\n}"
         }
       ]
+    },
+    "install_argument_object": {
+      "type": "object",
+      "title": "安装参数修饰符",
+      "markdownDescription": "在默认静默参数之上声明修饰符（`scope` 和/或 `append`，至少一个）。\n\n- `scope`：仅 `machine`，不追加 `/CurrentUser`（使用安装器默认作用域）；省略默认用户作用域\n- `append`：追加额外参数，可写字符串（单段片段）或数组（多段片段）\n- 数组形式表示完全自定义参数，与此对象互斥",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "scope": {
+          "title": "安装作用域",
+          "markdownDescription": "`machine`：不追加 `/CurrentUser`，使用安装器默认作用域。省略时为用户作用域（`app` / `inno` 追加 `/CurrentUser`）。",
+          "enum": [
+            "machine"
+          ]
+        },
+        "append": {
+          "title": "追加参数",
+          "markdownDescription": "在默认静默参数之上追加的额外参数，位于日志参数之后、目录参数之前。字符串表示单段片段，数组表示多段片段。",
+          "oneOf": [
+            {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/str_no_all_space"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/definitions/install_argument"
+              },
+              "allOf": [
+                {
+                  "$ref": "#/definitions/use_string_if_single"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "scope"
+          ]
+        },
+        {
+          "required": [
+            "append"
+          ]
+        }
+      ]
+    },
+    "uninstall_argument_object": {
+      "type": "object",
+      "title": "卸载参数修饰符",
+      "markdownDescription": "在默认静默卸载参数之上追加参数：`{ \"append\": ... }`。",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "required": [
+        "append"
+      ],
+      "properties": {
+        "append": {
+          "title": "追加参数",
+          "markdownDescription": "在默认静默卸载参数之上追加的额外参数。字符串表示单段片段，数组表示多段片段。",
+          "oneOf": [
+            {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/str_no_all_space"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/definitions/uninstall_argument"
+              },
+              "allOf": [
+                {
+                  "$ref": "#/definitions/use_string_if_single"
+                }
+              ]
+            }
+          ]
+        }
+      }
     },
     "install_argument": {
       "type": "string",
@@ -5841,7 +5968,7 @@
         },
         {
           "const": "/Force",
-          "markdownDescription": "Inno Setup：强制卸载"
+          "markdownDescription": "Inno Setup：强制卸载（非官方参数，标准卸载器会忽略）"
         },
         {
           "const": "/SP-",

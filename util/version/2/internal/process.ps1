@@ -3,14 +3,17 @@ function Get-AbyssStopProcessSpec {
         $Value,
         [object[]]$KnownFolders
     )
+    # 省略 = 默认开启（自动检测）；false = 显式关闭；字符串 / 数组 = 在自动检测之上追加
     $spec = @{
-        Enabled = $false
+        Enabled = $true
         Paths   = @()
         Names   = @()
     }
-    if ($null -eq $Value -or $Value -eq $false) { return $spec }
-    $spec.Enabled = $true
-    if ($Value -eq $true) { return $spec }
+    if ($null -eq $Value) { return $spec }
+    if ($Value -is [bool]) {
+        if (!$Value) { $spec.Enabled = $false }
+        return $spec
+    }
 
     foreach ($item in (Get-AbyssStringArray -Value $Value)) {
         if ([string]::IsNullOrWhiteSpace($item)) { continue }
@@ -71,14 +74,21 @@ function Stop-AbyssProcess {
         [bool]$Global,
         [object[]]$KnownFolders,
         [string]$UninstallActionLevel = '123',
-        [int]$TimeoutMs = 5000
+        [int]$TimeoutMs = 5000,
+        [string]$Cmd = 'uninstall'
     )
+    if (!$Cmd) { $Cmd = 'uninstall' }
+    # manual 表示用户自己手动卸载：scoop uninstall 时不自动停止进程（update 仍会自动停止）
+    $manual = Get-AbyssField -Manifest $Manifest -Path 'abyss.uninstall.manual'
+    if ($Cmd -eq 'uninstall' -and $null -ne $manual -and $manual -ne $false) { return }
+
     $raw = Get-AbyssField -Manifest $Manifest -Path 'abyss.uninstall.stop_process'
     $spec = Get-AbyssStopProcessSpec -Value $raw -KnownFolders $KnownFolders
     if (!$spec.Enabled) { return }
 
     if ($UninstallActionLevel -and !([string]$UninstallActionLevel).Contains('1')) { return }
     $method = Get-AbyssInstallMethod -Manifest $Manifest
+    if ($method -eq 'font') { return }
     if ($method -eq 'msix' -and @($spec.Paths).Count -eq 0 -and @($spec.Names).Count -eq 0) { return }
 
     $paths = @(Get-AbyssStopProcessPaths -Manifest $Manifest -Dir $Dir -StatePath $StatePath -KnownFolders $KnownFolders -ExtraPaths $spec.Paths)
@@ -91,7 +101,9 @@ function Stop-AbyssProcess {
             try { $procPath = $proc.Path } catch { $procPath = $null }
             if ($procPath) {
                 foreach ($dirPath in $paths) {
-                    if ($procPath.StartsWith($dirPath + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $prefix = $dirPath.TrimEnd('\', '/')
+                    if ([string]::Equals($procPath, $prefix, [System.StringComparison]::OrdinalIgnoreCase) -or
+                        $procPath.StartsWith($prefix + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
                         $matched += $proc
                         break
                     }
@@ -107,7 +119,31 @@ function Stop-AbyssProcess {
     }
 
     $matched = @(& $getMatched)
+    $elapsed = 0
+    $interval = 100
+    # 优雅关闭优先：对带主窗口的进程请求关闭并等待，再强制结束剩余进程
+    $gracefulCount = 0
     foreach ($proc in $matched) {
+        try {
+            if ($proc.MainWindowHandle -ne 0 -and $proc.CloseMainWindow()) {
+                Microsoft.PowerShell.Utility\Write-Host (Get-AbyssMessage -Name 'process.closing' -Arguments @{ name = $proc.Name; pid = $proc.Id })
+                $gracefulCount++
+            }
+        }
+        catch { }
+    }
+    if ($gracefulCount -gt 0) {
+        $gracefulMs = [Math]::Min(2000, $TimeoutMs)
+        while ($elapsed -lt $gracefulMs) {
+            $remaining = @(& $getMatched)
+            if ($remaining.Count -eq 0) { return }
+            Start-Sleep -Milliseconds $interval
+            $elapsed += $interval
+        }
+    }
+
+    $remaining = @(& $getMatched)
+    foreach ($proc in $remaining) {
         try {
             Microsoft.PowerShell.Utility\Write-Host (Get-AbyssMessage -Name 'process.stopping' -Arguments @{ name = $proc.Name; pid = $proc.Id })
             Stop-Process -Id $proc.Id -Force -ErrorAction Stop
@@ -115,8 +151,6 @@ function Stop-AbyssProcess {
         catch { }
     }
 
-    $elapsed = 0
-    $interval = 100
     while ($elapsed -lt $TimeoutMs) {
         $remaining = @(& $getMatched)
         if ($remaining.Count -eq 0) { return }

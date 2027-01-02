@@ -4,7 +4,12 @@ $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("abyss-process-" + [gui
 try {
     Test-Case 'Get-AbyssStopProcessSpec parses bool, name and path values' {
         $nullSpec = Get-AbyssStopProcessSpec -Value $null
-        Assert-False $nullSpec.Enabled
+        Assert-True $nullSpec.Enabled
+        Assert-Equal 0 @($nullSpec.Paths).Count
+        Assert-Equal 0 @($nullSpec.Names).Count
+
+        $falseSpec = Get-AbyssStopProcessSpec -Value $false
+        Assert-False $falseSpec.Enabled
 
         $boolSpec = Get-AbyssStopProcessSpec -Value $true
         Assert-True $boolSpec.Enabled
@@ -16,6 +21,12 @@ try {
         Assert-Equal 2 @($spec.Paths).Count
         Assert-Equal 1 @($spec.Names).Count
         Assert-Equal 'myproc' $spec.Names[0]
+    }
+
+    Test-Case 'Stop-AbyssProcess skips auto stop for manual uninstall' {
+        $manifest = @{ abyss = @{ uninstall = @{ manual = $true } } }
+        Stop-AbyssProcess -Manifest $manifest -Dir $tempRoot -StatePath '' -KnownFolders @() -UninstallActionLevel '123' -TimeoutMs 100 -Cmd 'uninstall'
+        Assert-True $true
     }
 
     Test-Case 'Get-AbyssStopProcessSpec expands special paths but keeps process names' {

@@ -468,6 +468,67 @@ try {
         Assert-True $threw 'Update deny should throw'
     }
 
+    Test-Case 'Start-AbyssUninstall rejects update early when new bucket manifest is pending/deprecated/renamed/denied' {
+        $caseRoot = Join-Path $tempRoot 'update-lookahead'
+        $dir = Join-Path $caseRoot 'current'
+        [void][System.IO.Directory]::CreateDirectory($dir)
+        $bucketRoot = Join-Path $caseRoot 'bucket'
+        $oldManifest = @{
+            version = '1.0.0'
+            abyss   = @{}
+        }
+
+        $writeNew = {
+            param([string]$App, $Object)
+            $publisher = ($App -split '\.', 2)[0]
+            $letter = $publisher.Substring(0, 1).ToLowerInvariant()
+            $path = [System.IO.Path]::Combine($bucketRoot, $letter, $publisher, "$App.json")
+            [void][System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($path))
+            Write-AbyssJsonFile -Path $path -Object $Object
+        }
+
+        $assertThrows = {
+            param([string]$App, [string]$ExpectedName, [hashtable]$MessageArgs)
+            $threw = $false
+            try {
+                Start-AbyssUninstall -Manifest $oldManifest -Dir $dir -PersistDir (Join-Path $caseRoot 'persist') -App $App -Cmd 'update' -BucketRoot $bucketRoot
+            }
+            catch {
+                $threw = $true
+                $expectedMessage = Get-AbyssMessage -Name $ExpectedName -Arguments $MessageArgs
+                Assert-True ($_.Exception.Message.Contains($expectedMessage)) "Expected message for $App"
+            }
+            Assert-True $threw "Update should be rejected early for $App"
+        }
+
+        & $writeNew 'Vendor.Pending' @{ version = 'pending'; abyss = @{} }
+        & $assertThrows 'Vendor.Pending' 'update.denied' @{ app = 'Vendor.Pending' }
+
+        & $writeNew 'Vendor.Deprecated' @{ version = 'deprecated'; abyss = @{ deprecated = @{ new = 'Vendor.Next' } } }
+        & $assertThrows 'Vendor.Deprecated' 'manifest.deprecated.new' @{ app = 'Vendor.Deprecated'; target = 'Vendor.Next' }
+
+        & $writeNew 'Vendor.Next' @{ version = '2.0.0'; abyss = @{} }
+        & $writeNew 'Vendor.Renamed' @{ version = 'renamed'; abyss = @{ renamed = @{ new = 'Vendor.Next'; old = 'Vendor.Renamed' } } }
+        & $assertThrows 'Vendor.Renamed' 'manifest.renamed' @{ app = 'Vendor.Renamed'; target = 'Vendor.Next' }
+
+        & $writeNew 'Vendor.Denied' @{ version = '2.0.0'; abyss = @{ update = @{ deny = $true } } }
+        & $assertThrows 'Vendor.Denied' 'update.denied' @{ app = 'Vendor.Denied' }
+
+        $archManifest = @{
+            version      = '2.0.0'
+            architecture = @{ arm64 = @{ url = 'https://www.rfc-editor.org/rfc/rfc2606.txt'; hash = 'b6869c8984701701bc2e6973b6ffc750d497f845cc1a65a106e9301590a13ab0' } }
+            abyss        = @{}
+        }
+        $archThrew = $false
+        try {
+            Assert-AbyssManifestUpdateAllowed -Manifest $archManifest -App 'Vendor.Arch' -BucketRoot $bucketRoot -Architecture 'arm64'
+        }
+        catch {
+            $archThrew = $true
+        }
+        Assert-True $archThrew 'Architecture pending should be rejected'
+    }
+
     Test-Case 'Start-AbyssUninstall prefers the uninstaller path recorded in state' {
         $caseRoot = Join-Path $tempRoot 'uninstaller-state'
         $dir = Join-Path $caseRoot 'current'
@@ -679,6 +740,113 @@ try {
 
         Assert-True ([System.IO.File]::Exists((Join-Path $dir 'app\scripts\a.ps1'))) 'First file should use first extract_to'
         Assert-True ([System.IO.File]::Exists((Join-Path $dir 'app\bin\b.bat'))) 'Second file should use second extract_to'
+    }
+    Test-Case 'Expand-AbyssSpecialPath expands $location from the Location parameter' {
+        $oldLocation = $env:ABYSS_TEST_LOCATION
+        try {
+            $env:ABYSS_TEST_LOCATION = 'C:\abyss-location'
+            $p = Expand-AbyssSpecialPath -Path '$location\bin' -KnownFolders @() -Location '$env:ABYSS_TEST_LOCATION'
+            Assert-Equal 'C:\abyss-location\bin' $p
+        }
+        finally {
+            if ($null -eq $oldLocation) { Remove-Item Env:\ABYSS_TEST_LOCATION -ErrorAction SilentlyContinue }
+            else { $env:ABYSS_TEST_LOCATION = $oldLocation }
+        }
+    }
+
+    Test-Case 'Expand-AbyssDeclaredArguments uses default app install args and location' {
+        $dir = 'C:\abyss-test\apps\Vendor.App\1.0'
+        $manifest = @{ abyss = @{ install = @{ method = 'app' } } }
+        $args1 = @(Expand-AbyssDeclaredArguments -Manifest $manifest -Path 'abyss.install.argument' -Action 'install' -Dir $dir -App 'Vendor.App' -Version '1.0' -PersistDir 'C:\p' -Installer 'C:\setup.exe' -KnownFolders @())
+        Assert-Equal ('/S|/CurrentUser|/D=' + $dir + '\app') ($args1 -join '|')
+
+        $manifestWithLoc = @{ abyss = @{ install = @{ method = 'app' }; location = '$env:PROGRAMFILES\App' } }
+        $args2 = @(Expand-AbyssDeclaredArguments -Manifest $manifestWithLoc -Path 'abyss.install.argument' -Action 'install' -Dir $dir -App 'Vendor.App' -Version '1.0' -PersistDir 'C:\p' -Installer 'C:\setup.exe' -KnownFolders @())
+        Assert-Equal '/S|/CurrentUser' ($args2 -join '|')
+
+        $manifestMachine = @{ abyss = @{ install = @{ method = 'app'; argument = @{ scope = 'machine' } } } }
+        $args3 = @(Expand-AbyssDeclaredArguments -Manifest $manifestMachine -Path 'abyss.install.argument' -Action 'install' -Dir $dir -App 'Vendor.App' -Version '1.0' -PersistDir 'C:\p' -Installer 'C:\setup.exe' -KnownFolders @())
+        Assert-Equal ('/S|/D=' + $dir + '\app') ($args3 -join '|')
+    }
+
+    Test-Case 'Expand-AbyssDeclaredArguments inno defaults keep dir last and add log before it' {
+        $dir = 'C:\abyss-test\apps\Vendor.Inno\1.0'
+        $manifest = @{ abyss = @{ install = @{ method = 'inno' } } }
+        $args = @(Expand-AbyssDeclaredArguments -Manifest $manifest -Path 'abyss.install.argument' -Action 'install' -Dir $dir -App 'Vendor.Inno' -Version '1.0' -PersistDir 'C:\p' -Installer 'C:\setup.exe' -KnownFolders @())
+        Assert-Equal '/SP-' $args[0]
+        Assert-Equal '/CurrentUser' $args[4]
+        Assert-True ([string]$args[5]).StartsWith('/Log="') 'Log arg should come after scope'
+        Assert-Equal ('/Dir="' + $dir + '\app"') $args[6]
+        Assert-Equal 7 $args.Count
+
+        $manifestMachine = @{ abyss = @{ install = @{ method = 'inno'; argument = @{ scope = 'machine' } } } }
+        $args2 = @(Expand-AbyssDeclaredArguments -Manifest $manifestMachine -Path 'abyss.install.argument' -Action 'install' -Dir $dir -App 'Vendor.Inno' -Version '1.0' -PersistDir 'C:\p' -Installer 'C:\setup.exe' -KnownFolders @())
+        Assert-Equal '/SP-' $args2[0]
+        Assert-True ([string]$args2[4]).StartsWith('/Log="') 'Log arg should follow silent args'
+        Assert-Equal ('/Dir="' + $dir + '\app"') $args2[5]
+        Assert-Equal 6 $args2.Count
+    }
+
+    Test-Case 'Expand-AbyssDeclaredArguments msi defaults and append' {
+        $dir = 'C:\abyss-test\apps\Vendor.Msi\1.0'
+        $manifest = @{ abyss = @{ install = @{ method = 'msi' }; uninstall = @{} } }
+        $args = @(Expand-AbyssDeclaredArguments -Manifest $manifest -Path 'abyss.install.argument' -Action 'install' -Dir $dir -App 'Vendor.Msi' -Version '1.0' -PersistDir 'C:\p' -Installer 'C:\setup.msi' -KnownFolders @())
+        Assert-Equal '/quiet' $args[0]
+        Assert-Equal '/norestart' $args[1]
+        Assert-True ([string]$args[2]).StartsWith('/lvx*') 'MSI log should follow defaults'
+
+        $manifestAppend = @{ abyss = @{ install = @{ method = 'app'; argument = @{ append = '/PreventRebootRequired=true' } } } }
+        $args2 = @(Expand-AbyssDeclaredArguments -Manifest $manifestAppend -Path 'abyss.install.argument' -Action 'install' -Dir $dir -App 'Vendor.App' -Version '1.0' -PersistDir 'C:\p' -Installer 'C:\setup.exe' -KnownFolders @())
+        Assert-Equal ('/S|/CurrentUser|/PreventRebootRequired=true|/D=' + $dir + '\app') ($args2 -join '|')
+
+        $manifestMachineAppend = @{ abyss = @{ install = @{ method = 'app'; argument = @{ scope = 'machine'; append = '/PreventRebootRequired=true' } } } }
+        $args3 = @(Expand-AbyssDeclaredArguments -Manifest $manifestMachineAppend -Path 'abyss.install.argument' -Action 'install' -Dir $dir -App 'Vendor.App' -Version '1.0' -PersistDir 'C:\p' -Installer 'C:\setup.exe' -KnownFolders @())
+        Assert-Equal ('/S|/PreventRebootRequired=true|/D=' + $dir + '\app') ($args3 -join '|')
+    }
+
+    Test-Case 'Expand-AbyssDeclaredArguments uninstall defaults and append' {
+        $dir = 'C:\abyss-test\apps\Vendor.App\1.0'
+        $manifest = @{ abyss = @{ install = @{ method = 'app' } } }
+        $args = @(Expand-AbyssDeclaredArguments -Manifest $manifest -Path 'abyss.uninstall.argument' -Action 'uninstall' -Dir $dir -App 'Vendor.App' -Version '1.0' -PersistDir 'C:\p' -Installer $null -KnownFolders @())
+        Assert-Equal '/S' ($args -join '|')
+
+        $manifestAppend = @{ abyss = @{ install = @{ method = 'app' }; uninstall = @{ argument = @{ append = '-removeonly' } } } }
+        $args2 = @(Expand-AbyssDeclaredArguments -Manifest $manifestAppend -Path 'abyss.uninstall.argument' -Action 'uninstall' -Dir $dir -App 'Vendor.App' -Version '1.0' -PersistDir 'C:\p' -Installer $null -KnownFolders @())
+        Assert-Equal '/S|-removeonly' ($args2 -join '|')
+    }
+
+    Test-Case 'Expand-AbyssDeclaredArguments keeps explicit arrays and legacy strings' {
+        $dir = 'C:\abyss-test\apps\Vendor.App\1.0'
+        $manifest = @{ abyss = @{ install = @{ method = 'app'; argument = @('/S', ('/D=' + $dir + '\app')) } } }
+        $args = @(Expand-AbyssDeclaredArguments -Manifest $manifest -Path 'abyss.install.argument' -Action 'install' -Dir $dir -App 'Vendor.App' -Version '1.0' -PersistDir 'C:\p' -Installer 'C:\setup.exe' -KnownFolders @())
+        Assert-Equal ('/S|/D=' + $dir + '\app') ($args -join '|')
+
+        $manifestLegacy = @{ abyss = @{ install = @{ method = 'app'; argument = '--silent' } } }
+        $args2 = @(Expand-AbyssDeclaredArguments -Manifest $manifestLegacy -Path 'abyss.install.argument' -Action 'install' -Dir $dir -App 'Vendor.App' -Version '1.0' -PersistDir 'C:\p' -Installer 'C:\setup.exe' -KnownFolders @())
+        Assert-Equal '--silent' ($args2 -join '|')
+    }
+
+    Test-Case 'Expand-AbyssDeclaredArguments rejects scope for unsupported method or value' {
+        $dir = 'C:\abyss-test\apps\Vendor.Msi\1.0'
+        $manifest = @{ abyss = @{ install = @{ method = 'msi'; argument = @{ scope = 'machine' } } } }
+        $threw = $false
+        try {
+            Expand-AbyssDeclaredArguments -Manifest $manifest -Path 'abyss.install.argument' -Action 'install' -Dir $dir -App 'Vendor.Msi' -Version '1.0' -PersistDir 'C:\p' -Installer 'C:\setup.msi' -KnownFolders @()
+        }
+        catch {
+            $threw = $true
+        }
+        Assert-True $threw 'scope on msi should throw'
+
+        $manifestUser = @{ abyss = @{ install = @{ method = 'app'; argument = @{ scope = 'user' } } } }
+        $threw2 = $false
+        try {
+            Expand-AbyssDeclaredArguments -Manifest $manifestUser -Path 'abyss.install.argument' -Action 'install' -Dir $dir -App 'Vendor.App' -Version '1.0' -PersistDir 'C:\p' -Installer 'C:\setup.exe' -KnownFolders @()
+        }
+        catch {
+            $threw2 = $true
+        }
+        Assert-True $threw2 'scope user should throw'
     }
 }
 finally {
