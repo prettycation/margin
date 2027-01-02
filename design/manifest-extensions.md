@@ -11,6 +11,7 @@
 - Scoop/清单变量保持小写：`$dir`、`$persist_dir`、`$scoopdir`、`$app`、`$version`、`$architecture`、`$bucket`、`$global` 等。
 - 语义为字符串数组的字段统一允许 `string | string[]`，因为 Scoop JSON 归一化会把单元素数组拍平成字符串。util 内部使用 `@(...)` 归一化。
 - Schema 要求单元素使用字符串、多元素使用数组；模板与补全统一按此规则生成，避免同一字段出现两种写法。
+- 唯一例外：`abyss.install.argument` / `abyss.uninstall.argument` 不接受字符串形态，数组形态允许 1 项（表示完全自定义参数）；字符串仅用于兼容已安装的旧清单（按旧格式字面单参数处理）。
 - 清单不写 schema 版本字段；第一版格式即隐式基线。
 - Schema 校验提示统一使用简短中文：占位字段用“请修改…”，缺失/非法/互斥等直接陈述约束，不使用英文整句或模糊指代“它”。
 - 安装目录约定：普通应用内容统一位于 `$dir\app`。Schema 要求 `extract_to` 为 `app` 或 `app\...`、`bin` 路径以 `app\` 开头、`shortcuts` 目标以 `app\` 开头、`persist` 源路径以 `app\` 开头；`abyss.location` 表示外部安装路径，`msix` / `font` 不使用该目录布局。
@@ -110,7 +111,9 @@ Scoop 原生 `persist` 的语义和字段本身是合适的，安装目录内数
     "install": {
         "method": "app",
         "installer": "",
-        "argument": ["/S", "/D=$dir\\app"],
+        "argument": {
+            "scope": "machine"
+        },
         "timeout": 600
     }
 }
@@ -119,16 +122,27 @@ Scoop 原生 `persist` 的语义和字段本身是合适的，安装目录内数
 - `install` 省略 = 普通解压，不执行安装器；不提供显式 `extract` 方法。
 - `method` 枚举：`app` / `inno` / `burn` / `msi` / `msix` / `font`。
 - `installer`：`string`，可选；下载的安装包/安装器路径覆盖，默认使用下载的第一个文件；相对路径按 `$dir` 解析；支持变量展开（如 `$dir`、`$env:*`、`$app`、`$version`）。支持 PowerShell 通配符（`*`、`?`）：未命中精确路径时在 `$dir` 下递归匹配，多匹配时优先最新文件，并以完整路径作为确定性排序依据。`msi` 表示 MSI 文件路径覆盖。
-- `argument`：`string | string[]`，可选；**省略即空参数，不提供隐式默认参数**；原始命令行片段语义，引号由作者负责；支持变量展开（`$dir`、`$HOME`、`$env:*`、`$app`、`$version`、`$location`、`$persist_dir`、`$installer` 等）。
-- 标准日志：`inno` / `msi` / `burn` 自动追加对应日志参数，写入 `$env:TEMP\Scoop_${app}@${version}_install.log`（`inno` 使用 `/Log="..."`，`msi` 使用 `/lvx* "..."`，`burn` 使用 `/log "..."`），日志参数会插入到尾部的 `/D=` / `/Dir=` 之前；`app` 不自动追加日志。若 `argument` 已包含该方法的日志参数，则不再自动追加，允许作者显式覆盖日志路径或行为。
-- `timeout`：`integer`，可选，单位为秒，默认 600。
+- `argument`：`object | string[]`，可选；不接受字符串。
+  - **省略** = 使用该 `method` 的默认静默参数（`app` / `inno` 默认用户作用域，包含 `/CurrentUser`）：
+    - `app`：`/S /CurrentUser`；无 `abyss.location` 时追加 `/D=$dir\app`
+    - `inno`：`/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CurrentUser`；无 `abyss.location` 时追加 `/Dir="$dir\app"`，有 `location` 时追加 `/Dir="$location"`
+    - `msi` / `burn`：`/quiet /norestart`
+  - **对象** = 在默认参数之上声明修饰符（至少一个键）：
+    - `scope`：仅 `machine`（不追加 `/CurrentUser`，使用安装器默认作用域，适用于需要管理员/全机器安装的清单）；省略 = 用户作用域；`msi` / `burn` 不支持
+    - `append`：`string | string[]`，追加额外参数
+  - **数组** = 完全自定义参数（替换默认参数），每个元素是一段原始命令行片段，空格和引号由作者负责；数组允许只有 1 项
+  - 参数顺序由 util 固定：静默参数 → `scope`（`machine` 时移除 `/CurrentUser`）→ 日志参数 → `append` → 目录参数（最后）
+  - 支持变量展开（`$dir`、`$HOME`、`$env:*`、`$app`、`$version`、`$location`、`$persist_dir`、`$installer` 等）
+  - 旧清单中的字符串按旧格式字面单参数处理（仅兼容已安装清单，新 Schema 不允许）
+- 标准日志：`inno` / `msi` / `burn` 自动追加对应日志参数，写入 `$env:TEMP\Scoop_${app}@${version}_install.log`（`inno` 使用 `/Log="..."`，`msi` 使用 `/lvx* "..."`，`burn` 使用 `/log "..."`），日志参数位于静默/`scope` 参数之后、`append` 和目录参数之前；`app` 不自动追加日志。若最终参数已包含该方法的日志参数，则不再自动追加，允许作者显式覆盖日志路径或行为。
+- `timeout`：`integer`，可选，单位为秒，默认 600；通常不需要设置，仅在安装器可能超时（如包很大或需要交互）时调整。
 - `package_family_name`：`string`，仅 `msix` 必填，值为 PackageFamilyName（格式：`<PackageName>_<13 位发布者 ID>`）。
 - `font_type`：`"ttf" | "otf" | "ttc"`，仅 `font` 可选；省略时自动从字体文件识别。
 - 方法行为：
   - `app`：调用 `A-Install-App`；卸载器/参数在 `abyss.uninstall`
   - `inno`：调用 `A-Install-Inno`
   - `burn`：调用 `A-Install-Burn`；卸载时固定调用 `/uninstall`
-  - `msi`：util 固定执行 `msiexec /i "$installer"`，`argument` 只写额外参数；直接下载 `.msi` 时，清单实际 `url` 必须以 `#/dl.msi_` 结尾（例如 `https://xxx.msi#/dl.msi_`），避免 Scoop 将 MSI 当作压缩包解压；`autoupdate` 模板中可省略该后缀，引擎会在 `method: msi` 且 URL 为 `.msi` 或无可识别扩展名时自动补全，显式 `#/...` 写法优先；通过压缩包携带 MSI 并声明 `extract_to` 时不要求该后缀；如果只是把 MSI 当压缩包提取内容，不自动加后缀
+  - `msi`：util 固定执行 `msiexec /i "$installer"`，`argument` 只写额外参数（省略时默认 `/quiet /norestart`，数组替换的也是这部分额外参数）；直接下载 `.msi` 时，清单实际 `url` 必须以 `#/dl.msi_` 结尾（例如 `https://xxx.msi#/dl.msi_`），避免 Scoop 将 MSI 当作压缩包解压；`autoupdate` 模板中可省略该后缀，引擎会在 `method: msi` 且 URL 为 `.msi` 或无可识别扩展名时自动补全，显式 `#/...` 写法优先；通过压缩包携带 MSI 并声明 `extract_to` 时不要求该后缀；如果只是把 MSI 当压缩包提取内容，不自动加后缀
   - `msix`：按 `package_family_name` 安装包
   - `font`：在 `post_install` 阶段注册字体；其余安装动作在 `pre_install` 阶段
 - 复杂清单可以直接在脚本中调用 `A-Install-*` / `A-Uninstall-*`；公开 API 的可选参数可按文档省略并使用默认行为，但能由字段表达的场景优先使用字段声明。
@@ -141,7 +155,9 @@ Scoop 原生 `persist` 的语义和字段本身是合适的，安装目录内数
 "abyss": {
     "uninstall": {
         "uninstaller": "app\\uninstall.exe",
-        "argument": "/S",
+        "argument": {
+            "append": "-removeonly"
+        },
         "timeout": 600,
         "stop_process": true,
         "cleanup": "$env:LOCALAPPDATA\\xxx"
@@ -151,35 +167,42 @@ Scoop 原生 `persist` 的语义和字段本身是合适的，安装目录内数
 
 - `uninstaller`：`string`，可选；卸载器路径；相对路径优先按 `location` 解析，否则按 `$dir` 解析；支持变量展开（如 `$dir`、`$env:*`、`$app`、`$version`）；适用于 `app` / `inno`。支持 PowerShell 通配符（`*`、`?`）：未命中精确路径时在 `location` 或 `$dir` 下递归匹配，多匹配时优先最新文件，并以完整路径作为确定性排序依据；无通配符但精确路径不存在时，也会在 `$dir` 和 `location` 下按文件名递归查找。解析后的绝对路径记录在安装状态中，卸载时优先使用该记录，即使之后 `abyss.location` 发生变化。
 - 安装器同时是卸载器时，直接在 `uninstall.uninstaller` 写同一路径（可使用 `$dir`，如 `"$dir\\PawnIO_setup.exe"`）；util 解析到相同路径时保留安装文件。
-- `argument`：`string | string[]`；省略即空参数；无隐式默认参数；原始命令行片段语义，引号由作者负责；支持变量展开。
-- 标准日志：`inno` / `msi` / `burn` 卸载时自动追加对应日志参数，写入 `$env:TEMP\Scoop_${app}@${version}_uninstall.log`；`app` 不自动追加。若 `argument` 已包含该方法的日志参数，则不再自动追加，允许作者显式覆盖。
-- `timeout`：`integer`，可选，单位为秒，默认 600。
+- `argument`：`object | string[]`，可选；不接受字符串。
+  - **省略** = 使用该 `method` 的默认静默卸载参数：`app` → `/S`；`inno` → `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`；`msi` / `burn` → `/quiet /norestart`
+  - **对象** = `{ "append": ... }`，在默认参数之上追加额外参数（`string | string[]`）
+  - **数组** = 完全自定义参数（替换默认参数），每个元素是一段原始命令行片段，空格和引号由作者负责；数组允许只有 1 项
+  - 参数顺序由 util 固定：静默参数 → 日志参数 → `append`
+  - 支持变量展开；旧清单中的字符串按旧格式字面单参数处理（仅兼容已安装清单）
+- 标准日志：`inno` / `msi` / `burn` 卸载时自动追加对应日志参数，写入 `$env:TEMP\Scoop_${app}@${version}_uninstall.log`；`app` 不自动追加。若最终参数已包含该方法的日志参数，则不再自动追加，允许作者显式覆盖。
+- `timeout`：`integer`，可选，单位为秒，默认 600；通常不需要设置，仅在卸载器可能超时（如包很大或需要交互）时调整。
 - 方法对应关系：
   - `app`：使用 `uninstaller`；没有则通过 `manual` 或脚本兜底
   - `inno`：未指定 `uninstaller` 时自动查找 `unins*.exe`
-  - `burn`：util 固定 `/uninstall`，`argument` 写额外参数
-  - `msi`：util 固定 `msiexec /x "$ProductCode"`，`argument` 写额外参数
+  - `burn`：util 固定 `/uninstall`，`argument` 写额外参数（默认 `/quiet /norestart`）
+  - `msi`：util 固定 `msiexec /x "$ProductCode"`，`argument` 写额外参数（默认 `/quiet /norestart`）
   - `msix` / `font`：自动卸载，不需要 `uninstaller` / `argument` / `timeout`
   - 无 `install`：默认直接删除目录，除非 `manual`
-- `stop_process`：`true | string | string[]`
-  - `true`：自动检测安装目录、`location`、环境变量路径下的进程
-  - 字符串/数组：额外进程名或绝对路径；绝对路径支持 `$env:*` 等变量展开
-  - 省略即不执行；受 `abgox-abyss-app-uninstall-action` 配置位控制
-  - `msix` 没有额外参数时自动跳过
+- `stop_process`：`false | true | string | string[]`
+  - 省略：默认自动停止进程（可执行文件位于安装目录、`location`、已记录的环境变量 PATH 路径下）；先尝试优雅关闭（`CloseMainWindow()`，最多等待约 2 秒），再强制结束剩余进程
+  - `false`：显式关闭
+  - `true`：与省略等价（显式写法）
+  - 字符串/数组：在自动检测之上追加进程名或绝对路径；绝对路径可指向目录或可执行文件（支持 `$env:*` 等变量展开）；进程名按全系统匹配，优先写路径
+  - 受 `abgox-abyss-app-uninstall-action` 配置位 `1` 控制；`font` 自动跳过；`msix` 没有额外参数时自动跳过
+  - 与 `manual` 互斥；声明 `manual` 时 `scoop uninstall` 跳过自动停止进程，`scoop update` 仍自动停止
   - 声明后不能在卸载脚本中显式调用 `A-Stop-Process`
 - `manual`：`true | string | string[]`
   - `true`：默认检查 `location`（有）否则 `$dir\\app`
   - 字符串/数组：相对 `$dir` 的检查路径
   - 设置后覆盖安装方式的自动卸载器（例如 `msi + manual`）
   - 只在 `scoop uninstall` 生效，不在 `update` 生效
-  - 与 `uninstaller` / `argument` / `timeout` 互斥
+  - 与 `uninstaller` / `argument` / `timeout` / `stop_process` 互斥
   - 声明后不能在脚本中显式调用 `A-Uninstall-*`
 - `cleanup`：`string | string[]`
   - 卸载时清理的临时数据路径；更新时忽略
   - 受 `abgox-abyss-app-uninstall-action` 中的 `3` 与 `--purge` 控制
-  - 允许的根目录：`$HOME`、`$env:APPDATA`、`$env:LOCALAPPDATA`、`$env:PROGRAMDATA`、`$env:PROGRAMFILES`、`${env:PROGRAMFILES(X86)}`；其他自定义根目录走脚本兜底
+  - 允许的根目录：`$HOME`、`$location`、`$env:APPDATA`、`$env:LOCALAPPDATA`、`$env:PROGRAMDATA`、`$env:PROGRAMFILES`、`${env:PROGRAMFILES(X86)}`；其他自定义根目录走脚本兜底
   - 删除前检查其他已安装应用仍使用的 Link 路径、Link 目标和 `cleanup` 声明；命中引用时跳过该路径并输出警告，`--purge` 不绕过该保护
-  - `location` 目录不自动清理
+  - `location` 目录不自动清理；需要清理外部安装目录时可在 `cleanup` 中使用 `$location` 显式声明
 
 ## `abyss.update`
 
@@ -192,7 +215,7 @@ Scoop 原生 `persist` 的语义和字段本身是合适的，安装目录内数
 }
 ```
 
-- `deny`：`boolean`，只允许 `true`；省略即 false；更新时在 `pre_uninstall` 阶段拒绝并给出提示；声明后不能在脚本中显式调用 `A-Deny-Update`。
+- `deny`：`boolean`，只允许 `true`；省略即 false；更新时在 `pre_uninstall` 阶段拒绝并给出提示；声明后不能在脚本中显式调用 `A-Deny-Update`。更新时旧清单的 `pre_uninstall` 会提前读取 bucket 中的新清单，若新清单声明 `deny`（或为 `pending` / `deprecated` / `renamed` / 架构 pending）会直接拒绝，避免旧卸载器已经执行。
 - `hold`：`boolean`，只允许 `true`；省略即 false；安装后在安装记录中写入 `hold: true`。
   - Scoop 在 `post_install` 之后才写入安装记录，因此等待记录文件生成后直接合并写入 `hold: true`（`scoop-install.json`），保留原文件 `LastWriteTimeUtc`。
   - 直接操作安装记录，不调用 `scoop hold` 子命令；`$dir` 指向当前安装目录，global 安装同样适用。
@@ -220,14 +243,15 @@ Scoop 原生 `persist` 的语义和字段本身是合适的，安装目录内数
 - 类型：`Record<string, { value: string; owner: string[] }>`。
 - `owner` 显式列出所有持有者，包含当前清单自身；`minItems: 2`、去重、元素为清单名。
   - 包含自身可降低卸载逻辑复杂度，兼容单元素数组拍平，便于同族清单复制。
-- `value` 支持变量展开，也可为纯值（如 `"1"`）；非空字符串。
+  - `script/check/check-bucket.ps1` 校验 owner 对称：A 的 owner 列了 B 时，B 必须声明同名共享变量且 owner 包含 A。
+- `value` 支持变量展开（含 `$location`），也可为纯值（如 `"1"`）；非空字符串。
 - 变量名非空，不含空白或 `=`。
 - 安装时设置环境变量（user/global 按 `-g`）和当前进程变量；卸载时若仍有其他 owner 安装则保留，否则移除。
 
 ### `abyss.env.path`
 
 - 类型：`string | string[]`。
-- 支持变量展开（`$HOME`、`$env:*`、`$dir`、`$persist_dir`、`$scoopdir`、`$app`、`$version` 等）；不强制必须包含变量；展开后必须是绝对路径。
+- 支持变量展开（`$HOME`、`$env:*`、`$dir`、`$persist_dir`、`$scoopdir`、`$location`、`$app`、`$version` 等）；不强制必须包含变量；展开后必须是绝对路径。
 - 禁止尾部反斜杠、`..`、空路径段；去重、非空。
 - 所有权语义：安装时仅记录原本不在 PATH 中、由本次安装新增的路径；卸载时只移除自己新增的路径。
 - 通用默认路径不随卸载移除：`$HOME\\.local\\bin`、`$env:APPDATA\\local\\bin`、`$env:LOCALAPPDATA\\bin`、`$env:LOCALAPPDATA\\Microsoft\\WindowsApps`。
@@ -355,7 +379,8 @@ Scoop 原生 `persist` 的语义和字段本身是合适的，安装目录内数
 - 正常版本清单如果仍保留占位 URL/hash，Schema 会像未修改的 `description` / `license` 一样给出“请修改下载地址 / 请修改哈希值”提示；`nightly` 的占位 URL 同样提示修改，占位 hash 保持合法。
 - 占位判断同时覆盖顶层 `url` / `hash` 和 `architecture` 内各架构的 `url` / `hash`，数组形式也会逐项检查。
 - 模板中的 `homepage` 使用 `https://www.rfc-editor.org` 作为占位域名，保留该值会提示“请修改主页”；`autoupdate` 的占位 URL 与下载占位链接一致，保留该值会提示“请修改自动更新地址”，检查范围覆盖 `autoupdate.url` 与 `autoupdate.architecture.*.url`。
-- 状态判定在 `A-Start-Install` / `A-Start-Uninstall` 中检查 `version`。
+- 状态判定在 `A-Start-Install` / `A-Start-Uninstall` 中检查 `version`；更新时旧清单的 `pre_uninstall` 会提前读取 bucket 中的新清单并执行同样的检查，若新清单不可更新则直接拒绝，避免旧卸载器执行后才在新 `pre_install` 失败。
+- 旧 `pending` → 新数字版本：Scoop 不判定为 outdated，需要 `scoop update -f`；`virtual` 转为正式版本同理。
 
 ## `extra/` 约定
 

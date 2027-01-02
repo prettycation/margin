@@ -195,12 +195,19 @@ function Get-AbyssKnownFolderEntries {
 function Expand-AbyssSpecialPath {
     param(
         [string]$Path,
-        [object[]]$KnownFolders
+        [object[]]$KnownFolders,
+        [string]$Location = ''
     )
 
     if ($null -eq $Path) {
         return ''
     }
+
+    $resolvedLocation = ''
+    if ($Location) {
+        $resolvedLocation = Expand-AbyssSpecialPath -Path $Location -KnownFolders $KnownFolders
+    }
+    $location = $resolvedLocation
 
     $result = $ExecutionContext.InvokeCommand.ExpandString([string]$Path)
 

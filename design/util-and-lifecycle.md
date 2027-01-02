@@ -17,6 +17,7 @@
 
 ## 变量作用域约定
 
+- 兼容标记：v2 中仅用于兼容旧清单格式或旧数据布局的代码，在分支前统一加 `# [compat]` 注释，写明兼容原因与移除条件（不绑定具体版本号）；每次新增 util 主版本时检索 `[compat]`（如 `rg '\[compat\]' util/version/2`）逐项评估是否仍需要。当前标记位置：旧清单 `argument` 字符串形态（`lifecycle.ps1`）、Scoop 原生 persist 旧数据迁移（`link.ps1` 的 `Restore-AbyssLegacyPersistToLink` 与 `LegacyPersistPath`）
 - 所有 abyss 在 hook 作用域中定义的变量统一使用 `__abgox_abyss` 前缀，避免污染外部流程或与用户/清单/Scoop 变量冲突：
   - 运行时上下文：`$__abgox_abyss`（包含 `isAdmin`、`isDevMode`、`statePath`、`knownFolders`、`uninstallActionLevel`）
   - 入口脚本临时变量：`$__abgox_abyss_util_version`、`$__abgox_abyss_util_state_path` 等
@@ -125,6 +126,7 @@
   5. 删除应用目录
   6. `post_uninstall`
 - 更新阶段：先执行旧版本 `pre_uninstall` / `post_uninstall`，再执行新版本安装流程
+- 更新时旧清单的 `pre_uninstall` 会提前读取 bucket 中的新清单，若新清单为 `pending` / `deprecated` / `renamed` / 架构 pending / `update.deny` 则直接拒绝，避免旧卸载器已经执行后才在新 `pre_install` 失败
 
 对应设计影响：
 
@@ -152,8 +154,8 @@
 
 ## 显式参数原则
 
-- 新 util 不提供隐式默认命令行参数，不根据字段自动增删参数。
-- `install.argument` / `uninstall.argument` 省略即空参数；该传的参数都在清单中显式写。
+- 新 util 非必要不提供隐式默认命令行参数，不根据字段自动增删参数。
+- `install.argument` / `uninstall.argument` 省略即使用该 `method` 的默认静默参数；对象（`scope` / `append`）在默认参数之上修饰，数组完全替换默认参数；其他底层方法（`A-Install-*` / `A-Uninstall-*`）仍必须显式传全部参数。
 - 直接调用 `A-Install-*` / `A-Uninstall-*` 等底层方法时，也必须显式传全部参数。
 - Schema 补全、文档示例、代码片段承担编写便利性，而不是依赖隐式默认值。
 

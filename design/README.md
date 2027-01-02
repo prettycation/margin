@@ -49,7 +49,7 @@ Schema 源结构位于 `schema/src/scoop-manifest.schema.json`，语言文本位
 
 2. **应用安装方案**
    - `abyss.install`：声明安装方式（`app` / `inno` / `burn` / `msi` / `msix` / `font`）
-   - 安装参数全部显式声明，不提供隐式默认参数
+   - 安装参数省略时使用该 `method` 的默认静默参数（`app` / `inno` 默认用户作用域，含 `/CurrentUser`）；对象（`scope: "machine"` / `append`）在默认参数之上修饰，数组完全自定义（替换默认参数）
    - 支持外部安装位置 `abyss.location` 和管理员权限声明 `abyss.admin`
 
 3. **卸载与更新控制**
@@ -95,8 +95,8 @@ Schema 源结构位于 `schema/src/scoop-manifest.schema.json`，语言文本位
 
 - **标准优先**：Scoop 标准字段保持原位，abyss 扩展收拢到 `abyss` 对象。
 - **声明式优先，脚本兜底**：常见动作声明化；无法声明化的应用特有逻辑保留在脚本中，显式调用 `A-*` 方法。
-- **显式优先**：参数、安装器路径、清理路径等在清单中显式声明，不提供隐式默认参数。
+- **显式优先**：安装器路径、清理路径等在清单中显式声明；`argument` 省略即使用该方法默认静默参数（文档写明，`app` / `inno` 默认用户作用域），对象/数组显式覆盖，不依赖未文档化的默认行为。
 - **单一事实来源**：状态由 `version` 保留值表达；清单不写 schema 版本字段。
 - **util 版本兼容**：安装时记录 util 版本，卸载/更新时按记录加载对应 `util/version/N/load.ps1`；切换最新 util 版本前全量迁移清单。
 - **稳定 JSON 格式**：清单统一使用 2 空格缩进、UTF-8 无 BOM，保留数组原样；`string | string[]` 仅用于字段本身允许单值简写的场景。
-- **Schema 说明格式**：`markdownDescription` 使用标准 Markdown，示例统一使用 `### 示例` 与 2 空格 JSON 代码块，参考链接使用 `### 参考`；示例必须完整自洽，涉及安装/卸载时显式写出对应参数，不暗示隐式默认参数。枚举字段提供 `markdownEnumDescriptions`，逐值解释差异。`defaultSnippets` 只保留有代表性的基础模板；只差一两个简单值的变体不重复堆叠，由用户修改模板中的字段值完成。`defaultSnippets` 的 `bodyText` 同样保持 2 空格缩进。
+- **Schema 说明格式**：`markdownDescription` 使用标准 Markdown，示例统一使用 `### 示例` 与 2 空格 JSON 代码块，参考链接使用 `### 参考`；示例必须完整自洽，涉及安装/卸载时体现省略默认参数、对象修饰或数组自定义的实际写法，不暗示未文档化的默认行为。枚举字段提供 `markdownEnumDescriptions`，逐值解释差异。`defaultSnippets` 只保留有代表性的基础模板；只差一两个简单值的变体不重复堆叠，由用户修改模板中的字段值完成。`defaultSnippets` 的 `bodyText` 同样保持 2 空格缩进。

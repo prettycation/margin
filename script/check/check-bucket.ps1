@@ -240,6 +240,35 @@ foreach ($app in $manifestNames) {
             }
             if (!$manifests.ContainsKey($ownerName)) {
                 Add-ValidationError "[env] ${app}: abyss.env.shared.${varName} references missing manifest '$ownerName'"
+                continue
+            }
+            $ownerManifest = $manifests[$ownerName]
+            $ownerAbyss = $ownerManifest['abyss']
+            $ownerShared = $null
+            if ($ownerAbyss -is [System.Collections.IDictionary]) {
+                $ownerEnv = $ownerAbyss['env']
+                if ($ownerEnv -is [System.Collections.IDictionary]) { $ownerShared = $ownerEnv['shared'] }
+            }
+            $ownerCfg = $null
+            if ($ownerShared -is [System.Collections.IDictionary] -and $ownerShared.ContainsKey($varName)) {
+                $ownerCfg = $ownerShared[$varName]
+            }
+            if ($ownerCfg -isnot [System.Collections.IDictionary]) {
+                Add-ValidationError "[env] ${app}: abyss.env.shared.${varName} lists '$ownerName', but '$ownerName' does not declare the same shared variable"
+                continue
+            }
+            $ownerOwnersRaw = $ownerCfg['owner']
+            $ownerListsSelf = $false
+            if ($null -ne $ownerOwnersRaw) {
+                foreach ($ownerItem in @($ownerOwnersRaw)) {
+                    if ([string]::Equals([string]$ownerItem, $app, [System.StringComparison]::OrdinalIgnoreCase)) {
+                        $ownerListsSelf = $true
+                        break
+                    }
+                }
+            }
+            if (!$ownerListsSelf) {
+                Add-ValidationError "[env] ${app}: abyss.env.shared.${varName} lists '$ownerName', but '$ownerName' does not list '$app'"
             }
         }
         if (!$selfFound) {
@@ -538,6 +567,18 @@ if ([System.IO.Directory]::Exists($extraDir)) {
                 Add-ValidationWarning "[extra] $canonicalName/$relativePath is not covered by persist/link and is not referenced by manifest scripts"
             }
         }
+    }
+}
+
+# Redundant stop_process rules: true is equivalent to omitting (default enabled)
+foreach ($app in $manifestNames) {
+    $manifest = $manifests[$app]
+    $abyss = $manifest['abyss']
+    if ($abyss -isnot [System.Collections.IDictionary]) { continue }
+    $uninstall = $abyss['uninstall']
+    if ($uninstall -isnot [System.Collections.IDictionary]) { continue }
+    if ($uninstall.ContainsKey('stop_process') -and $uninstall['stop_process'] -is [bool] -and $uninstall['stop_process']) {
+        Add-ValidationWarning "[uninstall] ${app}: stop_process: true is redundant because process stopping is enabled by default"
     }
 }
 

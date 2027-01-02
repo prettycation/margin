@@ -146,10 +146,126 @@ function Move-AbyssSingleFileExtractTargets {
     }
 }
 
+function Get-AbyssDefaultArgumentParts {
+    param(
+        [string]$Action,
+        [string]$Method,
+        [bool]$HasLocation
+    )
+    $parts = @{
+        Silent = @()
+        Dir    = @()
+    }
+    if (!$Method) { return $parts }
+    $methodLower = $Method.ToLowerInvariant()
+    switch ($Action) {
+        'install' {
+            switch ($methodLower) {
+                'app' {
+                    $parts.Silent = @('/S', '/CurrentUser')
+                    if (!$HasLocation) { $parts.Dir = @('/D=$dir\app') }
+                }
+                'inno' {
+                    $parts.Silent = @('/SP-', '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CurrentUser')
+                    $parts.Dir = if ($HasLocation) { @('/Dir="$location"') } else { @('/Dir="$dir\app"') }
+                }
+                'msi' { $parts.Silent = @('/quiet', '/norestart') }
+                'burn' { $parts.Silent = @('/quiet', '/norestart') }
+            }
+        }
+        'uninstall' {
+            switch ($methodLower) {
+                'app' { $parts.Silent = @('/S') }
+                'inno' { $parts.Silent = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') }
+                'msi' { $parts.Silent = @('/quiet', '/norestart') }
+                'burn' { $parts.Silent = @('/quiet', '/norestart') }
+            }
+        }
+    }
+    return $parts
+}
+
+function Get-AbyssDeclaredArgumentParts {
+    param(
+        [object]$Manifest,
+        [string]$Path,
+        [string]$Action
+    )
+    $method = Get-AbyssInstallMethod -Manifest $Manifest
+    $location = [string](Get-AbyssField -Manifest $Manifest -Path 'abyss.location')
+    $hasLocation = ![string]::IsNullOrWhiteSpace($location)
+    $value = Get-AbyssField -Manifest $Manifest -Path $Path
+    $parts = @{
+        Silent = @()
+        Append = @()
+        Dir    = @()
+        Method = $method
+    }
+
+    if ($null -eq $value) {
+        $defaults = Get-AbyssDefaultArgumentParts -Action $Action -Method $method -HasLocation $hasLocation
+        $parts.Silent = @($defaults.Silent)
+        $parts.Dir = @($defaults.Dir)
+        return $parts
+    }
+
+    if ($value -is [string]) {
+        # [compat] 旧清单格式：argument 为字符串时表示单个字面参数（仅已安装的冻结清单会出现；移除条件：确认不再需要兼容旧安装清单）
+        if ($value -ne '') { $parts.Silent = @($value) }
+        return $parts
+    }
+
+    if ($value -is [System.Collections.IList]) {
+        $parts.Silent = @($value)
+        return $parts
+    }
+
+    # 对象修饰符：scope / append
+    $scope = $null
+    $appendValue = $null
+    if ($value -is [System.Collections.IDictionary]) {
+        if ($value.Contains('scope')) { $scope = $value['scope'] }
+        if ($value.Contains('append')) { $appendValue = $value['append'] }
+    }
+    else {
+        $scopeProp = $value.PSObject.Properties['scope']
+        if ($scopeProp) { $scope = $scopeProp.Value }
+        $appendProp = $value.PSObject.Properties['append']
+        if ($appendProp) { $appendValue = $appendProp.Value }
+    }
+
+    $defaults = Get-AbyssDefaultArgumentParts -Action $Action -Method $method -HasLocation $hasLocation
+    $parts.Silent = @($defaults.Silent)
+    $parts.Dir = @($defaults.Dir)
+
+    if ($null -ne $scope) {
+        $scopeText = [string]$scope
+        if ($scopeText -ne 'machine' -or $method -notin @('app', 'inno')) {
+            $methodName = if ($method) { $method } else { 'unknown' }
+            throw (Get-AbyssMessage -Name 'argument.scopeUnsupported' -Arguments @{ method = $methodName })
+        }
+        # machine：不追加 /CurrentUser，使用安装器默认作用域
+        $parts.Silent = @($parts.Silent | Where-Object { $_ -ne '/CurrentUser' })
+    }
+
+    if ($null -ne $appendValue) {
+        if ($appendValue -is [string]) {
+            if ($appendValue -ne '') { $parts.Append = @($appendValue) }
+        }
+        elseif ($appendValue -is [System.Collections.IList]) {
+            $parts.Append = @($appendValue)
+        }
+    }
+
+    return $parts
+}
+
 function Expand-AbyssDeclaredArguments {
     param(
         [object]$Manifest,
         [string]$Path,
+        [ValidateSet('install', 'uninstall')]
+        [string]$Action,
         [string]$Dir,
         [string]$App,
         [string]$Version,
@@ -157,8 +273,21 @@ function Expand-AbyssDeclaredArguments {
         [string]$Installer,
         [object[]]$KnownFolders
     )
-    $rawArgs = ConvertTo-AbyssArgumentArray (Get-AbyssField -Manifest $Manifest -Path $Path)
+    $parts = Get-AbyssDeclaredArgumentParts -Manifest $Manifest -Path $Path -Action $Action
+    $silentArgs = @($parts.Silent)
+    $appendArgs = @($parts.Append)
+    $dirArgs = @($parts.Dir)
+    $rawArgs = @($silentArgs) + @($appendArgs) + @($dirArgs)
     if ($rawArgs.Count -eq 0) { return @() }
+
+    $method = $parts.Method
+    if ($method -and $method -in @('inno', 'msi', 'burn')) {
+        if (!(Test-AbyssLogArguments -Method $method -ArgumentList $rawArgs)) {
+            $silentArgs = @(Add-AbyssLogArguments -Method $method -Action $Action -ArgumentList $silentArgs -App $App -Version $Version)
+            $rawArgs = @($silentArgs) + @($appendArgs) + @($dirArgs)
+        }
+    }
+
     $location = [string](Get-AbyssField -Manifest $Manifest -Path 'abyss.location')
     return @(Expand-AbyssArgumentList -ArgumentList $rawArgs -Dir $Dir -App $App -Version $Version -PersistDir $PersistDir -Location $location -Installer $Installer -KnownFolders $KnownFolders)
 }
@@ -246,8 +375,7 @@ function Invoke-AbyssInstallMethod {
     $uninstaller = Get-AbyssField -Manifest $Manifest -Path 'abyss.uninstall.uninstaller'
     $installerForArgs = $null
     try { $installerForArgs = Get-AbyssInstallerFile -Dir $Dir -Installer $installer -DefaultFileNames $Fname -KnownFolders $KnownFolders } catch { }
-    $argsArray = Expand-AbyssDeclaredArguments -Manifest $Manifest -Path 'abyss.install.argument' -Dir $Dir -App $App -Version $Version -PersistDir $PersistDir -Installer $installerForArgs -KnownFolders $KnownFolders
-    $argsArray = @(Add-AbyssLogArguments -Method $method -Action 'install' -ArgumentList $argsArray -App $App -Version $Version)
+    $argsArray = Expand-AbyssDeclaredArguments -Manifest $Manifest -Path 'abyss.install.argument' -Action 'install' -Dir $Dir -App $App -Version $Version -PersistDir $PersistDir -Installer $installerForArgs -KnownFolders $KnownFolders
 
     switch ($method) {
         'app' {
@@ -444,6 +572,52 @@ function Complete-AbyssInstall {
     }
 }
 
+function Assert-AbyssManifestUpdateAllowed {
+    param(
+        [object]$Manifest,
+        [string]$App,
+        [string]$BucketRoot,
+        [string]$Architecture
+    )
+    $versionValue = [string](Get-AbyssField -Manifest $Manifest -Path 'version')
+    if ($versionValue -eq 'deprecated') {
+        $deprecatedTarget = [string](Get-AbyssField -Manifest $Manifest -Path 'abyss.deprecated.new')
+        if ($deprecatedTarget) {
+            throw (Get-AbyssMessage -Name 'manifest.deprecated.new' -Arguments @{ app = $App; target = $deprecatedTarget } -DocsPath 'tips/manifest-denied')
+        }
+        throw (Get-AbyssMessage -Name 'update.denied' -Arguments @{ app = $App } -DocsPath 'tips/update-denied')
+    }
+    if ($versionValue -eq 'pending') {
+        throw (Get-AbyssMessage -Name 'update.denied' -Arguments @{ app = $App } -DocsPath 'tips/update-denied')
+    }
+    if ($versionValue -eq 'renamed') {
+        $targetName = $null
+        if ($BucketRoot) {
+            try {
+                $resolved = Resolve-AbyssRenamedTarget -App $App -BucketRoot $BucketRoot
+                $targetName = $resolved.Target
+            }
+            catch {
+                $targetName = [string](Get-AbyssField -Manifest $Manifest -Path 'abyss.renamed.new')
+            }
+        }
+        else {
+            $targetName = [string](Get-AbyssField -Manifest $Manifest -Path 'abyss.renamed.new')
+        }
+        if ($targetName) {
+            throw (Get-AbyssMessage -Name 'manifest.renamed' -Arguments @{ app = $App; target = $targetName } -DocsPath 'tips/manifest-denied')
+        }
+        throw (Get-AbyssMessage -Name 'manifest.renamed.noTarget' -Arguments @{ app = $App } -DocsPath 'tips/manifest-denied')
+    }
+    if ($Architecture -and (Test-AbyssArchitecturePending -Manifest $Manifest -Architecture $Architecture)) {
+        throw (Get-AbyssArchitecturePendingMessage -Manifest $Manifest -App $App -Architecture $Architecture -BucketRoot $BucketRoot)
+    }
+    $denyUpdate = Get-AbyssField -Manifest $Manifest -Path 'abyss.update.deny'
+    if ($denyUpdate -eq $true) {
+        throw (Get-AbyssMessage -Name 'update.denied' -Arguments @{ app = $App } -DocsPath 'tips/update-denied')
+    }
+}
+
 function Start-AbyssUninstall {
     param(
         [Parameter(Mandatory = $true)]
@@ -467,45 +641,22 @@ function Start-AbyssUninstall {
     )
     if (!$StatePath) { $StatePath = Get-AbyssStatePath -Dir $Dir }
     if (!$Version) { $Version = [string](Get-AbyssField -Manifest $Manifest -Path 'version') }
-    $versionValue = [string](Get-AbyssField -Manifest $Manifest -Path 'version')
 
     if ($Cmd -eq 'update') {
-        if ($versionValue -eq 'deprecated') {
-            $deprecatedTarget = [string](Get-AbyssField -Manifest $Manifest -Path 'abyss.deprecated.new')
-            if ($deprecatedTarget) {
-                throw (Get-AbyssMessage -Name 'manifest.deprecated.new' -Arguments @{ app = $App; target = $deprecatedTarget } -DocsPath 'tips/manifest-denied')
-            }
-            throw (Get-AbyssMessage -Name 'update.denied' -Arguments @{ app = $App } -DocsPath 'tips/update-denied')
-        }
-        if ($versionValue -eq 'pending') {
-            throw (Get-AbyssMessage -Name 'update.denied' -Arguments @{ app = $App } -DocsPath 'tips/update-denied')
-        }
-        if ($versionValue -eq 'renamed') {
-            $targetName = $null
-            if ($BucketRoot) {
-                try {
-                    $resolved = Resolve-AbyssRenamedTarget -App $App -BucketRoot $BucketRoot
-                    $targetName = $resolved.Target
-                }
-                catch {
-                    $targetName = [string](Get-AbyssField -Manifest $Manifest -Path 'abyss.renamed.new')
-                }
-            }
-            else {
-                $targetName = [string](Get-AbyssField -Manifest $Manifest -Path 'abyss.renamed.new')
-            }
-            if ($targetName) {
-                throw (Get-AbyssMessage -Name 'manifest.renamed' -Arguments @{ app = $App; target = $targetName } -DocsPath 'tips/manifest-denied')
-            }
-            throw (Get-AbyssMessage -Name 'manifest.renamed.noTarget' -Arguments @{ app = $App } -DocsPath 'tips/manifest-denied')
-        }
         $currentArchitecture = [string]$architecture
-        if ($currentArchitecture -and (Test-AbyssArchitecturePending -Manifest $Manifest -Architecture $currentArchitecture)) {
-            throw (Get-AbyssArchitecturePendingMessage -Manifest $Manifest -App $App -Architecture $currentArchitecture -BucketRoot $BucketRoot)
-        }
-        $denyUpdate = Get-AbyssField -Manifest $Manifest -Path 'abyss.update.deny'
-        if ($denyUpdate -eq $true) {
-            throw (Get-AbyssMessage -Name 'update.denied' -Arguments @{ app = $App } -DocsPath 'tips/update-denied')
+        Assert-AbyssManifestUpdateAllowed -Manifest $Manifest -App $App -BucketRoot $BucketRoot -Architecture $currentArchitecture
+
+        # 前移拒绝：在旧清单的 pre_uninstall 阶段提前读取 bucket 中的新清单，
+        # 避免旧卸载器已经执行后才在新清单的 pre_install 阶段拒绝。
+        if ($BucketRoot) {
+            $newManifestPath = Get-AbyssManifestPath -App $App -BucketRoot $BucketRoot
+            if ([System.IO.File]::Exists($newManifestPath)) {
+                $newManifest = $null
+                try { $newManifest = Read-AbyssManifest -Path $newManifestPath } catch { $newManifest = $null }
+                if ($null -ne $newManifest) {
+                    Assert-AbyssManifestUpdateAllowed -Manifest $newManifest -App $App -BucketRoot $BucketRoot -Architecture $currentArchitecture
+                }
+            }
         }
     }
 
@@ -513,7 +664,7 @@ function Start-AbyssUninstall {
 
     Remove-AbyssSharedEnv -Manifest $Manifest -Global $Global -Roots $SearchRoots -App $App
     Remove-AbyssPath -StatePath $StatePath -Global $Global
-    Stop-AbyssProcess -Manifest $Manifest -Dir $Dir -StatePath $StatePath -Global $Global -KnownFolders $KnownFolders -UninstallActionLevel $UninstallActionLevel
+    Stop-AbyssProcess -Manifest $Manifest -Dir $Dir -StatePath $StatePath -Global $Global -KnownFolders $KnownFolders -UninstallActionLevel $UninstallActionLevel -Cmd $Cmd
 
     $serviceNames = @(Get-AbyssDeclaredServiceNames -Manifest $Manifest)
     $serviceEnabled = ($serviceNames.Count -gt 0) -and (!$UninstallActionLevel -or ([string]$UninstallActionLevel).Contains('1'))
@@ -566,8 +717,7 @@ function Start-AbyssUninstall {
         if (!$uninstaller) {
             $uninstaller = Get-AbyssField -Manifest $Manifest -Path 'abyss.uninstall.uninstaller'
         }
-        $argsArray = Expand-AbyssDeclaredArguments -Manifest $Manifest -Path 'abyss.uninstall.argument' -Dir $Dir -App $App -Version $Version -PersistDir $PersistDir -Installer $null -KnownFolders $KnownFolders
-        $argsArray = @(Add-AbyssLogArguments -Method $method -Action 'uninstall' -ArgumentList $argsArray -App $App -Version $Version)
+        $argsArray = Expand-AbyssDeclaredArguments -Manifest $Manifest -Path 'abyss.uninstall.argument' -Action 'uninstall' -Dir $Dir -App $App -Version $Version -PersistDir $PersistDir -Installer $null -KnownFolders $KnownFolders
 
         if ($method -in @('inno', 'app') -and [System.IO.File]::Exists($StatePath)) {
             # Unlink before these uninstallers run so they cannot recursively delete
@@ -663,7 +813,8 @@ function Get-AbyssCleanupReferencePaths {
                 $raw = [string]$item
                 if ([string]::IsNullOrWhiteSpace($raw)) { continue }
                 try {
-                    $expanded = Expand-AbyssSpecialPath -Path $raw -KnownFolders $KnownFolders
+                    $location = [string](Get-AbyssField -Manifest $manifest -Path 'abyss.location')
+                    $expanded = Expand-AbyssSpecialPath -Path $raw -KnownFolders $KnownFolders -Location $location
                     if ([string]::IsNullOrWhiteSpace($expanded)) { continue }
                     [void]$paths.Add([System.IO.Path]::GetFullPath($expanded))
                 }
@@ -696,9 +847,10 @@ function Complete-AbyssUninstall {
     if (!($UninstallActionLevel.Contains('3') -or $Purge)) { return }
 
     $references = (Get-AbyssCleanupReferencePaths -SearchRoots $SearchRoots -SelfDir $Dir -KnownFolders $KnownFolders)['Paths']
+    $location = [string](Get-AbyssField -Manifest $Manifest -Path 'abyss.location')
     foreach ($item in @($cleanup)) {
         if (!$item) { continue }
-        $p = Expand-AbyssSpecialPath -Path ([string]$item) -KnownFolders $KnownFolders
+        $p = Expand-AbyssSpecialPath -Path ([string]$item) -KnownFolders $KnownFolders -Location $location
         if (!(Test-AbyssPath -Path $p)) { continue }
         if (Test-AbyssPathInSet -Path $p -Set $references) {
             Microsoft.PowerShell.Utility\Write-Warning (Get-AbyssMessage -Name 'cleanup.referenced' -Arguments @{ path = $p })

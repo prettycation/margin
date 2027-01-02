@@ -128,6 +128,7 @@ function Get-AbyssLinkType {
     if ($TargetPath -and [System.IO.Directory]::Exists($TargetPath)) {
         return 'directory'
     }
+    # [compat] 旧数据布局：参考 Scoop 原生 persist 中遗留的旧数据推断链接类型（移除条件：确认不再需要从 Scoop 原生 persist 迁移旧数据）
     if ($LegacyPersistPath -and [System.IO.File]::Exists($LegacyPersistPath)) {
         return 'file'
     }
@@ -137,6 +138,7 @@ function Get-AbyssLinkType {
     return 'directory'
 }
 
+# [compat] 旧数据布局：从 Scoop 原生 persist（$persist_dir\<相对路径>）迁移到共享 Link 目标（移除条件：确认不再需要从 Scoop 原生 persist 迁移旧数据）
 function Restore-AbyssLegacyPersistToLink {
     param(
         [string]$PersistDir,
@@ -236,6 +238,7 @@ function Invoke-AbyssLinkJobs {
 
         if (!$skipCreate) {
             if (!(Test-AbyssPath -Path $targetPath)) {
+                # [compat] 旧数据布局：共享 Link 目标不存在时尝试从 Scoop 原生 persist 迁移旧数据
                 if (!$isPrivate -and $relative) {
                     $null = Restore-AbyssLegacyPersistToLink -PersistDir $PersistDir -Relative $relative -TargetPath $targetPath
                 }
@@ -342,6 +345,7 @@ function Add-AbyssLinks {
     $jobs = @()
     foreach ($raw in $rawPaths) {
         $resolved = Resolve-AbyssLinkPath -LinkPath $raw -Dir $Dir -PersistDir $PersistDir -ExtraDir $ExtraDir -HomeDir $HomeDir -KnownFolders $KnownFolders
+        # [compat] 旧数据布局：计算 Scoop 原生 persist 中的遗留路径，用于迁移与类型推断
         $legacyPersistPath = $null
         if (!$resolved['IsPrivate'] -and $resolved['Relative']) {
             $legacyPersistPath = [System.IO.Path]::Combine($PersistDir, [string]$resolved['Relative'])

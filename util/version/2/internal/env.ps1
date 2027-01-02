@@ -63,7 +63,8 @@ function Set-AbyssSharedEnv {
         $entry = $entries[$name]
         $rawValue = Get-AbyssEntryProperty -Entry $entry -Name 'value'
         if ($null -eq $rawValue) { continue }
-        $value = Expand-AbyssSpecialPath -Path ([string]$rawValue) -KnownFolders $KnownFolders
+        $location = [string](Get-AbyssField -Manifest $Manifest -Path 'abyss.location')
+        $value = Expand-AbyssSpecialPath -Path ([string]$rawValue) -KnownFolders $KnownFolders -Location $location
         $messageName = if ($Global) { 'env.setting.system' } else { 'env.setting.user' }
         Microsoft.PowerShell.Utility\Write-Host (Get-AbyssMessage -Name $messageName -Arguments @{ name = $name; value = $value })
         Set-AbyssEnvironmentVariable -Name $name -Value $value -Global $Global
@@ -375,10 +376,11 @@ function Add-AbyssPath {
     $rawPaths = Get-AbyssField -Manifest $Manifest -Path 'abyss.env.path'
     $items = Get-AbyssStringArray -Value $rawPaths
     if ($items.Count -eq 0) { return }
+    $location = [string](Get-AbyssField -Manifest $Manifest -Path 'abyss.location')
 
     $resolvedPaths = @()
     foreach ($item in $items) {
-        $p = Expand-AbyssSpecialPath -Path ([string]$item) -KnownFolders $KnownFolders
+        $p = Expand-AbyssSpecialPath -Path ([string]$item) -KnownFolders $KnownFolders -Location $location
         if (![System.IO.Path]::IsPathRooted($p)) {
             throw (Get-AbyssMessage -Name 'env.path.notAbsolute' -Arguments @{ path = $item } -DocsPath 'features/environment')
         }
